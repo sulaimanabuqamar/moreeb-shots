@@ -1,5 +1,5 @@
 "use client";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 // Where "Back" goes when there is no earlier page in this tab (e.g. opened from a QR code or a link).
 function parentOf(path: string) {
@@ -12,14 +12,13 @@ function parentOf(path: string) {
 
 export default function BackButton() {
   const router = useRouter();
-  const path = usePathname();
   return (
     <button
       type="button"
       onClick={() => {
         const sameSite = document.referrer && new URL(document.referrer).origin === window.location.origin;
         if (sameSite && window.history.length > 1) router.back();
-        else router.push(parentOf(path));
+        else router.push(parentOf(window.location.pathname));
       }}
       className="-ml-2 flex h-11 items-center gap-1 rounded-xl pr-3 pl-1 text-[16px] font-semibold text-char active:bg-sand-soft"
     >
