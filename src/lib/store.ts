@@ -1,6 +1,6 @@
 // Server-only helpers around the private Vercel Blob store.
 import { get, head, list, put, BlobNotFoundError, type ListBlobResultBlob } from "@vercel/blob";
-import { PHOTO_PATH_RE, SOLD_RE, type Choices } from "./codes";
+import { MARK_RE, PHOTO_PATH_RE, SOLD_RE, type Choices } from "./codes";
 
 export async function exists(pathname: string): Promise<boolean> {
   try {
@@ -41,19 +41,30 @@ export type Photo = {
   uploadedAt: Date;
   preview?: string;
   full?: string;
+  ready?: boolean; // the overnight job erased the other cars (ready.json)
+  held?: boolean; // the job couldn't recognise the customer's car (held.json): never shown
 };
 
 export async function photosFor(code: string): Promise<Photo[]> {
   const blobs = await listAll(`img/${code}/`);
   const map = new Map<string, Photo>();
   for (const b of blobs) {
+    const mk = b.pathname.match(MARK_RE);
+    if (mk) {
+      const e = map.get(mk[2]) ?? { id: mk[2], pid: mk[3], uploadedAt: new Date(b.uploadedAt) };
+      if (mk[4] === "ready") e.ready = true;
+      else e.held = true;
+      map.set(mk[2], e);
+      continue;
+    }
     const m = b.pathname.match(PHOTO_PATH_RE);
     if (!m) continue;
     const [, , id, pid, kind] = m;
     const e = map.get(id) ?? { id, pid, uploadedAt: new Date(b.uploadedAt) };
     if (kind === "preview") e.preview = b.pathname;
     else e.full = b.pathname;
-    if (new Date(b.uploadedAt) < e.uploadedAt) e.uploadedAt = new Date(b.uploadedAt);
+    // After the overnight job both files are rewritten, so this is the time the photo became ready.
+    if (!e.preview || !e.full || new Date(b.uploadedAt) < e.uploadedAt) e.uploadedAt = new Date(b.uploadedAt);
     map.set(id, e);
   }
   return [...map.values()]

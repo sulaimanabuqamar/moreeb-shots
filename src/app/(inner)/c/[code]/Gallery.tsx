@@ -7,7 +7,7 @@ import { PHOTOGRAPHER_SHARE, normalizeCode } from "@/lib/codes";
 type Pair = { face: boolean; plate: boolean };
 type P = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null; canShow?: Pair; shown?: Pair };
 type PartName = keyof Pair;
-type G = { exists: boolean; code?: string; priceAED?: number; photos?: P[] };
+type G = { exists: boolean; code?: string; priceAED?: number; photos?: P[]; waiting?: number };
 
 function hoursLeft(iso: string) {
   const h = (new Date(iso).getTime() - Date.now()) / 3.6e6;
@@ -136,7 +136,9 @@ export default function Gallery({ code: raw }: { code: string }) {
       {photos.length === 0 ? (
         <div className="mt-8">
           <p className="text-[17px] leading-relaxed">
-            There are no photos yet. Photographers usually upload soon after your climb, so check back in a little while.
+            {g.waiting
+              ? `${g.waiting} ${g.waiting === 1 ? "photo is" : "photos are"} being prepared. Other cars are removed overnight, so check back in the morning.`
+              : "There are no photos yet. Photographers upload at the end of the day, and other cars are removed overnight, so check back in the morning."}
           </p>
           <button className="btn-outline mt-6" onClick={load}>
             Check again

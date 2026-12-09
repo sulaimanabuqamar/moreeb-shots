@@ -73,11 +73,15 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Get a code before you drive",
-    body: "The driver scans the sign at the dune and ticks one box, agreeing for everyone in the car.",
+    body: "The driver scans the sign at the dune, types their plate number so the car can be recognised, and ticks one box, agreeing for everyone in the car.",
     screen: (
       <Phone>
         <H>Get a code</H>
-        <div className="mt-4 rounded-xl border border-line bg-white p-3">
+        <p className="mt-4 text-[12px] text-stone">Your number plate</p>
+        <div className="mt-1">
+          <Field value="DUBAI A 12345" />
+        </div>
+        <div className="mt-3 rounded-xl border border-line bg-white p-3">
           <Box on>I agree to be photographed, for myself and everyone in my car. Photos are found only with my code.</Box>
         </div>
         <div className="mt-auto pt-4">
@@ -148,7 +152,7 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Find your photos with your code",
-    body: "Later, the driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.",
+    body: "Overnight, Claude picks out the driver's car by its plate, then by its look, and every other car is erased. In the morning the driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.",
     screen: (
       <Phone>
         <H>Your photos</H>

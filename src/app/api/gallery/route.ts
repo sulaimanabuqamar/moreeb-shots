@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const now = Date.now();
   const visible = await Promise.all(
     photos
-      .filter((p) => sold.has(p.id) || now - p.uploadedAt.getTime() < UNSOLD_TTL_MS)
+      .filter((p) => sold.has(p.id) || (p.ready && now - p.uploadedAt.getTime() < UNSOLD_TTL_MS))
       .map(async (p) => {
         const isSold = sold.has(p.id);
         let canShow = { face: false, plate: false };
@@ -36,5 +36,6 @@ export async function GET(req: Request) {
         };
       }),
   );
-  return json({ code, exists: true, priceAED: PRICE_AED, demo: true, choices, photos: visible });
+  const waiting = photos.filter((p) => !p.ready && !p.held && !sold.has(p.id)).length;
+  return json({ code, exists: true, priceAED: PRICE_AED, demo: true, choices, photos: visible, waiting });
 }

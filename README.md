@@ -15,7 +15,7 @@ The visitor takes home a "My climb" story card; a local young person takes home 
 | Who | Page | What happens |
 |---|---|---|
 | Anyone | `/` | Tal Moreeb, Liwa. Two choices: I'm a driver, I'm a photographer |
-| Driver | `/driver/new` (QR sign at `/qr`) | One consent checkbox (the driver agrees for everyone in the car) → claim code (e.g. `MS-7KQ2`), shown full screen to hold up or put on the windscreen |
+| Driver | `/driver/new` (QR sign at `/qr`) | Number plate (only to recognise the car overnight) + one consent checkbox (the driver agrees for everyone in the car) → claim code (e.g. `MS-7KQ2`), shown full screen to hold up or put on the windscreen |
 | Driver | `/driver` → `/c/MS-XXXX` | Enters the code → watermarked previews → "Buy" (mock) → full photo download + **My climb card** (1080×1920, shares to WhatsApp / Instagram stories) |
 | Photographer | `/photographer/new` | Gets an anonymous photographer code (`P-XXXXXX`). No name stored |
 | Photographer | `/photographer` | Enters their code → reads the driver's claim code (must have consent on record) → picks as many photos as they like (up to 30 per car) → uploads when they're done, for example at the end of the day. The phone makes the watermarked preview and strips location data |
@@ -28,13 +28,23 @@ The visitor takes home a "My climb" story card; a local young person takes home 
 
 - **Consent before capture.** No claim code → the photographer's page refuses the upload.
 - **No blur, by the owner's decision (9 Dec 2026).** The photos are for the driver, so faces and cars appear as taken. The driver agrees for themselves and everyone in their car before the photographer may upload. Earlier versions blurred faces and car windows on the phone; that was removed.
-- **No plates.** Number plates are never read, stored or indexed. Photos are found by claim code only.
+- **Plates.** The driver's plate is stored only to recognise their car overnight, in its own record that the store deletes after 3 days. Photos are found by claim code only, never by plate.
 - **No names.** The consent record is the code and a timestamp. Photographers are anonymous codes (`P-XXXXXX`, code + timestamp only); an upload is refused unless both the photographer code and the claim code exist.
 - **EXIF/GPS removed.** Every photo is re-encoded through a canvas.
 - **Private storage.** Vercel Blob store with `private` access; every image is streamed through the API.
   Full-resolution files are only served after the (demo) purchase.
 - **24-hour deletion.** Every photo is uploaded with a 1-day TTL, so the storage provider deletes it
   automatically; the app hides unsold photos at 24 h. Bought photos are kept 7 days from upload.
+
+## The overnight job: removing other cars (`worker/`, `.github/workflows/erase.yml`)
+
+Photographers upload whenever they like. Every night at 01:17 (UAE) a GitHub Action processes the day's photos:
+
+1. `pull.mjs` downloads the photos that have no `ready.json` / `held.json` yet, with the plate the driver gave (`plates/MS-XXXX.json`, deleted by the store after 3 days).
+2. `erase.py` finds every vehicle and its outline (Mask R-CNN, torchvision, BSD-3), numbers them on a copy, and asks **Claude** (Anthropic API) which one is the customer's car: first by the plate, then, for angles where the plate can't be read, by comparing with the shots where it matched. Every other vehicle, plus its shadow, is erased with **LaMa** (open source, Apache-2.0) and the sand is filled in. If the customer's car can't be picked, the photo is held back and never shown.
+3. `push.mjs` writes the new full photo and watermarked preview and marks the photo ready. The driver sees it from then on, for 24 hours unless bought.
+
+Secrets the Action needs: `BLOB_READ_WRITE_TOKEN`, `ANTHROPIC_API_KEY`. Run it by hand from the Actions tab ("Run workflow").
 
 ## Stack
 
@@ -66,6 +76,7 @@ Demo walkthrough (`/demo`) sample photos, both under the Unsplash License, resiz
 - **Claude** (Anthropic) — planning, writing and reviewing the code, run from a chat that executes
   commands on the team's machine.
 - **Claude Code** (Anthropic) — coding assistant.
+- **In the product:** Claude (Anthropic API) picks the customer's car in each photo overnight; Mask R-CNN (torchvision) finds the vehicles; LaMa (open source) erases the others.
 
 All code in this repository was written during the hackathon, starting 9 December 2026.
 

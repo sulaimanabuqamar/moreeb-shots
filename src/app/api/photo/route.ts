@@ -18,6 +18,7 @@ export async function GET(req: Request) {
   if (!file) return new Response("Not found", { status: 404 });
 
   const sold = (await listAll(`sold/${code}/${id}__`)).length > 0;
+  if (!sold && !files.some((b) => b.pathname.endsWith("/ready.json"))) return new Response("Not ready yet", { status: 404 });
   if (kind === "full" && !sold) return new Response("Buy this photo first", { status: 402 });
   if (!sold && Date.now() - new Date(file.uploadedAt).getTime() > UNSOLD_TTL_MS)
     return new Response("Deleted after 24 h", { status: 410 });

@@ -1,0 +1,53 @@
+# The overnight job: erase every car except the customer's in the day's photos.
+# Runs every night at 01:17 UAE time, or by hand from the Actions tab ("Run workflow"), optionally for one claim code.
+name: Erase other cars
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Only this claim code (optional, e.g. MS-7KQ2)"
+        required: false
+concurrency:
+  group: erase
+  cancel-in-progress: false
+jobs:
+  erase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the detector and eraser (CPU only)
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r worker/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: |
+            models
+            ~/.cache/torch
+          key: models-v1
+      - name: Download LaMa (open source, Apache-2.0)
+        run: test -f models/big-lama.pt || (mkdir -p models && curl -sSL -o models/big-lama.pt https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt)
+      - name: Fetch the photos waiting tonight
+        run: node worker/pull.mjs
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          ONLY_CODE: ${{ inputs.code }}
+      - name: Pick the customer's car and erase the others
+        run: python worker/erase.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Write the photos back
+        run: node worker/push.mjs
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}

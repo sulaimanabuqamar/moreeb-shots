@@ -5,7 +5,7 @@ import { choicesFor, exists, json } from "@/lib/store";
 // Issues a short-lived token so the photographer's phone uploads straight to the private store.
 // Only to a claim code with consent on record, only by a registered photographer code.
 // own-face / own-plate (unblurred) are accepted ONLY if the driver ticked that choice.
-// Every file expires automatically after 1 day (ttlDays) unless the photo is bought.
+// Every file expires automatically (ttlDays) unless the photo is bought.
 export async function POST(request: Request) {
   const body = (await request.json()) as HandleUploadBody;
   try {
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
           maximumSizeInBytes: 8 * 1024 * 1024,
           addRandomSuffix: false,
           allowOverwrite: false,
-          ttlDays: 1,
+          ttlDays: 3, // waits for the overnight job; the job resets it to 2 days once the photo is ready
         };
       },
     });

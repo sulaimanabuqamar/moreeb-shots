@@ -9,9 +9,12 @@ export const PHOTO_ID_RE = /^[a-z0-9]{10}$/;
 
 // Blob pathnames. The store is PRIVATE: every image is served through our API.
 //   codes/MS-XXXX.json                         consent record (code + timestamp only)
+//   plates/MS-XXXX.json                        the driver's plate, only to recognise their car (TTL 3 days)
 //   claims/MS-XXXX.json                        the visitor opened their code
-//   img/MS-XXXX/<photoId>/P-XXXXXX/preview.jpg watermarked, faces blurred (TTL 1 day)
-//   img/MS-XXXX/<photoId>/P-XXXXXX/full.jpg    faces blurred, no watermark (TTL 1 day)
+//   img/MS-XXXX/<photoId>/P-XXXXXX/preview.jpg watermarked (TTL 3 days, then 2 days once ready)
+//   img/MS-XXXX/<photoId>/P-XXXXXX/full.jpg    no watermark, other cars erased overnight
+//   img/MS-XXXX/<photoId>/P-XXXXXX/ready.json  overnight job done: shown to the driver for 24 h
+//   img/MS-XXXX/<photoId>/P-XXXXXX/held.json   customer's car not recognised: never shown
 //   img/MS-XXXX/<photoId>/P-XXXXXX/own-face.jpg   ONLY if the driver opted in: the driver's own face, unblurred
 //   img/MS-XXXX/<photoId>/P-XXXXXX/own-plate.jpg  ONLY if the driver opted in: this car's plate, unblurred
 //   img/MS-XXXX/<photoId>/P-XXXXXX/boxes.json     where those two crops sit in full.jpg
@@ -19,6 +22,8 @@ export const PHOTO_ID_RE = /^[a-z0-9]{10}$/;
 //   photographers/P-XXXXXX.json                photographer code + timestamp
 //   uploads/MS-XXXX/<photoId>__P-XXXXXX.json   counter marker (no content)
 //   sold/MS-XXXX/<photoId>__P-XXXXXX.json      demo sale (price only)
+// Written by the overnight job (worker/): ready = other cars erased, held = customer's car not recognised.
+export const MARK_RE = new RegExp(`^img/(MS-${A}{4})/([a-z0-9]{10})/(P-${A}{6})/(ready|held)\\.json$`);
 export const PHOTO_PATH_RE = new RegExp(
   `^img/(MS-${A}{4})/([a-z0-9]{10})/(P-${A}{6})/(preview|full)\\.jpg$`,
 );

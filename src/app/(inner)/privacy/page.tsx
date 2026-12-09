@@ -17,9 +17,23 @@ const sections: [string, string[]][] = [
     ],
   ],
   [
-    "No plates, no names",
+    "Your number plate",
     [
-      "Number plates are never read, indexed or searched. Your photos are found by your code only.",
+      "When you get a code we ask for your plate number. It is used for one thing: to recognise your car in the photos, so other cars can be removed. It is never used to find photos, and it is deleted automatically after 3 days.",
+      "Your photos are found by your code only.",
+    ],
+  ],
+  [
+    "Other cars are removed",
+    [
+      "Overnight, an AI model (Claude, by Anthropic) looks at each photo and picks out your car, first by its plate and then by how it looks. Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",
+      "If your car can't be recognised in a photo, that photo is never shown.",
+      "Your photos appear the morning after they are taken.",
+    ],
+  ],
+  [
+    "No names",
+    [
       "We don't ask for your name, phone or email. We keep your code and the time you agreed, nothing else.",
       "Photographers are anonymous codes too.",
     ],
@@ -29,7 +43,7 @@ const sections: [string, string[]][] = [
     [
       "Photos are stored privately. Before you buy, you only see a watermarked preview.",
       "Location data (GPS) is removed from every photo.",
-      "Photos nobody buys are hidden after 24 hours and then deleted automatically.",
+      "Photos nobody buys are hidden 24 hours after they appear and then deleted automatically.",
       "Photos you buy are kept for 7 days so you can download them, then deleted.",
     ],
   ],
