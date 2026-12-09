@@ -25,6 +25,9 @@ export default function Home() {
             I&apos;m a photographer
           </Link>
         </div>
+        <Link href="/demo" className="link mt-5 self-center text-[15px] text-stone">
+          See how it works
+        </Link>
         <footer className="mt-auto flex justify-between pt-12 text-sm text-stone md:mt-16">
           <span>Moreeb Shots</span>
           <Link href="/privacy" className="link">

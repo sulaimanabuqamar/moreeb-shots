@@ -21,6 +21,7 @@ The visitor takes home a "My climb" story card; a local young person takes home 
 | Photographer | `/photographer` | Enters their code → reads the driver's claim code (must have consent on record) → picks photos → faces detected and pixelated **on the phone** → reviews every photo, taps to blur anything missed → uploads |
 | Photographer | `/ledger` | Photos uploaded, sold, AED earned (demo) |
 | Anyone | `/admin` | Aggregate stats: codes, cars photographed, claims, uploads, sales |
+| Anyone | `/demo` | Guided walkthrough of both sides with sample photos. Static: nothing is saved or counted |
 | Anyone | `/privacy` | Everything above about consent, blurring, plates, names, GPS and deletion, in plain words |
 
 ## Privacy and legal design (UAE Decree-Law 34/2021 Art. 44; PDPL 45/2021)
@@ -59,6 +60,11 @@ Home page photo: "A car kicks up sand in the desert" by Liwa Desert Safari Abu D
 ([@liwadesertsafari](https://unsplash.com/@liwadesertsafari)) on
 [Unsplash](https://unsplash.com/photos/JyXDZIaXVes), used under the
 [Unsplash License](https://unsplash.com/license).
+
+Demo walkthrough (`/demo`) sample photos, both under the Unsplash License, with faces and plates pixelated
+before they were added to this repo:
+- "white suv on brown sand" by Haris Khan on [Unsplash](https://unsplash.com/photos/o9w0oygbXEc)
+- "A car kicks up sand in a desert" by Abdul Haseeb M M on [Unsplash](https://unsplash.com/photos/oxrg3b981Q8)
 
 ## AI tools used
 
