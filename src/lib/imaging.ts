@@ -1,0 +1,205 @@
+"use client";
+// Browser-only image pipeline for the photographer. Runs entirely on the phone:
+// the unblurred original never leaves the device.
+
+export type Box = { x: number; y: number; w: number; h: number; manual?: boolean };
+
+export const FULL_MAX = 2048; // long edge of the sold file
+export const PREVIEW_MAX = 1080; // long edge of the watermarked preview
+export const REVIEW_MAX = 720; // long edge shown on the review screen
+
+const FACEAPI_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js";
+const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type FaceApi = any;
+let faceApiPromise: Promise<FaceApi | null> | null = null;
+
+/** Loads the open-source face detector (SSD MobileNet v1). Resolves null if it cannot load. */
+export function loadFaceDetector(): Promise<FaceApi | null> {
+  if (faceApiPromise) return faceApiPromise;
+  faceApiPromise = new Promise<FaceApi | null>((resolve) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = window as any;
+    const ready = async () => {
+      try {
+        await w.faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+        resolve(w.faceapi);
+      } catch {
+        resolve(null);
+      }
+    };
+    if (w.faceapi) return void ready();
+    const s = document.createElement("script");
+    s.src = FACEAPI_URL;
+    s.async = true;
+    s.onload = ready;
+    s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+  return faceApiPromise;
+}
+
+function canvas(w: number, h: number) {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return c;
+}
+
+function fit(w: number, h: number, max: number) {
+  const s = Math.min(1, max / Math.max(w, h));
+  return { w: Math.round(w * s), h: Math.round(h * s), s };
+}
+
+/** Decodes a photo (respecting phone rotation) into a canvas no larger than FULL_MAX. */
+export async function decodeToCanvas(file: Blob, max = FULL_MAX): Promise<HTMLCanvasElement> {
+  const bmp = await createImageBitmap(file);
+  const { w, h } = fit(bmp.width, bmp.height, max);
+  const c = canvas(w, h);
+  const ctx = c.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  return c;
+}
+
+/**
+ * Finds faces. Runs the detector on the whole photo and on overlapping 2x2 and 3x3 tiles,
+ * because a driver's face behind a windscreen is small. Over-blurring is preferred to missing a face.
+ */
+export async function detectFaces(src: HTMLCanvasElement, fa: FaceApi): Promise<Box[]> {
+  const W = src.width;
+  const H = src.height;
+  const opts = new fa.SsdMobilenetv1Options({ minConfidence: 0.3, maxResults: 100 });
+  const found: Box[] = [];
+  for (const g of [1, 2, 3]) {
+    const tw = Math.min(W, Math.ceil((W / g) * 1.3));
+    const th = Math.min(H, Math.ceil((H / g) * 1.3));
+    const tile = canvas(tw, th);
+    const tctx = tile.getContext("2d")!;
+    for (let i = 0; i < g; i++) {
+      for (let j = 0; j < g; j++) {
+        const x0 = Math.max(0, Math.min(W - tw, Math.round((i * W) / g - (tw - W / g) / 2)));
+        const y0 = Math.max(0, Math.min(H - th, Math.round((j * H) / g - (th - H / g) / 2)));
+        tctx.clearRect(0, 0, tw, th);
+        tctx.drawImage(src, x0, y0, tw, th, 0, 0, tw, th);
+        const dets = await fa.detectAllFaces(tile, opts);
+        for (const d of dets) {
+          const b = d.box ?? d.detection?.box;
+          if (b) found.push({ x: b.x + x0, y: b.y + y0, w: b.width, h: b.height });
+        }
+      }
+    }
+  }
+  return mergeBoxes(found);
+}
+
+function overlap(a: Box, b: Box) {
+  const x = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+  const y = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  return (x * y) / Math.min(a.w * a.h, b.w * b.h);
+}
+
+function mergeBoxes(boxes: Box[]): Box[] {
+  const out: Box[] = [];
+  for (const b of boxes) {
+    const hit = out.find((o) => overlap(o, b) > 0.3);
+    if (!hit) out.push({ ...b });
+    else {
+      const x = Math.min(hit.x, b.x);
+      const y = Math.min(hit.y, b.y);
+      hit.w = Math.max(hit.x + hit.w, b.x + b.w) - x;
+      hit.h = Math.max(hit.y + hit.h, b.y + b.h) - y;
+      hit.x = x;
+      hit.y = y;
+    }
+  }
+  return out;
+}
+
+/** Heavy pixelation (about 6 blocks across a face, padded 40%). Not reversible. */
+export function pixelate(ctx: CanvasRenderingContext2D, b: Box, scale = 1) {
+  const pad = 0.4;
+  const W = ctx.canvas.width;
+  const H = ctx.canvas.height;
+  let x = (b.x - b.w * pad) * scale;
+  let y = (b.y - b.h * pad) * scale;
+  let w = b.w * (1 + 2 * pad) * scale;
+  let h = b.h * (1 + 2 * pad) * scale;
+  x = Math.max(0, x);
+  y = Math.max(0, y);
+  w = Math.min(W - x, w);
+  h = Math.min(H - y, h);
+  if (w < 2 || h < 2) return;
+  const block = Math.max(4, Math.max(w, h) / 6);
+  const sw = Math.max(1, Math.round(w / block));
+  const sh = Math.max(1, Math.round(h / block));
+  const t = canvas(sw, sh);
+  t.getContext("2d")!.drawImage(ctx.canvas, x, y, w, h, 0, 0, sw, sh);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(t, 0, 0, sw, sh, x, y, w, h);
+  ctx.restore();
+}
+
+/** Draws src scaled to `max` with every box pixelated. */
+export function renderBlurred(src: HTMLCanvasElement, boxes: Box[], max: number) {
+  const { w, h, s } = fit(src.width, src.height, max);
+  const c = canvas(w, h);
+  const ctx = c.getContext("2d")!;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, 0, 0, w, h);
+  for (const b of boxes) pixelate(ctx, b, s);
+  return c;
+}
+
+export function watermark(c: HTMLCanvasElement) {
+  const ctx = c.getContext("2d")!;
+  const W = c.width;
+  const H = c.height;
+  const fs = Math.round(Math.max(W, H) / 22);
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate(-Math.PI / 7);
+  ctx.font = `800 ${fs}px system-ui, -apple-system, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = Math.max(2, fs / 14);
+  ctx.strokeStyle = "rgba(0,0,0,0.35)";
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  const text = "MOREEB SHOTS · PREVIEW";
+  const step = fs * 3.2;
+  const span = Math.hypot(W, H);
+  for (let y = -span / 2; y < span / 2; y += step) {
+    ctx.strokeText(text, 0, y);
+    ctx.fillText(text, 0, y);
+  }
+  ctx.restore();
+  // Bottom band
+  const bh = Math.round(fs * 1.6);
+  ctx.fillStyle = "rgba(29,26,22,0.78)";
+  ctx.fillRect(0, H - bh, W, bh);
+  ctx.fillStyle = "#fff";
+  ctx.font = `600 ${Math.round(fs * 0.55)}px system-ui, -apple-system, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("Preview · buy to remove the watermark", W / 2, H - bh / 2);
+}
+
+export function toJpeg(c: HTMLCanvasElement, quality: number): Promise<Blob> {
+  return new Promise((res, rej) =>
+    c.toBlob((b) => (b ? res(b) : rej(new Error("Could not encode JPEG"))), "image/jpeg", quality),
+  );
+}
+
+/** Final files. Re-encoding through canvas also strips EXIF, including GPS location. */
+export async function exportPhoto(original: Blob, boxes: Box[]) {
+  const src = await decodeToCanvas(original, FULL_MAX);
+  const full = renderBlurred(src, boxes, FULL_MAX);
+  const fullJpeg = await toJpeg(full, 0.86);
+  const prev = renderBlurred(src, boxes, PREVIEW_MAX);
+  watermark(prev);
+  const previewJpeg = await toJpeg(prev, 0.72);
+  return { fullJpeg, previewJpeg };
+}

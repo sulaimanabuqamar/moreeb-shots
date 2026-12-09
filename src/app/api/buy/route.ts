@@ -1,0 +1,27 @@
+import { setTtl } from "@vercel/blob";
+import { PHOTOGRAPHER_SHARE, PHOTO_ID_RE, PRICE_AED, UNSOLD_TTL_MS, normalizeCode } from "@/lib/codes";
+import { json, listAll, photosFor, putOnce } from "@/lib/store";
+
+// MOCK payment. No money moves and no card details are ever asked for.
+export async function POST(req: Request) {
+  const body = await req.json().catch(() => ({}));
+  const code = normalizeCode(body?.code ?? "");
+  const id = String(body?.id ?? "");
+  if (!code || !PHOTO_ID_RE.test(id)) return json({ error: "Bad request." }, 400);
+
+  const photo = (await photosFor(code)).find((p) => p.id === id);
+  if (!photo) return json({ error: "Photo not found." }, 404);
+  if ((await listAll(`sold/${code}/${id}__`)).length) return json({ ok: true, already: true });
+  if (Date.now() - photo.uploadedAt.getTime() > UNSOLD_TTL_MS)
+    return json({ error: "This photo was deleted after 24 h." }, 410);
+
+  await putOnce(`sold/${code}/${id}__${photo.pid}.json`, {
+    demo: true,
+    priceAED: PRICE_AED,
+    photographerShareAED: PRICE_AED * PHOTOGRAPHER_SHARE,
+    at: new Date().toISOString(),
+  });
+  // Bought photos are kept 7 days from upload so the visitor can download them, then deleted.
+  await setTtl([photo.preview!, photo.full!], { ttlDays: 7 }).catch(() => {});
+  return json({ ok: true });
+}
