@@ -65,7 +65,7 @@ export default function GetCode() {
         </p>
         <div className="mt-8 grid gap-3">
           <button className="btn" onClick={() => setBig(true)}>
-            Show full screen
+            Full screen for the windscreen
           </button>
           <Link href={`/c/${code}`} className="btn-quiet">
             See my photos later
@@ -85,7 +85,7 @@ export default function GetCode() {
           onChange={(e) => setAgree(e.target.checked)}
         />
         <span className="text-[16px] leading-snug">
-          I agree to be photographed. Faces are blurred and plates are never stored.{" "}
+          I agree to be photographed. Faces and plates are blurred unless you choose to show yours.{" "}
           <Link href="/privacy" className="link text-stone">
             Privacy
           </Link>

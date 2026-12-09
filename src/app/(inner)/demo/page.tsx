@@ -78,7 +78,7 @@ const STEPS: Step[] = [
       <Phone>
         <H>Get a code</H>
         <div className="mt-4 rounded-xl border border-line bg-white p-3">
-          <Box on>I agree to be photographed. Faces are blurred and plates are never stored.</Box>
+          <Box on>I agree to be photographed. Faces and plates are blurred unless you choose to show yours.</Box>
         </div>
         <div className="mt-4 grid gap-2.5 px-1">
           <Box>Show my face in my photos</Box>
@@ -93,15 +93,17 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Show the code to the photographer",
-    body: "No name, phone or plate is stored. The code is the only way to find the photos later.",
+    body: "No name or phone is stored. The driver can put the code full screen on the windscreen so the photographer can read it.",
     screen: (
       <Phone>
         <p className="text-[12px] text-stone">Your code</p>
         <p className="display mt-1 text-[44px] leading-none">{CODE}</p>
-        <p className="mt-3 text-[13px] leading-snug">Show it to the photographer before you drive.</p>
-        <div className="mt-auto grid place-items-center rounded-2xl bg-char py-8 text-warm">
-          <span className="display text-[34px] leading-none">{CODE}</span>
-          <span className="mt-2 text-[11px] text-warm/60">Full screen, for the windscreen</span>
+        <p className="mt-3 text-[13px] leading-snug">
+          Show it to the photographer before you drive. Keep it: it&apos;s the only way to find your photos.
+        </p>
+        <div className="mt-auto grid gap-2 pt-4">
+          <Btn>Full screen for the windscreen</Btn>
+          <Btn quiet>See my photos later</Btn>
         </div>
       </Phone>
     ),
@@ -241,6 +243,11 @@ export default function Demo() {
   const [i, setI] = useState(0);
   const step = steps[Math.min(i, steps.length - 1)];
 
+  function go(n: number) {
+    setI(Math.max(0, Math.min(steps.length - 1, n)));
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }
+
   // Deep links for the pitch: /demo?view=driver&step=3
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -283,19 +290,23 @@ export default function Demo() {
         <div className="mt-6">{step.screen}</div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <button className="btn-quiet" disabled={i === 0} onClick={() => setI((n) => Math.max(0, n - 1))}>
-          Back
-        </button>
-        {i < steps.length - 1 ? (
-          <button className="btn" onClick={() => setI((n) => n + 1)}>
-            Next
+      {/* Pinned to the bottom of the screen so every step can be clicked through without scrolling. */}
+      <div className="h-28" aria-hidden="true" />
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-warm">
+        <div className="mx-auto grid max-w-md grid-cols-2 gap-3 px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button className="btn-quiet" disabled={i === 0} onClick={() => go(i - 1)}>
+            Previous step
           </button>
-        ) : (
-          <Link href="/" className="btn">
-            Done
-          </Link>
-        )}
+          {i < steps.length - 1 ? (
+            <button className="btn" onClick={() => go(i + 1)}>
+              Next step
+            </button>
+          ) : (
+            <Link href="/" className="btn">
+              Done
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

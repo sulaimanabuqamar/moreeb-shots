@@ -61,10 +61,19 @@ export default function Photographer() {
       saved = localStorage.getItem("ms_pid") || "";
     } catch {}
     if (!saved) return setPid("");
+    // Show the screen straight away with the saved code; check it in the background.
+    setPid(saved);
     fetch(`/api/photographer?pid=${saved}`)
       .then((r) => r.json())
-      .then((j) => setPid(j.exists ? j.pid : ""))
-      .catch(() => setPid(""));
+      .then((j) => {
+        if (!j.exists) {
+          try {
+            localStorage.removeItem("ms_pid");
+          } catch {}
+          setPid("");
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -247,7 +256,8 @@ export default function Photographer() {
   }
 
   // ---------- screens ----------
-  if (pid === null) return null;
+  // First paint (before the saved code is read, a few ms): a static heading, never a blank page.
+  if (pid === null) return <h1 className="display text-[34px] leading-none">Photographer</h1>;
 
   if (!pid)
     return (
