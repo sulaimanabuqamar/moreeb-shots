@@ -1,5 +1,7 @@
 # Moreeb Shots · لقطات مرعب
 
+Live: https://moreeb-shots.abuqamar.dev (also https://moreeb-shots.vercel.app)
+
 **Tatweer Hackathon Edition 2 (Al Dhafra) · Track 2: Community — "From visitors to opportunity"**
 Team Celestial · Sulaiman AbuQamar
 

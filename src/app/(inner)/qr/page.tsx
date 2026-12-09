@@ -3,13 +3,15 @@ import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 
 // Printable sign for the photographer's spot: drivers scan it to get a code.
+// Always points at the public address, wherever the sign is printed from.
+const SITE = "https://moreeb-shots.abuqamar.dev";
 export default function QrSign() {
   const [src, setSrc] = useState("");
   useEffect(() => {
-    QRCode.toDataURL(`${window.location.origin}/driver/new`, {
+    QRCode.toDataURL(`${SITE}/driver/new`, {
       width: 720,
       margin: 1,
-      color: { dark: "#262320", light: "#faf7f2" },
+      color: { dark: "#262320", light: "#ffffff" },
     }).then(setSrc);
   }, []);
   return (
@@ -18,6 +20,7 @@ export default function QrSign() {
       <p className="mt-4 text-[17px]">Scan before you drive.</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src && <img src={src} alt="QR code: get a code" className="mx-auto mt-8 w-full max-w-72" />}
+      <p className="wide mt-3 text-[15px] font-bold">moreeb-shots.abuqamar.dev</p>
       <p className="mt-6 text-[19px] font-bold" dir="rtl" lang="ar">
         امسح الرمز قبل الصعود
       </p>

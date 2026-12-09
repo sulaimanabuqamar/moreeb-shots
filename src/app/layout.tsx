@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Your climb, shot by a local photographer.",
 };
 
-export const viewport: Viewport = { themeColor: "#faf7f2", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
