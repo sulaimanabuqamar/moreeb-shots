@@ -94,14 +94,55 @@ export function loadCarDetector(): Promise<CarModel | null> {
  * Finds cars and returns their window band (the top ~47% of each car: windscreen, side windows, roof line).
  * Blurring the whole band hides anyone inside, which the face detector cannot see through glass.
  */
+const VEHICLES = ["car", "truck", "bus"];
+const BAND_TOP = 0.02; // the band starts just above the car's box (roof rack, roof line)
+const BAND = 0.47; // and covers the top 47% of it: windscreen, side windows
+
 export async function detectGlass(src: HTMLCanvasElement, model: CarModel): Promise<Box[]> {
-  const found = await model.detect(src, 10, 0.35);
-  return found
-    .filter((d: { class: string }) => ["car", "truck", "bus"].includes(d.class))
-    .map((d: { bbox: number[] }) => {
+  const W = src.width;
+  const H = src.height;
+  const cars: Box[] = [];
+  const run = async (c: HTMLCanvasElement, x0: number, y0: number, s: number) => {
+    const found = await model.detect(c, 20, 0.4);
+    for (const d of found as { class: string; bbox: number[] }[]) {
+      if (!VEHICLES.includes(d.class)) continue;
       const [x, y, w, h] = d.bbox;
-      return { x, y: y - h * 0.02, w, h: h * 0.47, kind: "glass" as const };
+      cars.push({ x: x0 + x * s, y: y0 + y * s, w: w * s, h: h * s });
+    }
+  };
+  await run(src, 0, 0, 1);
+  // The lite model misses a second, smaller car further up the dune when it sees the whole photo,
+  // so it also looks at four overlapping quarters (each 75% of the photo), scaled to 640 px wide.
+  const tw = W * 0.75;
+  const th = H * 0.75;
+  const tile = canvas(640, (640 * th) / tw);
+  const tctx = tile.getContext("2d")!;
+  const s = tw / tile.width;
+  for (const x0 of [0, W - tw]) {
+    for (const y0 of [0, H - th]) {
+      tctx.clearRect(0, 0, tile.width, tile.height);
+      tctx.drawImage(src, x0, y0, tw, th, 0, 0, tile.width, tile.height);
+      await run(tile, x0, y0, s);
+    }
+  }
+  return mergeBoxes(cars).map((c) => ({ x: c.x, y: c.y - c.h * BAND_TOP, w: c.w, h: c.h * BAND, kind: "glass" as const }));
+}
+
+/**
+ * Drops "faces" found in a car's body. The face detector reads a grille and two headlights as a face, and
+ * on a dune photo it returned car-sized "faces". A face centred on a car and wider than 30% of that car
+ * cannot be a person at that distance. Real occupants are covered by the window band anyway.
+ */
+function plausibleFaces(faces: Box[], glass: Box[]): Box[] {
+  return faces.filter((f) => {
+    const cx = f.x + f.w / 2;
+    const cy = f.y + f.h / 2;
+    return !glass.some((g) => {
+      const carH = g.h / BAND;
+      const carY = g.y + carH * BAND_TOP;
+      return cx >= g.x && cx <= g.x + g.w && cy >= carY && cy <= carY + carH && f.w > 0.3 * g.w;
     });
+  });
 }
 
 /** Decodes a photo (respecting phone rotation) into a canvas no larger than FULL_MAX. */
@@ -120,7 +161,7 @@ export async function decodeToCanvas(file: Blob, max = FULL_MAX): Promise<HTMLCa
  * Finds faces. Runs the detector on the whole photo and on overlapping 2x2 and 3x3 tiles,
  * because a driver's face behind a windscreen is small. Over-blurring is preferred to missing a face.
  */
-export async function detectFaces(src: HTMLCanvasElement, fa: FaceApi): Promise<Box[]> {
+export async function detectFaces(src: HTMLCanvasElement, fa: FaceApi, glass: Box[] = []): Promise<Box[]> {
   const W = src.width;
   const H = src.height;
   const opts = new fa.SsdMobilenetv1Options({ minConfidence: 0.3, maxResults: 100 });
@@ -144,7 +185,7 @@ export async function detectFaces(src: HTMLCanvasElement, fa: FaceApi): Promise<
       }
     }
   }
-  return mergeBoxes(found);
+  return mergeBoxes(plausibleFaces(found, glass));
 }
 
 function overlap(a: Box, b: Box) {

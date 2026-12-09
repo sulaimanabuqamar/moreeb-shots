@@ -148,9 +148,9 @@ export default function Photographer() {
       setProcessing((n) => n + 1);
       try {
         const src = await decodeToCanvas(file);
-        const faces: Box[] = (fa ? await detectFaces(src, fa) : []).map((b) => ({ ...b, kind: "face" as Part }));
         const cm = await loadCarDetector();
         const glass: Box[] = cm ? await detectGlass(src, cm) : [];
+        const faces: Box[] = (fa ? await detectFaces(src, fa, glass) : []).map((b) => ({ ...b, kind: "face" as Part }));
         const auto = [...glass, ...faces];
         const id = newPhotoId();
         const s = Math.min(1, REVIEW_MAX / Math.max(src.width, src.height));
@@ -449,7 +449,7 @@ export default function Photographer() {
                   {it.state === "ready" &&
                     `${
                       it.windows === "auto"
-                        ? "Car windows blurred"
+                        ? `Windows blurred on ${it.auto.filter((b) => b.kind === "glass").length} ${it.auto.filter((b) => b.kind === "glass").length === 1 ? "car" : "cars"}`
                         : it.windows === "tapped"
                           ? "Windows blurred by hand"
                           : it.windows === "none"
