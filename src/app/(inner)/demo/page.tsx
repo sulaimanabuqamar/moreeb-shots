@@ -180,7 +180,7 @@ const STEPS: Step[] = [
       <Phone>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/demo/suv-preview.jpg" alt="Watermarked preview" className="rounded-xl opacity-60" />
-        <div className="mt-auto -mx-5 -mb-5 rounded-t-3xl border-t border-line bg-warm px-5 pt-5 pb-5">
+        <div className="mt-auto rounded-2xl border border-line bg-white p-4">
           <p className="display text-[18px]">Buy this photo</p>
           <p className="mt-2 text-[12px] leading-snug">
             AED 25 for the full photo without a watermark. AED 20 goes to the young Al Dhafra photographer who shot it.
