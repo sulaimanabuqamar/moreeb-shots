@@ -4,8 +4,11 @@
 
 import type { Boxes, Part, Rect } from "./codes";
 
-/** A region to blur. kind: face or plate. own: the photographer marked it as the driver's own (opt-in only). */
-export type Box = { x: number; y: number; w: number; h: number; manual?: boolean; kind?: Part; own?: boolean };
+/**
+ * A region to blur. kind: face, plate, or glass (a car's windscreen and window band).
+ * own: the photographer marked it as the driver's own face / plate (opt-in only; never glass).
+ */
+export type Box = { x: number; y: number; w: number; h: number; manual?: boolean; kind?: Part | "glass"; own?: boolean };
 
 export const FULL_MAX = 2048; // long edge of the sold file
 export const PREVIEW_MAX = 1080; // long edge of the watermarked preview
@@ -53,6 +56,52 @@ function canvas(w: number, h: number) {
 function fit(w: number, h: number, max: number) {
   const s = Math.min(1, max / Math.max(w, h));
   return { w: Math.round(w * s), h: Math.round(h * s), s };
+}
+
+function loadScript(src: string) {
+  return new Promise<void>((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.onload = () => res();
+    s.onerror = () => rej(new Error(`Could not load ${src}`));
+    document.head.appendChild(s);
+  });
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type CarModel = any;
+let carPromise: Promise<CarModel | null> | null = null;
+
+/** Loads the open-source COCO-SSD object detector (lite) to find cars. Resolves null if it cannot load. */
+export function loadCarDetector(): Promise<CarModel | null> {
+  if (carPromise) return carPromise;
+  carPromise = (async () => {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const w = window as any;
+      if (!w.tf) await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js");
+      if (!w.cocoSsd) await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js");
+      return await w.cocoSsd.load({ base: "lite_mobilenet_v2" });
+    } catch {
+      return null;
+    }
+  })();
+  return carPromise;
+}
+
+/**
+ * Finds cars and returns their window band (the top ~47% of each car: windscreen, side windows, roof line).
+ * Blurring the whole band hides anyone inside, which the face detector cannot see through glass.
+ */
+export async function detectGlass(src: HTMLCanvasElement, model: CarModel): Promise<Box[]> {
+  const found = await model.detect(src, 10, 0.35);
+  return found
+    .filter((d: { class: string }) => ["car", "truck", "bus"].includes(d.class))
+    .map((d: { bbox: number[] }) => {
+      const [x, y, w, h] = d.bbox;
+      return { x, y: y - h * 0.02, w, h: h * 0.47, kind: "glass" as const };
+    });
 }
 
 /** Decodes a photo (respecting phone rotation) into a canvas no larger than FULL_MAX. */
@@ -123,7 +172,7 @@ function mergeBoxes(boxes: Box[]): Box[] {
 
 /** The exact rectangle a box covers once padded and clipped to the image (faces padded 40%, plates 15%). */
 export function blurRect(b: Box, scale: number, W: number, H: number): Rect {
-  const pad = b.kind === "plate" ? 0.15 : 0.4;
+  const pad = b.kind === "plate" ? 0.15 : b.kind === "glass" ? 0.02 : 0.4;
   const x = Math.max(0, Math.round((b.x - b.w * pad) * scale));
   const y = Math.max(0, Math.round((b.y - b.h * pad) * scale));
   const w = Math.min(W - x, Math.round(b.w * (1 + 2 * pad) * scale));
@@ -135,7 +184,8 @@ export function blurRect(b: Box, scale: number, W: number, H: number): Rect {
 export function pixelate(ctx: CanvasRenderingContext2D, b: Box, scale = 1) {
   const { x, y, w, h } = blurRect(b, scale, ctx.canvas.width, ctx.canvas.height);
   if (w < 2 || h < 2) return;
-  const block = Math.max(4, Math.max(w, h) / 6);
+  // Wide window bands get finer blocks (about 6 across their height) so they still look like a car.
+  const block = b.kind === "glass" ? Math.max(6, Math.min(w, h) / 6) : Math.max(4, Math.max(w, h) / 6);
   const sw = Math.max(1, Math.round(w / block));
   const sh = Math.max(1, Math.round(h / block));
   const t = canvas(sw, sh);

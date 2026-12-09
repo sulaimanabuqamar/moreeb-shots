@@ -134,19 +134,20 @@ const STEPS: Step[] = [
   },
   {
     side: "photographer",
-    title: "Faces and plate are blurred on the phone",
-    body: "The driver, the passenger and the number plate are pixelated before anything is uploaded. The photographer checks every photo and taps anything that was missed.",
+    title: "The windscreen and plate are blurred on the phone",
+    body: "Before anything is uploaded, the phone blurs the car's whole windscreen and window area, so the driver and passengers can't be seen, and the photographer blurs the plate. They check every photo and tap anything that was missed.",
     screen: (
       <Phone>
-        <p className="text-[13px] leading-snug">2 faces and 1 plate blurred. Check every photo.</p>
+        <p className="text-[13px] leading-snug">Windows blurred. Check every photo.</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-char px-3 py-1 text-[11px] font-semibold text-warm">Blur a face</span>
+          <span className="rounded-full bg-char px-3 py-1 text-[11px] font-semibold text-warm">Blur a window</span>
+          <span className="rounded-full border border-char/15 px-3 py-1 text-[11px] font-semibold">Blur a face</span>
           <span className="rounded-full border border-char/15 px-3 py-1 text-[11px] font-semibold">Blur a plate</span>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/suv.jpg" alt="Sample photo with faces and plate blurred" className="mt-3 rounded-xl" />
+        <img src="/demo/suv.jpg" alt="Sample photo with the windscreen and plate blurred" className="mt-3 rounded-xl" />
         <div className="mt-auto pt-4">
-          <Box on>I checked every photo. No face or number plate is visible.</Box>
+          <Box on>I checked every photo. No face, plate or person behind the glass is visible.</Box>
           <div className="mt-3">
             <Btn>Upload 2 photos</Btn>
           </div>

@@ -8,6 +8,8 @@ import {
   blurRect,
   decodeToCanvas,
   detectFaces,
+  detectGlass,
+  loadCarDetector,
   exportPhoto,
   loadFaceDetector,
   pixelate,
@@ -22,14 +24,17 @@ type Item = {
   auto: Box[];
   manual: Box[];
   view: string; // review image, faces already pixelated
+  // Car windows: blurred automatically, tapped by the photographer, confirmed none, or still missing.
+  windows: "auto" | "tapped" | "none" | "missing";
   state: "ready" | "uploading" | "done" | "error";
   error?: string;
 };
 
 const MAX_BATCH = 8;
 
-type Mode = "blur-face" | "blur-plate" | "own-face" | "own-plate";
+type Mode = "blur-glass" | "blur-face" | "blur-plate" | "own-face" | "own-plate";
 const MODE_LABEL: Record<Mode, string> = {
+  "blur-glass": "Blur a window",
   "blur-face": "Blur a face",
   "blur-plate": "Blur a plate",
   "own-face": "Driver's face",
@@ -45,7 +50,7 @@ export default function Photographer() {
   const [code, setCode] = useState("");
   const [codeMsg, setCodeMsg] = useState("");
   const [allow, setAllow] = useState({ face: false, plate: false });
-  const [mode, setMode] = useState<Mode>("blur-face");
+  const [mode, setMode] = useState<Mode>("blur-glass");
 
   const [detector, setDetector] = useState<"loading" | "ready" | "unavailable">("loading");
   const [items, setItems] = useState<Item[]>([]);
@@ -79,6 +84,7 @@ export default function Photographer() {
   useEffect(() => {
     if (!pid) return;
     loadFaceDetector().then((fa) => setDetector(fa ? "ready" : "unavailable"));
+    loadCarDetector(); // window-band blur; loads in parallel
   }, [pid]);
 
   async function signIn(e: React.FormEvent) {
@@ -109,7 +115,7 @@ export default function Photographer() {
     if (r.exists) {
       setCode(c);
       setAllow({ face: !!r.showFace, plate: !!r.showPlate });
-      setMode("blur-face");
+      setMode("blur-glass");
     } else setCodeMsg("No consent on record for this code. Don't photograph this car.");
   }
 
@@ -142,7 +148,10 @@ export default function Photographer() {
       setProcessing((n) => n + 1);
       try {
         const src = await decodeToCanvas(file);
-        const auto: Box[] = (fa ? await detectFaces(src, fa) : []).map((b) => ({ ...b, kind: "face" as Part }));
+        const faces: Box[] = (fa ? await detectFaces(src, fa) : []).map((b) => ({ ...b, kind: "face" as Part }));
+        const cm = await loadCarDetector();
+        const glass: Box[] = cm ? await detectGlass(src, cm) : [];
+        const auto = [...glass, ...faces];
         const id = newPhotoId();
         const s = Math.min(1, REVIEW_MAX / Math.max(src.width, src.height));
         const base = document.createElement("canvas");
@@ -151,7 +160,10 @@ export default function Photographer() {
         base.getContext("2d")!.drawImage(src, 0, 0, base.width, base.height);
         bases.current.set(id, base);
         const view = drawView(id, src.width, auto, []);
-        setItems((xs) => [...xs, { id, file, w: src.width, h: src.height, auto, manual: [], view, state: "ready" }]);
+        setItems((xs) => [
+          ...xs,
+          { id, file, w: src.width, h: src.height, auto, manual: [], view, windows: glass.length ? "auto" : "missing", state: "ready" },
+        ]);
       } catch {
         setCodeMsg(`Couldn't read ${file.name}.`);
       } finally {
@@ -168,12 +180,12 @@ export default function Photographer() {
     const r = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * item.w;
     const y = ((e.clientY - r.top) / r.height) * item.h;
-    const kind: Part = mode.endsWith("plate") ? "plate" : "face";
+    const kind: Part | "glass" = mode === "blur-glass" ? "glass" : mode.endsWith("plate") ? "plate" : "face";
     const own = mode.startsWith("own");
     const m = Math.min(item.w, item.h);
-    // Plates are wide and short; faces are square.
-    const bw = kind === "plate" ? m * 0.16 : m * 0.1;
-    const bh = kind === "plate" ? m * 0.06 : m * 0.1;
+    // Windows are wide bands, plates are wide and short, faces are square.
+    const bw = kind === "glass" ? m * 0.34 : kind === "plate" ? m * 0.16 : m * 0.1;
+    const bh = kind === "glass" ? m * 0.16 : kind === "plate" ? m * 0.06 : m * 0.1;
     let auto = item.auto;
     let manual = item.manual;
     if (own) {
@@ -191,7 +203,12 @@ export default function Photographer() {
     } else {
       manual = [...manual, { x: x - bw / 2, y: y - bh / 2, w: bw, h: bh, manual: true, kind }];
     }
-    update(item.id, { auto, manual, view: drawView(item.id, item.w, auto, manual) });
+    update(item.id, {
+      auto,
+      manual,
+      view: drawView(item.id, item.w, auto, manual),
+      ...(kind === "glass" ? { windows: "tapped" as const } : {}),
+    });
     setChecked(false);
   }
 
@@ -252,7 +269,7 @@ export default function Photographer() {
     setChecked(false);
     setDoneCount(null);
     setAllow({ face: false, plate: false });
-    setMode("blur-face");
+    setMode("blur-glass");
   }
 
   // ---------- screens ----------
@@ -296,7 +313,6 @@ export default function Photographer() {
 
   const allDone = items.length > 0 && items.every((i) => i.state === "done");
   const pending = items.filter((i) => i.state !== "done").length;
-  const faces = items.reduce((n, i) => n + i.auto.length + i.manual.length, 0);
 
   return (
     <div>
@@ -389,13 +405,13 @@ export default function Photographer() {
       {items.length > 0 && !allDone && (
         <div className="mt-8">
           <p className="text-[15px] leading-relaxed">
-            {faces} {faces === 1 ? "area" : "areas"} blurred. Check every photo: tap any face or number plate that is
-            still visible.
+            Car windows and faces are blurred on this phone. Check every photo: tap any window, face or number plate
+            that is still visible.
             {(allow.face || allow.plate) &&
               ` This driver chose to show their own ${allow.face && allow.plate ? "face and plate" : allow.face ? "face" : "plate"}: pick "${allow.face ? "Driver's face" : "This car's plate"}" and tap it, so only theirs can be shown.`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="What a tap does">
-            {(["blur-face", "blur-plate", ...(allow.face ? ["own-face"] : []), ...(allow.plate ? ["own-plate"] : [])] as Mode[]).map(
+            {(["blur-glass", "blur-face", "blur-plate", ...(allow.face ? ["own-face"] : []), ...(allow.plate ? ["own-plate"] : [])] as Mode[]).map(
               (m) => (
                 <button
                   key={m}
@@ -429,7 +445,17 @@ export default function Photographer() {
                   {it.state === "done" && "Uploaded"}
                   {it.state === "error" && <span className="text-alert">Failed: {it.error}</span>}
                   {it.state === "ready" &&
-                    `${it.auto.length} found${it.manual.length ? `, ${it.manual.length} tapped` : ""}${
+                    `${
+                      it.windows === "auto"
+                        ? "Windows blurred"
+                        : it.windows === "tapped"
+                          ? "Windows tapped"
+                          : it.windows === "none"
+                            ? "No windows"
+                            : "No car found"
+                    } · ${it.auto.filter((b) => b.kind !== "glass").length + it.manual.filter((b) => b.kind !== "glass").length} other${
+                      [...it.auto, ...it.manual].filter((b) => b.kind !== "glass").length === 1 ? "" : "s"
+                    }${
                       [...it.auto, ...it.manual].some((b) => b.own && (b.kind ?? "face") === "face") ? " · driver's face marked" : ""
                     }${[...it.auto, ...it.manual].some((b) => b.own && b.kind === "plate") ? " · plate marked" : ""}`}
                 </span>
@@ -452,6 +478,18 @@ export default function Photographer() {
                   </span>
                 )}
               </figcaption>
+              {it.state === "ready" && it.windows === "missing" && (
+                <div className="mt-2 rounded-xl bg-sand-soft p-3 text-[15px] leading-snug">
+                  No car was found automatically. Choose &quot;Blur a window&quot; and tap each car window, or confirm
+                  there are none.
+                  <button
+                    className="link mt-2 block font-semibold"
+                    onClick={() => update(it.id, { windows: "none" })}
+                  >
+                    No car windows in this photo
+                  </button>
+                </div>
+              )}
             </figure>
           ))}
         </div>
@@ -466,9 +504,18 @@ export default function Photographer() {
               checked={checked}
               onChange={(e) => setChecked(e.target.checked)}
             />
-            <span>I checked every photo. It shows the car, and no face or number plate is visible.</span>
+            <span>I checked every photo. No face, number plate or person behind the glass is visible.</span>
           </label>
-          <button className="btn" disabled={!checked || uploading || processing > 0} onClick={uploadAll}>
+          {items.some((i) => i.windows === "missing" && i.state !== "done") && (
+            <p className="text-[15px] text-alert">Blur the car windows in every photo before uploading.</p>
+          )}
+          <button
+            className="btn"
+            disabled={
+              !checked || uploading || processing > 0 || items.some((i) => i.windows === "missing" && i.state !== "done")
+            }
+            onClick={uploadAll}
+          >
             {uploading ? "Uploading…" : `Upload ${pending} ${pending === 1 ? "photo" : "photos"}`}
           </button>
         </div>
