@@ -73,16 +73,12 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Get a code before you drive",
-    body: "The driver scans the sign at the dune and ticks one box. Showing their face or plate is optional and off by default.",
+    body: "The driver scans the sign at the dune and ticks one box, agreeing for everyone in the car.",
     screen: (
       <Phone>
         <H>Get a code</H>
         <div className="mt-4 rounded-xl border border-line bg-white p-3">
-          <Box on>I agree to be photographed. Faces and plates are blurred unless you choose to show yours.</Box>
-        </div>
-        <div className="mt-4 grid gap-2.5 px-1">
-          <Box>Show my face in my photos</Box>
-          <Box>Show my number plate in my photos</Box>
+          <Box on>I agree to be photographed, for myself and everyone in my car. Photos are found only with my code.</Box>
         </div>
         <div className="mt-auto pt-4">
           <Btn>Get my code</Btn>
@@ -132,23 +128,19 @@ const STEPS: Step[] = [
   },
   {
     side: "photographer",
-    title: "The windscreen and plate are blurred on the phone",
-    body: "Before anything is uploaded, the phone blurs the car's whole windscreen and window area, so the driver and passengers can't be seen, and the photographer blurs the plate. They check every photo and tap anything that was missed.",
+    title: "Shoot all day, upload in the evening",
+    body: "The photographer takes as many photos as they like and uploads them under the driver's code when they're done. The phone makes a watermarked preview; the full photo stays private until it's bought.",
     screen: (
       <Phone>
-        <p className="text-[13px] leading-snug">The car windows are blurred. Check every photo before you upload.</p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-char px-3 py-1 text-[11px] font-semibold text-warm">Blur a window</span>
-          <span className="rounded-full border border-char/15 px-3 py-1 text-[11px] font-semibold">Blur a face</span>
-          <span className="rounded-full border border-char/15 px-3 py-1 text-[11px] font-semibold">Blur a plate</span>
-        </div>
+        <p className="text-[13px] leading-snug">
+          Photos for <span className="wide font-bold">{CODE}</span>
+        </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/suv.jpg" alt="Sample photo with the windscreen and plate blurred" className="mt-3 rounded-xl" />
+        <img src="/demo/suv.jpg" alt="Sample photo of the car on the dune" className="mt-3 rounded-xl" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/demo/dust.jpg" alt="Second sample photo" className="mt-2 rounded-xl" />
         <div className="mt-auto pt-4">
-          <Box on>I checked every photo. No face, plate or person behind the glass is visible.</Box>
-          <div className="mt-3">
-            <Btn>Upload 2 photos</Btn>
-          </div>
+          <Btn>Upload 2 photos</Btn>
         </div>
       </Phone>
     ),

@@ -21,7 +21,7 @@ export default function QrSign() {
       <p className="mt-6 text-[19px] font-bold" dir="rtl" lang="ar">
         امسح الرمز قبل الصعود
       </p>
-      <p className="mt-2 text-[15px] text-stone">Faces and plates blurred unless you choose to show yours.</p>
+      <p className="mt-2 text-[15px] text-stone">Get a code before you drive. Your photos are found with it, and only with it.</p>
       <button className="btn-outline mt-8 print:hidden" onClick={() => window.print()}>
         Print this sign
       </button>

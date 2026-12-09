@@ -9,30 +9,19 @@ const sections: [string, string[]][] = [
     ],
   ],
   [
-    "Cars, not people",
+    "Your photos, as they were taken",
     [
-      "Before a photo is uploaded, the photographer's phone blurs the car's whole windscreen and window area, so no one inside can be seen. It also blurs any face it finds.",
-      "If no car is found automatically, the photo can't be uploaded until the photographer blurs the windows or confirms there are none.",
-      "The photographer also blurs number plates and anything else that was missed, and confirms every photo before upload.",
-      "The unblurred photo never leaves the photographer's phone.",
+      "Photos are not blurred. You, your car and the people in it appear as the photographer took them, because the photos are for you.",
+      "When you get a code you agree for yourself and everyone in your car. If someone in your car doesn't want to be photographed, don't get a code.",
+      "Only cars whose driver has a code are photographed.",
     ],
   ],
   [
     "No plates, no names",
     [
-      "Number plates are blurred and never read, indexed or searched. Your photos are found by your code only.",
+      "Number plates are never read, indexed or searched. Your photos are found by your code only.",
       "We don't ask for your name, phone or email. We keep your code and the time you agreed, nothing else.",
       "Photographers are anonymous codes too.",
-    ],
-  ],
-  [
-    "If you choose to show your face or plate",
-    [
-      "When you get a code you can tick \"Show my face\" or \"Show my number plate\". Both are off unless you tick them.",
-      "If you do, the photographer marks your face or your car's plate in each photo. Only that small part is uploaded unblurred, and it is stored privately. The rest of the windscreen stays blurred.",
-      "It only appears in photos you buy, after you tap your own face or plate. Previews stay blurred and watermarked.",
-      "Passengers and anyone else in the photo stay blurred. Their faces never leave the photographer's phone.",
-      "Your plate is never read as text, never searchable, and never used to find photos. Your choices are saved with your code, nothing else.",
     ],
   ],
   [
