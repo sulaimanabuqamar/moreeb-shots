@@ -1,5 +1,5 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
-import { UPLOAD_FILE_RE } from "@/lib/codes";
+import { UNSORTED_RE, UPLOAD_FILE_RE } from "@/lib/codes";
 import { choicesFor, exists, json } from "@/lib/store";
 
 // Issues a short-lived token so the photographer's phone uploads straight to the private store.
@@ -13,6 +13,22 @@ export async function POST(request: Request) {
       body,
       request,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
+        const d = pathname.match(UNSORTED_RE);
+        if (d) {
+          // A drone shot with no driver's code yet: sorted by plate overnight, deleted if no plate matches.
+          let dpid = "";
+          try {
+            dpid = JSON.parse(clientPayload ?? "{}").pid ?? "";
+          } catch {}
+          if (dpid !== d[1] || !(await exists(`photographers/${dpid}.json`))) throw new Error("Unknown photographer code.");
+          return {
+            allowedContentTypes: ["image/jpeg"],
+            maximumSizeInBytes: 8 * 1024 * 1024,
+            addRandomSuffix: false,
+            allowOverwrite: false,
+            ttlDays: 3,
+          };
+        }
         const m = pathname.match(UPLOAD_FILE_RE);
         if (!m) throw new Error("Bad upload path.");
         const [, code, , pathPid, file] = m;

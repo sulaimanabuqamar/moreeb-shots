@@ -1,6 +1,6 @@
 // Overnight job, step 3 of 3: write the processed photos back and mark them ready (or held).
 // Every ready photo gets a new full.jpg and a new watermarked preview.jpg, so its 24 hours start now.
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 
@@ -29,12 +29,21 @@ const results = JSON.parse(await readFile(`${WORK}/results.json`, "utf8"));
 let ready = 0;
 let held = 0;
 for (const r of results) {
+  if (r.status === "discard" || r.status === "waiting") continue;
   const base = `img/${r.code}/${r.id}/${r.pid}/`;
   try {
     if (r.status === "ready") {
       const full = await sharp(await readFile(r.file || r.src)).jpeg({ quality: 86 }).toBuffer();
       await put(`${base}full.jpg`, full, { ...opts, contentType: "image/jpeg" });
       await put(`${base}preview.jpg`, await watermarked(full), { ...opts, contentType: "image/jpeg" });
+      // The photographer's upload count. Kept without expiry, like the markers the app writes.
+      if (r.filed)
+        await put(`uploads/${r.code}/${r.id}__${r.pid}.json`, "{}", {
+          access: "private",
+          addRandomSuffix: false,
+          allowOverwrite: true,
+          contentType: "application/json",
+        });
       await put(`${base}ready.json`, JSON.stringify({ readyAt: new Date().toISOString(), erased: r.erased, how: r.how }), {
         ...opts,
         contentType: "application/json",
@@ -51,4 +60,7 @@ for (const r of results) {
     console.log(`push: ${r.code} ${r.id} failed: ${e.message}`);
   }
 }
-console.log(`push: ${ready} ready, ${held} held`);
+// Drone shots: the original is deleted once it has been filed under every matching driver, or matched no one.
+const done = [...new Set(results.filter((r) => r.unsorted && (r.status === "ready" || r.status === "discard")).map((r) => r.unsorted))];
+if (done.length) await del(done);
+console.log(`push: ${ready} ready, ${held} held, ${done.length} drone shots sorted and removed from the queue`);

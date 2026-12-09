@@ -30,6 +30,7 @@ const sections: [string, string[]][] = [
       "If your car can't be recognised in a photo, that photo is never shown.",
       "If you'd rather keep other cars in your photos, for example your friends', untick \"Remove other cars\" when you get your code.",
       "Your photos appear the morning after they are taken.",
+      "Some photographers use a drone and upload all their shots at once. Overnight, each shot is sent to the driver whose plate is in it. Shots with no customer's plate are deleted that night.",
     ],
   ],
   [

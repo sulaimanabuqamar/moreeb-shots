@@ -9,6 +9,7 @@ export const PHOTO_ID_RE = /^[a-z0-9]{10}$/;
 
 // Blob pathnames. The store is PRIVATE: every image is served through our API.
 //   codes/MS-XXXX.json                         consent record (code + timestamp only)
+//   unsorted/P-XXXXXX/<photoId>/full.jpg        drone shot waiting to be sorted by plate (TTL 3 days)
 //   plates/MS-XXXX.json                        the driver's plate, only to recognise their car (TTL 3 days)
 //   claims/MS-XXXX.json                        the visitor opened their code
 //   img/MS-XXXX/<photoId>/P-XXXXXX/preview.jpg watermarked (TTL 3 days, then 2 days once ready)
@@ -24,6 +25,9 @@ export const PHOTO_ID_RE = /^[a-z0-9]{10}$/;
 //   sold/MS-XXXX/<photoId>__P-XXXXXX.json      demo sale (price only)
 // Written by the overnight job (worker/): ready = other cars erased, held = customer's car not recognised.
 export const MARK_RE = new RegExp(`^img/(MS-${A}{4})/([a-z0-9]{10})/(P-${A}{6})/(ready|held)\\.json$`);
+// Drone shots uploaded without a driver's code. The overnight job files each one under the code whose plate it shows,
+// and deletes it if no plate matches.
+export const UNSORTED_RE = new RegExp(`^unsorted/(P-${A}{6})/([a-z0-9]{10})/full\\.jpg$`);
 export const PHOTO_PATH_RE = new RegExp(
   `^img/(MS-${A}{4})/([a-z0-9]{10})/(P-${A}{6})/(preview|full)\\.jpg$`,
 );

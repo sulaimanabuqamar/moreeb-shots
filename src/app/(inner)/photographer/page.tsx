@@ -15,6 +15,7 @@ type Item = {
 
 // A photographer may shoot a car many times and upload at the end of the day.
 const MAX_BATCH = 30;
+const MAX_DRONE = 100;
 
 export default function Photographer() {
   const [pid, setPid] = useState<string | null>(null); // null = loading, "" = not signed in
@@ -24,6 +25,7 @@ export default function Photographer() {
   const [codeInput, setCodeInput] = useState("");
   const [code, setCode] = useState("");
   const [codeMsg, setCodeMsg] = useState("");
+  const [drone, setDrone] = useState(false); // drone shots: no driver code, sorted by plate overnight
 
   const [items, setItems] = useState<Item[]>([]);
   const [processing, setProcessing] = useState(0);
@@ -82,7 +84,7 @@ export default function Photographer() {
 
   async function addFiles(list: FileList | null) {
     if (!list) return;
-    const files = Array.from(list).slice(0, MAX_BATCH - items.length);
+    const files = Array.from(list).slice(0, (drone ? MAX_DRONE : MAX_BATCH) - items.length);
     setDoneCount(null);
     for (const file of files) {
       setProcessing((n) => n + 1);
@@ -122,13 +124,18 @@ export default function Photographer() {
           clientPayload: JSON.stringify({ pid }),
           contentType: "image/jpeg",
         };
-        await upload(photoPath(code, it.id, pid, "preview"), previewJpeg, opts);
-        await upload(photoPath(code, it.id, pid, "full"), fullJpeg, opts);
-        await fetch("/api/uploaded", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ code, id: it.id, pid }),
-        });
+        if (drone) {
+          // No code yet: the overnight job reads the plates and files this shot under the right driver.
+          await upload(`unsorted/${pid}/${it.id}/full.jpg`, fullJpeg, opts);
+        } else {
+          await upload(photoPath(code, it.id, pid, "preview"), previewJpeg, opts);
+          await upload(photoPath(code, it.id, pid, "full"), fullJpeg, opts);
+          await fetch("/api/uploaded", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ code, id: it.id, pid }),
+          });
+        }
         update(it.id, { state: "done" });
         ok++;
       } catch (e) {
@@ -140,6 +147,7 @@ export default function Photographer() {
   }
 
   function nextCar() {
+    setDrone(false);
     setItems([]);
     setCode("");
     setCodeInput("");
@@ -204,7 +212,7 @@ export default function Photographer() {
         </button>
       </p>
 
-      {!code ? (
+      {!code && !drone ? (
         <form className="mt-8 grid gap-3" onSubmit={checkCode}>
           <label htmlFor="claim" className="text-[15px] text-stone">
             The driver&apos;s code
@@ -227,11 +235,24 @@ export default function Photographer() {
             Check code
           </button>
           <p className="mt-2 text-[15px] text-stone">Only photograph a car whose driver shows you a code.</p>
+          <button type="button" className="btn-outline mt-6" onClick={() => setDrone(true)}>
+            Upload drone shots
+          </button>
+          <p className="text-[15px] leading-snug text-stone">
+            For photos of many cars at once. Each photo goes to the driver whose plate is in it, overnight. Photos with
+            no matching plate are deleted.
+          </p>
         </form>
       ) : (
         <div className="mt-8 flex items-start justify-between gap-4 border-y border-line py-4">
           <p className="text-[17px] leading-snug">
-            The driver of <span className="wide font-bold">{code}</span> has agreed to be photographed.
+            {drone ? (
+              <>Drone shots. Each photo goes to the driver whose plate is in it, overnight.</>
+            ) : (
+              <>
+                The driver of <span className="wide font-bold">{code}</span> has agreed to be photographed.
+              </>
+            )}
           </p>
           {!uploading && !allDone && (
             <button className="link text-[15px] text-stone" onClick={nextCar}>
@@ -241,9 +262,9 @@ export default function Photographer() {
         </div>
       )}
 
-      {code && !allDone && (
+      {(code || drone) && !allDone && (
         <label
-          className={`btn-outline mt-4 cursor-pointer ${processing > 0 || items.length >= MAX_BATCH ? "pointer-events-none opacity-40" : ""}`}
+          className={`btn-outline mt-4 cursor-pointer ${processing > 0 || items.length >= (drone ? MAX_DRONE : MAX_BATCH) ? "pointer-events-none opacity-40" : ""}`}
         >
           {processing > 0 ? "Adding photos…" : items.length ? "Add more photos" : "Choose photos"}
           <input
@@ -251,7 +272,7 @@ export default function Photographer() {
             accept="image/*"
             multiple
             className="sr-only"
-            disabled={processing > 0 || uploading || items.length >= MAX_BATCH}
+            disabled={processing > 0 || uploading || items.length >= (drone ? MAX_DRONE : MAX_BATCH)}
             onChange={(e) => {
               addFiles(e.target.files);
               e.target.value = "";
@@ -265,7 +286,7 @@ export default function Photographer() {
           {items.map((it) => (
             <figure key={it.id}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={it.view} alt={`Photo for ${code}`} className="aspect-square w-full rounded-xl object-cover" />
+              <img src={it.view} alt={drone ? "Drone shot" : `Photo for ${code}`} className="aspect-square w-full rounded-xl object-cover" />
               <figcaption className="mt-1.5 flex items-center justify-between text-sm text-stone">
                 <span>
                   {it.state === "ready" && "Ready"}
@@ -293,13 +314,15 @@ export default function Photographer() {
       {doneCount !== null && allDone && (
         <div className="mt-8">
           <p className="display text-2xl">
-            {doneCount} {doneCount === 1 ? "photo" : "photos"} sent to {code}
+            {doneCount} {doneCount === 1 ? "photo" : "photos"} {drone ? "uploaded" : `sent to ${code}`}
           </p>
           <p className="mt-2 text-[15px] text-stone">
-            The driver finds them with their code. Photos nobody buys are deleted after 24 hours.
+            {drone
+              ? "Tonight each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted."
+              : "The driver finds them with their code. Photos nobody buys are deleted after 24 hours."}
           </p>
           <button className="btn mt-6" onClick={nextCar}>
-            Next car
+            {drone ? "Done" : "Next car"}
           </button>
         </div>
       )}

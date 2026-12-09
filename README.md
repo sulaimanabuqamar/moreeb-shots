@@ -42,6 +42,8 @@ Photographers upload whenever they like. Every night at 01:17 (UAE) a GitHub Act
 
 1. `pull.mjs` downloads the photos that have no `ready.json` / `held.json` yet, with the plate the driver gave (`plates/MS-XXXX.json`, deleted by the store after 3 days).
 2. `erase.py` finds every vehicle and its outline (Mask R-CNN, torchvision, BSD-3), numbers them on a copy, and asks **Claude** (Anthropic API) which one is the customer's car: first by the plate, then, for angles where the plate can't be read, by comparing with the shots where it matched. Every other vehicle, plus its shadow, is erased with **LaMa** (open source, Apache-2.0) and the sand is filled in. If the customer's car can't be picked, the photo is held back and never shown.
+**Drone shots.** A photographer can also upload shots without a code (`unsorted/P-XXXXXX/<id>/full.jpg`, 3-day TTL). Overnight, Claude reads the plates in each shot against the plates of current codes; the shot is filed under every matching driver (other cars erased unless that driver kept them), and the original is deleted. Shots with no matching plate are deleted.
+
 3. `push.mjs` writes the new full photo and watermarked preview and marks the photo ready. The driver sees it from then on, for 24 hours unless bought.
 
 Secrets the Action needs: `BLOB_READ_WRITE_TOKEN`, `ANTHROPIC_API_KEY`. Run it by hand from the Actions tab ("Run workflow").

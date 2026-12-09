@@ -302,6 +302,71 @@ def process(entry):
     return results
 
 
+# ---------- drone shots: file each one under the driver whose plate it shows ----------
+def norm(p):
+    return re.sub(r"[^A-Z0-9]", "", str(p or "").upper())
+
+
+def by_plates(img, vs, plates):
+    """Which numbered vehicle carries which of tonight's customers' plates. Returns {vehicle index: plate entry}."""
+    listed = "\n".join(f"- {p['plate']}" for p in plates)
+    a = ask([
+        {"type": "text", "text": "A drone photo taken over desert dunes. Every vehicle is outlined in yellow and numbered:"},
+        jpeg_block(numbered(img, vs)),
+        *closeups(img, vs),
+        {"type": "text", "text": (
+            "These are the number plates of today's customers:\n" + listed + "\n"
+            "UAE plates show a letter or number code and up to 5 digits; the emirate name is small and may be unreadable.\n"
+            "For each numbered vehicle whose plate you can read, say which listed plate it is, if any. Only match when "
+            "the code and digits you read match that listed plate. Leave out vehicles whose plate you can't read.\n"
+            'Reply with JSON only: {"matches": [{"car": <number>, "plate": "<plate exactly as listed>", '
+            '"confidence": "high" | "medium" | "low"}]}'
+        )},
+    ])
+    by = {norm(p["plate"]): p for p in plates}
+    found = {}
+    for m in a.get("matches") or []:
+        if not isinstance(m, dict) or m.get("confidence") == "low":
+            continue
+        i, p = pick(m, len(vs)), by.get(norm(m.get("plate")))
+        if i is not None and p is not None:
+            found[i] = p
+    log(f"  claude drone: {len(found)} of {len(vs)} vehicles matched a customer's plate")
+    return found
+
+
+def new_id():
+    return "".join(np.random.choice(list("abcdefghijklmnopqrstuvwxyz0123456789"), 10))
+
+
+def process_drone(photos, plates):
+    results = []
+    have_claude = bool(os.environ.get("ANTHROPIC_API_KEY"))
+    for p in photos:
+        base = {"unsorted": p["path"], "pid": p["pid"], "src": p["file"]}
+        if not have_claude:
+            results.append({**base, "status": "waiting", "how": "no Claude key"})
+            continue
+        img = ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB")
+        vs = vehicles(img)
+        found = by_plates(img, vs, plates) if vs and plates else {}
+        if not found:
+            results.append({**base, "status": "discard", "how": "no customer's plate in this photo"})
+            log(f"drone {p['id']}: {len(vs)} vehicles, no match: deleted")
+            continue
+        for i, pl in found.items():
+            erase_others = pl["removeOthers"] and len(vs) > 1
+            out_img = erase(img, vs, i) if erase_others else img
+            nid = new_id()
+            os.makedirs(f"{WORK}/out/{pl['code']}", exist_ok=True)
+            out = f"{WORK}/out/{pl['code']}/{nid}__{p['pid']}.jpg"
+            out_img.save(out, "JPEG", quality=88)
+            results.append({**base, "code": pl["code"], "id": nid, "status": "ready", "filed": True,
+                            "erased": len(vs) - 1 if erase_others else 0, "how": "drone, plate", "file": out})
+            log(f"drone {p['id']}: filed under {pl['code']}, erased {len(vs) - 1 if erase_others else 0}")
+    return results
+
+
 def main():
     manifest = json.load(open(f"{WORK}/manifest.json"))
     results = []
@@ -310,8 +375,14 @@ def main():
             results += process(entry)
         except Exception as e:  # one bad code must not stop the night's run
             log(f"{entry['code']}: failed: {e}")
+    if os.path.exists(f"{WORK}/drone.json"):
+        d = json.load(open(f"{WORK}/drone.json"))
+        try:
+            results += process_drone(d["photos"], d["plates"])
+        except Exception as e:
+            log(f"drone shots: failed: {e}")
     json.dump(results, open(f"{WORK}/results.json", "w"), indent=2)
-    log(f"erase: " + ", ".join(f"{sum(r['status'] == k for r in results)} {k}" for k in ("ready", "held", "waiting")))
+    log(f"erase: " + ", ".join(f"{sum(r['status'] == k for r in results)} {k}" for k in ("ready", "held", "waiting", "discard")))
 
 
 if __name__ == "__main__":

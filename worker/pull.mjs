@@ -59,6 +59,34 @@ for (const [code, list_] of byCode) {
   const plate = JSON.parse((await bytes(`plates/${code}.json`))?.toString("utf8") || "{}").plate || "";
   manifest.push({ code, plate, removeOthers: rec.removeOthers !== false, photos: items });
 }
+// Drone shots: uploaded without a code, to be filed by plate. Needs today's plates (each deletes itself after 3 days).
+const UNSORTED = /^unsorted\/(P-[A-Z0-9]{6})\/([a-z0-9]{10})\/full\.jpg$/;
+const drone = [];
+const plates = [];
+if (!ONLY) {
+  for (const b of await listAll("unsorted/")) {
+    const m = b.pathname.match(UNSORTED);
+    if (!m) continue;
+    const buf = await bytes(b.pathname);
+    if (!buf) continue;
+    await mkdir(`${WORK}/drone`, { recursive: true });
+    const file = `${WORK}/drone/${m[2]}__${m[1]}.jpg`;
+    await writeFile(file, buf);
+    drone.push({ path: b.pathname, id: m[2], pid: m[1], file });
+  }
+  if (drone.length) {
+    for (const b of await listAll("plates/")) {
+      const code = b.pathname.slice(7, -5);
+      const p = JSON.parse((await bytes(b.pathname))?.toString("utf8") || "{}").plate;
+      const rec = JSON.parse((await bytes(`codes/${code}.json`))?.toString("utf8") || "null");
+      if (p && rec) plates.push({ code, plate: p, removeOthers: rec.removeOthers !== false });
+    }
+  }
+}
 await mkdir(WORK, { recursive: true });
 await writeFile(`${WORK}/manifest.json`, JSON.stringify(manifest, null, 2));
-console.log(`pull: ${manifest.length} codes, ${manifest.reduce((n, c) => n + c.photos.length, 0)} photos waiting`);
+await writeFile(`${WORK}/drone.json`, JSON.stringify({ photos: drone, plates }, null, 2));
+console.log(
+  `pull: ${manifest.length} codes, ${manifest.reduce((n, c) => n + c.photos.length, 0)} photos waiting; ` +
+    `${drone.length} drone shots to sort against ${plates.length} plates`,
+);
