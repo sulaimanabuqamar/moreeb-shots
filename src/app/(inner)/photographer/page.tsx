@@ -355,13 +355,14 @@ export default function Photographer() {
           <p className="mt-2 text-[15px] text-stone">Only photograph a car whose driver shows you a code.</p>
         </form>
       ) : (
-        <div className="panel mt-8 flex items-center justify-between">
+        <div className="mt-8 flex items-start justify-between gap-4 border-y border-line py-4">
           <div>
-            <p className="text-sm text-stone">Consent on record</p>
-            <p className="display text-2xl">{code}</p>
+            <p className="text-[17px] leading-snug">
+              The driver of <span className="wide font-bold">{code}</span> has agreed to be photographed.
+            </p>
             {(allow.face || allow.plate) && (
-              <p className="mt-1 text-sm">
-                Driver chose to show their {allow.face && allow.plate ? "face and plate" : allow.face ? "face" : "plate"}
+              <p className="mt-1 text-[15px] text-stone">
+                They chose to show their {allow.face && allow.plate ? "face and plate" : allow.face ? "face" : "plate"}
               </p>
             )}
           </div>
@@ -376,7 +377,7 @@ export default function Photographer() {
       {code && !allDone && (
         <div className="mt-4">
           <label
-            className={`btn-quiet cursor-pointer ${processing > 0 || items.length >= MAX_BATCH || detector === "loading" ? "pointer-events-none opacity-40" : ""}`}
+            className={`btn-outline cursor-pointer ${processing > 0 || items.length >= MAX_BATCH || detector === "loading" ? "pointer-events-none opacity-40" : ""}`}
           >
             {processing > 0
               ? "Blurring faces…"
@@ -448,17 +449,17 @@ export default function Photographer() {
                   {it.state === "ready" &&
                     `${
                       it.windows === "auto"
-                        ? "Windows blurred"
+                        ? "Car windows blurred"
                         : it.windows === "tapped"
-                          ? "Windows tapped"
+                          ? "Windows blurred by hand"
                           : it.windows === "none"
-                            ? "No windows"
+                            ? "No car windows"
                             : "No car found"
-                    } · ${it.auto.filter((b) => b.kind !== "glass").length + it.manual.filter((b) => b.kind !== "glass").length} other${
-                      [...it.auto, ...it.manual].filter((b) => b.kind !== "glass").length === 1 ? "" : "s"
+                    }, ${it.auto.filter((b) => b.kind !== "glass").length + it.manual.filter((b) => b.kind !== "glass").length} more ${
+                      [...it.auto, ...it.manual].filter((b) => b.kind !== "glass").length === 1 ? "blur" : "blurs"
                     }${
-                      [...it.auto, ...it.manual].some((b) => b.own && (b.kind ?? "face") === "face") ? " · driver's face marked" : ""
-                    }${[...it.auto, ...it.manual].some((b) => b.own && b.kind === "plate") ? " · plate marked" : ""}`}
+                      [...it.auto, ...it.manual].some((b) => b.own && (b.kind ?? "face") === "face") ? ", driver's face marked" : ""
+                    }${[...it.auto, ...it.manual].some((b) => b.own && b.kind === "plate") ? ", plate marked" : ""}`}
                 </span>
                 {it.state === "ready" && (
                   <span className="flex gap-4">
@@ -480,7 +481,7 @@ export default function Photographer() {
                 )}
               </figcaption>
               {it.state === "ready" && it.windows === "missing" && (
-                <div className="mt-2 rounded-xl bg-sand-soft p-3 text-[15px] leading-snug">
+                <div className="mt-2 text-[15px] leading-snug">
                   No car was found automatically. Choose &quot;Blur a window&quot; and tap each car window, or confirm
                   there are none.
                   <button

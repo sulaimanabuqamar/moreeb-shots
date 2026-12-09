@@ -48,12 +48,15 @@ export default function Ledger() {
 
   return (
     <div>
-      <p className="text-[15px] text-stone">My earnings · {pid}</p>
+      <div className="flex items-baseline justify-between">
+        <h1 className="display text-[34px] leading-none">My earnings</h1>
+        <span className="wide text-sm font-bold">{pid}</span>
+      </div>
       {!l ? null : (
         <>
-          <p className="display mt-2 text-[56px] leading-none">AED {l.earnedAED}</p>
+          <p className="display mt-8 text-[56px] leading-none">AED {l.earnedAED}</p>
           <p className="mt-3 text-[15px] text-stone">
-            Demo figures. You keep {Math.round(l.share * 100)}% of AED {l.priceAED} for every photo sold.
+            These are demo figures. You keep {Math.round(l.share * 100)}% of AED {l.priceAED} for every photo sold.
           </p>
           <dl className="mt-8 grid grid-cols-3 border-y border-line py-5 text-center">
             <Stat n={l.photosUploaded} label="Uploaded" />
@@ -65,7 +68,7 @@ export default function Ledger() {
           </dl>
           <h2 className="mt-10 text-[19px] font-bold">Sales</h2>
           {l.sales.length === 0 ? (
-            <p className="mt-2 text-[16px] text-stone">No sales yet.</p>
+            <p className="mt-2 text-[16px] text-stone">You haven&apos;t sold a photo yet.</p>
           ) : (
             <ul className="mt-2 divide-y divide-line">
               {l.sales.map((s, i) => (
@@ -79,7 +82,7 @@ export default function Ledger() {
               ))}
             </ul>
           )}
-          <Link href="/photographer" className="btn-quiet mt-10">
+          <Link href="/photographer" className="btn-outline mt-10">
             Back to shooting
           </Link>
         </>

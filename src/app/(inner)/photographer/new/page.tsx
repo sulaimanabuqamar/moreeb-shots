@@ -13,7 +13,7 @@ export default function NewPhotographer() {
     try {
       const r = await fetch("/api/photographer/new", { method: "POST" });
       const j = await r.json();
-      if (!r.ok || !j.pid) throw new Error(j.error || "Could not create a code. Try again.");
+      if (!r.ok || !j.pid) throw new Error(j.error || "Could not create a code. Please try again.");
       try {
         localStorage.setItem("ms_pid", j.pid);
       } catch {}

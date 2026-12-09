@@ -22,7 +22,7 @@ export default function QrSign() {
         امسح الرمز قبل الصعود
       </p>
       <p className="mt-2 text-[15px] text-stone">Faces and plates blurred unless you choose to show yours.</p>
-      <button className="btn-quiet mt-8 print:hidden" onClick={() => window.print()}>
+      <button className="btn-outline mt-8 print:hidden" onClick={() => window.print()}>
         Print this sign
       </button>
     </div>

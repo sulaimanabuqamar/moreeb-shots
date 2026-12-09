@@ -19,9 +19,9 @@ function Phone({ children }: { children: React.ReactNode }) {
   );
 }
 const H = ({ children }: { children: React.ReactNode }) => <p className="display text-[22px] leading-none">{children}</p>;
-const Btn = ({ children, quiet }: { children: React.ReactNode; quiet?: boolean }) => (
+const Btn = ({ children, outline }: { children: React.ReactNode; outline?: boolean }) => (
   <div
-    className={`flex h-11 items-center justify-center rounded-xl text-[14px] font-semibold ${quiet ? "border border-char/15" : "bg-char text-warm"}`}
+    className={`flex h-11 items-center justify-center rounded-xl text-[14px] font-semibold ${outline ? "border border-char/15" : "bg-char text-warm"}`}
   >
     {children}
   </div>
@@ -63,7 +63,7 @@ function CardStep() {
       </div>
       <div className="mt-auto grid gap-2 pt-4">
         <Btn>Make my climb card</Btn>
-        <Btn quiet>Download photo</Btn>
+        <Btn outline>Download photo</Btn>
       </div>
     </Phone>
   );
@@ -96,14 +96,13 @@ const STEPS: Step[] = [
     body: "No name or phone is stored. The driver can put the code full screen on the windscreen so the photographer can read it.",
     screen: (
       <Phone>
-        <p className="text-[12px] text-stone">Your code</p>
-        <p className="display mt-1 text-[44px] leading-none">{CODE}</p>
+        <p className="display text-[44px] leading-none">{CODE}</p>
         <p className="mt-3 text-[13px] leading-snug">
-          Show it to the photographer before you drive. Keep it: it&apos;s the only way to find your photos.
+          This is your code. Show it to the photographer before you drive, and keep it: it&apos;s the only way to find your photos.
         </p>
         <div className="mt-auto grid gap-2 pt-4">
           <Btn>Full screen for the windscreen</Btn>
-          <Btn quiet>See my photos later</Btn>
+          <Btn outline>See my photos later</Btn>
         </div>
       </Phone>
     ),
@@ -111,7 +110,7 @@ const STEPS: Step[] = [
   {
     side: "photographer",
     title: "Check the driver's code",
-    body: "A young Al Dhafra photographer types the code. No code with consent behind it, no photos.",
+    body: "A young Al Dhafra photographer types the code. Without a code that has the driver's consent behind it, nothing can be uploaded.",
     screen: (
       <Phone>
         <div className="flex items-baseline justify-between">
@@ -122,12 +121,11 @@ const STEPS: Step[] = [
         <div className="mt-2">
           <Field value={CODE} />
         </div>
-        <div className="mt-3 rounded-xl border border-line bg-white p-3">
-          <p className="text-[11px] text-stone">Consent on record</p>
-          <p className="display text-[18px]">{CODE}</p>
-        </div>
+        <p className="mt-3 border-y border-line py-3 text-[13px] leading-snug">
+          The driver of <span className="wide font-bold">{CODE}</span> has agreed to be photographed.
+        </p>
         <div className="mt-auto pt-4">
-          <Btn quiet>Choose photos</Btn>
+          <Btn outline>Choose photos</Btn>
         </div>
       </Phone>
     ),
@@ -138,7 +136,7 @@ const STEPS: Step[] = [
     body: "Before anything is uploaded, the phone blurs the car's whole windscreen and window area, so the driver and passengers can't be seen, and the photographer blurs the plate. They check every photo and tap anything that was missed.",
     screen: (
       <Phone>
-        <p className="text-[13px] leading-snug">Windows blurred. Check every photo.</p>
+        <p className="text-[13px] leading-snug">The car windows are blurred. Check every photo before you upload.</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           <span className="rounded-full bg-char px-3 py-1 text-[11px] font-semibold text-warm">Blur a window</span>
           <span className="rounded-full border border-char/15 px-3 py-1 text-[11px] font-semibold">Blur a face</span>
@@ -161,8 +159,10 @@ const STEPS: Step[] = [
     body: "Later, the driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.",
     screen: (
       <Phone>
-        <p className="text-[11px] text-stone">Your photos</p>
-        <p className="display text-[26px] leading-none">{CODE}</p>
+        <H>Your photos</H>
+        <p className="mt-1 text-[12px] text-stone">
+          Taken for code <span className="wide font-bold text-char">{CODE}</span>
+        </p>
         <div className="mt-3 grid gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/demo/suv-preview.jpg" alt="Watermarked preview" className="rounded-xl" />
@@ -188,7 +188,7 @@ const STEPS: Step[] = [
           <p className="mt-2 text-[12px] leading-snug">
             AED 25 for the full photo without a watermark. AED 20 goes to the young Al Dhafra photographer who shot it.
           </p>
-          <p className="mt-2 text-[11px] text-stone">Demo. No money is charged.</p>
+          <p className="mt-2 text-[11px] text-stone">This is a demo, so no money is charged.</p>
           <div className="mt-3">
             <Btn>Confirm demo purchase</Btn>
           </div>
@@ -208,9 +208,12 @@ const STEPS: Step[] = [
     body: "Every sale shows up in the photographer's earnings. In this demo the figures are made up.",
     screen: (
       <Phone>
-        <p className="text-[11px] text-stone">My earnings · {PID}</p>
-        <p className="display mt-1 text-[38px] leading-none">AED 20</p>
-        <p className="mt-2 text-[11px] text-stone">Demo figures. You keep 80% of AED 25.</p>
+        <div className="flex items-baseline justify-between">
+          <H>My earnings</H>
+          <span className="wide text-[11px] font-bold">{PID}</span>
+        </div>
+        <p className="display mt-4 text-[38px] leading-none">AED 20</p>
+        <p className="mt-2 text-[11px] text-stone">These are demo figures. You keep 80% of AED 25 for every photo sold.</p>
         <div className="mt-5 grid grid-cols-3 border-y border-line py-3 text-center">
           {[
             ["2", "Uploaded"],
@@ -260,7 +263,7 @@ export default function Demo() {
 
   return (
     <div>
-      <p className="rounded-xl bg-sand-soft px-4 py-3 text-[14px] leading-snug">
+      <p className="text-[15px] leading-snug text-stone">
         This is a demo with sample photos. Nothing here is saved or counted.
       </p>
       <h1 className="display mt-6 text-[30px] leading-none">How it works</h1>
@@ -295,7 +298,7 @@ export default function Demo() {
       <div className="h-28" aria-hidden="true" />
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-warm">
         <div className="mx-auto grid max-w-md grid-cols-2 gap-3 px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <button className="btn-quiet" disabled={i === 0} onClick={() => go(i - 1)}>
+          <button className="btn-outline" disabled={i === 0} onClick={() => go(i - 1)}>
             Previous step
           </button>
           {i < steps.length - 1 ? (

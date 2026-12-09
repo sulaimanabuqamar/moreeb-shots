@@ -10,5 +10,5 @@ export async function POST() {
     );
     if (ok) return json({ pid });
   }
-  return json({ error: "Could not create a code. Try again." }, 500);
+  return json({ error: "Could not create a code. Please try again." }, 500);
 }

@@ -1,4 +1,4 @@
-export const metadata = { title: "Privacy · Moreeb Shots" };
+export const metadata = { title: "Moreeb Shots privacy" };
 
 const sections: [string, string[]][] = [
   [
@@ -47,7 +47,7 @@ const sections: [string, string[]][] = [
   [
     "This is a student demo",
     [
-      "Moreeb Shots is a student demo for the Tatweer Hackathon 2026. No real payments: no money moves and no card is asked for.",
+      "Moreeb Shots is a student demo for the Tatweer Hackathon 2026. No payments are taken: no money moves and no card is asked for.",
       "It is designed around UAE Federal Decree-Law 34/2021 (Article 44, photographing people without consent) and the Personal Data Protection Law, Federal Decree-Law 45/2021.",
     ],
   ],

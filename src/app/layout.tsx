@@ -5,7 +5,7 @@ import "./globals.css";
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
-  title: "Moreeb Shots · Tal Moreeb, Liwa",
+  title: "Moreeb Shots at Tal Moreeb, Liwa",
   description: "Your climb, shot by a local photographer.",
 };
 

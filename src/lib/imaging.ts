@@ -223,7 +223,7 @@ export function watermark(c: HTMLCanvasElement) {
   ctx.lineWidth = Math.max(2, fs / 14);
   ctx.strokeStyle = "rgba(0,0,0,0.35)";
   ctx.fillStyle = "rgba(255,255,255,0.55)";
-  const text = "MOREEB SHOTS · PREVIEW";
+  const text = "MOREEB SHOTS PREVIEW";
   const step = fs * 3.2;
   const span = Math.hypot(W, H);
   for (let y = -span / 2; y < span / 2; y += step) {
@@ -239,7 +239,7 @@ export function watermark(c: HTMLCanvasElement) {
   ctx.font = `600 ${Math.round(fs * 0.55)}px system-ui, -apple-system, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("Preview · buy to remove the watermark", W / 2, H - bh / 2);
+  ctx.fillText("Buy this photo to remove the watermark", W / 2, H - bh / 2);
 }
 
 export function toJpeg(c: HTMLCanvasElement, quality: number): Promise<Blob> {

@@ -35,7 +35,7 @@ export default function GetCode() {
         body: JSON.stringify({ consent: true, showFace, showPlate }),
       });
       const j = await r.json();
-      if (!r.ok || !j.code) throw new Error(j.error || "Could not create a code. Try again.");
+      if (!r.ok || !j.code) throw new Error(j.error || "Could not create a code. Please try again.");
       rememberCode(j.code);
       setCode(j.code);
     } catch (e) {
@@ -58,16 +58,15 @@ export default function GetCode() {
             <span className="mt-8 text-sm text-warm/60">Tap to close</span>
           </button>
         )}
-        <p className="text-[15px] text-stone">Your code</p>
-        <p className="display mt-2 text-[64px] leading-none">{code}</p>
+        <p className="display text-[64px] leading-none">{code}</p>
         <p className="mt-5 text-[17px] leading-relaxed">
-          Show it to the photographer before you drive. Keep it: it&apos;s the only way to find your photos.
+          This is your code. Show it to the photographer before you drive, and keep it: it&apos;s the only way to find your photos.
         </p>
         <div className="mt-8 grid gap-3">
           <button className="btn" onClick={() => setBig(true)}>
             Full screen for the windscreen
           </button>
-          <Link href={`/c/${code}`} className="btn-quiet">
+          <Link href={`/c/${code}`} className="btn-outline">
             See my photos later
           </Link>
         </div>
@@ -92,7 +91,7 @@ export default function GetCode() {
         </span>
       </label>
       <fieldset className="mt-6">
-        <legend className="text-[15px] text-stone">Optional. Leave these off to stay blurred.</legend>
+        <legend className="text-[15px] text-stone">These two are optional. Leave them off and you stay blurred.</legend>
         <div className="mt-3 grid gap-4 px-1">
           <label className="flex cursor-pointer items-start gap-4">
             <input

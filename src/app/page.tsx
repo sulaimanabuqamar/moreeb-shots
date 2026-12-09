@@ -21,7 +21,7 @@ export default function Home() {
           <Link href="/driver" className="btn">
             I&apos;m a driver
           </Link>
-          <Link href="/photographer" className="btn-quiet">
+          <Link href="/photographer" className="btn-outline">
             I&apos;m a photographer
           </Link>
         </div>

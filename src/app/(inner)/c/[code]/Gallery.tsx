@@ -51,7 +51,7 @@ export default function Gallery({ code: raw }: { code: string }) {
       body: JSON.stringify({ code, id: p.id, part, on, x, y }),
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setRevealMsg(j.error || "Couldn't change that. Try again.");
+    if (!r.ok) return setRevealMsg(j.error || "Couldn't change that. Please try again.");
     setRevealing(null);
     setVersion((v) => v + 1);
     await load();
@@ -81,7 +81,7 @@ export default function Gallery({ code: raw }: { code: string }) {
     setError("");
     try {
       const photo = await fetch(src(p, "full")).then((r) => {
-        if (!r.ok) throw new Error("Couldn't load the photo. Try again.");
+        if (!r.ok) throw new Error("Couldn't load the photo. Please try again.");
         return r.blob();
       });
       const blob = await makeClimbCard(photo);
@@ -128,15 +128,17 @@ export default function Gallery({ code: raw }: { code: string }) {
 
   return (
     <div>
-      <p className="text-[15px] text-stone">Your photos</p>
-      <h1 className="display mt-1 text-[40px] leading-none">{code}</h1>
+      <h1 className="display text-[34px] leading-none">Your photos</h1>
+      <p className="mt-3 text-[17px] text-stone">
+        Taken for code <span className="wide font-bold text-char">{code}</span>
+      </p>
 
       {photos.length === 0 ? (
         <div className="mt-8">
           <p className="text-[17px] leading-relaxed">
-            No photos yet. Photographers upload soon after your climb, so check back in a little while.
+            There are no photos yet. Photographers usually upload soon after your climb, so check back in a little while.
           </p>
-          <button className="btn-quiet mt-6" onClick={load}>
+          <button className="btn-outline mt-6" onClick={load}>
             Check again
           </button>
         </div>
@@ -165,7 +167,7 @@ export default function Gallery({ code: raw }: { code: string }) {
                   <button className="btn" onClick={() => climbCard(p)} disabled={!!cardBusy}>
                     {cardBusy === p.id ? "Making your card…" : "Make my climb card"}
                   </button>
-                  <a className="btn-quiet" href={`${src(p, "full")}&dl=1`}>
+                  <a className="btn-outline" href={`${src(p, "full")}&dl=1`}>
                     Download photo
                   </a>
                   {(["face", "plate"] as PartName[])
@@ -196,7 +198,7 @@ export default function Gallery({ code: raw }: { code: string }) {
                   </button>
                   {p.deletesAt && (
                     <p className="mt-2 text-center text-sm text-stone">
-                      Demo price. Deleted in {hoursLeft(p.deletesAt)} if not bought.
+                      This is a demo price. The photo is deleted in {hoursLeft(p.deletesAt)} if nobody buys it.
                     </p>
                   )}
                 </div>
@@ -225,7 +227,7 @@ export default function Gallery({ code: raw }: { code: string }) {
               <button className="btn" disabled={busy} onClick={confirmBuy}>
                 {busy ? "Confirming…" : "Confirm demo purchase"}
               </button>
-              <button className="btn-quiet" onClick={() => setBuying(null)}>
+              <button className="btn-outline" onClick={() => setBuying(null)}>
                 Cancel
               </button>
             </div>
@@ -242,7 +244,7 @@ export default function Gallery({ code: raw }: { code: string }) {
               Share
             </button>
             <button
-              className="btn-quiet border-warm/25 text-warm active:bg-transparent"
+              className="btn-outline border-warm/25 text-warm active:bg-transparent"
               onClick={() => {
                 URL.revokeObjectURL(card.url);
                 setCard(null);

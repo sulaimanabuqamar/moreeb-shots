@@ -19,5 +19,5 @@ export async function POST(req: Request) {
     }).catch(() => false);
     if (ok) return json({ code, showFace, showPlate });
   }
-  return json({ error: "Could not create a code. Try again." }, 500);
+  return json({ error: "Could not create a code. Please try again." }, 500);
 }
