@@ -77,7 +77,10 @@ const STEPS: Step[] = [
     screen: (
       <Phone>
         <H>Get a code</H>
-        <p className="mt-4 text-[12px] text-stone">Your number plate</p>
+        <div className="mt-4">
+          <Box on>Remove other cars from my photos</Box>
+        </div>
+        <p className="mt-3 text-[12px] text-stone">Your number plate</p>
         <div className="mt-1">
           <Field value="DUBAI A 12345" />
         </div>

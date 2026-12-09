@@ -28,6 +28,7 @@ const sections: [string, string[]][] = [
     [
       "Overnight, an AI model (Claude, by Anthropic) looks at each photo and picks out your car, first by its plate and then by how it looks. Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",
       "If your car can't be recognised in a photo, that photo is never shown.",
+      "If you'd rather keep other cars in your photos, for example your friends', untick \"Remove other cars\" when you get your code. Then we don't ask for your plate.",
       "Your photos appear the morning after they are taken.",
     ],
   ],

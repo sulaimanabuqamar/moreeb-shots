@@ -57,7 +57,7 @@ for (const [code, list_] of byCode) {
     items.push({ id: p.id, pid: p.pid, file });
   }
   const plate = JSON.parse((await bytes(`plates/${code}.json`))?.toString("utf8") || "{}").plate || "";
-  manifest.push({ code, plate, photos: items });
+  manifest.push({ code, plate, removeOthers: rec.removeOthers !== false, photos: items });
 }
 await mkdir(WORK, { recursive: true });
 await writeFile(`${WORK}/manifest.json`, JSON.stringify(manifest, null, 2));

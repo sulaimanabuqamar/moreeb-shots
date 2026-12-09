@@ -115,6 +115,8 @@ def ask(content):
         CLIENT = Anthropic()
     r = CLIENT.messages.create(model=MODEL, max_tokens=400, messages=[{"role": "user", "content": content}])
     text = "".join(getattr(b, "text", "") for b in r.content)
+    if not re.search(r"\{.*\}", text, re.S):
+        log(f"  claude gave no JSON ({len(text)} chars)")
     m = re.search(r"\{.*\}", text, re.S)
     try:
         return json.loads(m.group(0)) if m else {}
@@ -131,17 +133,35 @@ def pick(answer, n):
     return c - 1 if 1 <= c <= n else None
 
 
+def closeups(img, vs):
+    """Each numbered vehicle on its own, enlarged, so a small plate is readable."""
+    out = []
+    for i, v in enumerate(vs, 1):
+        c = crop(img, v, pad=0.05)
+        s = 768 / max(c.size)
+        if s > 1:
+            c = c.resize((round(c.width * s), round(c.height * s)), Image.LANCZOS)
+        out += [{"type": "text", "text": f"Vehicle {i}, close up:"}, jpeg_block(c, 768)]
+    return out
+
+
 def by_plate(img, vs, plate):
     a = ask([
+        {"type": "text", "text": "A photo taken on a desert dune. Every vehicle is outlined in yellow and numbered:"},
         jpeg_block(numbered(img, vs)),
+        *closeups(img, vs),
         {"type": "text", "text": (
-            "This photo was taken on a desert dune. Every vehicle is outlined in yellow and numbered.\n"
-            f'The customer\'s number plate is: "{plate}". UAE plates have an emirate, a letter or number code and up to 5 digits.\n'
-            "Which numbered vehicle carries the customer's plate? Only answer with a number if that plate is legible "
-            "in the photo and matches. Otherwise answer null.\n"
-            'Reply with JSON only: {"car": <number or null>, "plate_legible": <true or false>}'
+            f'The customer\'s number plate is "{plate}". UAE plates show a letter or number code and up to 5 digits; '
+            "the emirate name is small and may be unreadable.\n"
+            "Read the plate on each numbered vehicle as well as you can. Which vehicle carries the customer's plate? "
+            "Choose it if the code and digits you can read match the customer's plate and no other vehicle's plate "
+            "matches as well. If no plate can be read well enough to tell, answer null.\n"
+            'Reply with JSON only: {"car": <number or null>, "confidence": "high" | "medium" | "low"}'
         )},
     ])
+    log(f"  claude by plate: car={a.get('car')} confidence={a.get('confidence')}")
+    if a.get("confidence") == "low":
+        return None
     return pick(a, len(vs))
 
 
@@ -151,14 +171,19 @@ def by_look(img, vs, refs):
     content += [
         {"type": "text", "text": "New photo. Every vehicle is outlined in yellow and numbered:"},
         jpeg_block(numbered(img, vs)),
+        *closeups(img, vs),
         {"type": "text", "text": (
             "Which numbered vehicle in the new photo is the same vehicle as in the reference photos? Compare model, "
             "colour, roof rack, stickers, wheels and any damage. If none matches, or two vehicles look the same and "
             "you can't tell them apart, answer null.\n"
-            'Reply with JSON only: {"car": <number or null>, "why": "<one short sentence>"}'
+            'Reply with JSON only: {"car": <number or null>, "confidence": "high" | "medium" | "low"}'
         )},
     ]
-    return pick(ask(content), len(vs))
+    a = ask(content)
+    log(f"  claude by look: car={a.get('car')} confidence={a.get('confidence')}")
+    if a.get("confidence") == "low":
+        return None
+    return pick(a, len(vs))
 
 
 # ---------- LaMa ----------
@@ -226,6 +251,8 @@ def erase(img, vs, keep):
 # ---------- one claim code ----------
 def process(entry):
     code, plate, results = entry["code"], (entry.get("plate") or "").strip(), []
+    if entry.get("removeOthers") is False:  # the driver chose to keep other cars: nothing to erase
+        return [{"code": code, "id": p["id"], "pid": p["pid"], "src": p["file"], "vehicles": None, "status": "ready", "erased": 0, "how": "driver kept other cars"} for p in entry["photos"]]
     items = []
     for p in entry["photos"]:
         img = ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB")

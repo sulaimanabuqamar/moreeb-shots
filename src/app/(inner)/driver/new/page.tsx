@@ -5,13 +5,17 @@ import { useEffect, useState } from "react";
 function rememberCode(code: string) {
   try {
     const list: string[] = JSON.parse(localStorage.getItem("ms_codes") || "[]");
-    localStorage.setItem("ms_codes", JSON.stringify([code, ...list.filter((c) => c !== code)].slice(0, 5)));
+    localStorage.setItem(
+      "ms_codes",
+      JSON.stringify([code, ...list.filter((c) => c !== code)].slice(0, 5)),
+    );
   } catch {}
 }
 
 export default function GetCode() {
   const [agree, setAgree] = useState(false);
   const [plate, setPlate] = useState("");
+  const [removeOthers, setRemoveOthers] = useState(true);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -31,10 +35,17 @@ export default function GetCode() {
       const r = await fetch("/api/optin", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ consent: true, plate }),
+        body: JSON.stringify({
+          consent: true,
+          removeOthers,
+          plate: removeOthers ? plate : "",
+        }),
       });
       const j = await r.json();
-      if (!r.ok || !j.code) throw new Error(j.error || "Could not create a code. Please try again.");
+      if (!r.ok || !j.code)
+        throw new Error(
+          j.error || "Could not create a code. Please try again.",
+        );
       rememberCode(j.code);
       setCode(j.code);
     } catch (e) {
@@ -59,7 +70,8 @@ export default function GetCode() {
         )}
         <p className="display text-[64px] leading-none">{code}</p>
         <p className="mt-5 text-[17px] leading-relaxed">
-          This is your code. Show it to the photographer before you drive, and keep it: it&apos;s the only way to find your photos.
+          This is your code. Show it to the photographer before you drive, and
+          keep it: it&apos;s the only way to find your photos.
         </p>
         <div className="mt-8 grid gap-3">
           <button className="btn" onClick={() => setBig(true)}>
@@ -75,22 +87,41 @@ export default function GetCode() {
   return (
     <div>
       <h1 className="display text-[34px] leading-none">Get a code</h1>
-      <label htmlFor="plate" className="mt-8 block text-[15px] text-stone">
-        Your number plate
+      <label className="mt-8 flex cursor-pointer items-start gap-4">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-6 shrink-0 accent-[#262320]"
+          checked={removeOthers}
+          onChange={(e) => setRemoveOthers(e.target.checked)}
+        />
+        <span className="text-[16px] leading-snug">
+          Remove other cars from my photos
+          <span className="mt-1 block text-sm text-stone">
+            Untick this if you want your friends' cars in the shot.
+          </span>
+        </span>
       </label>
-      <input
-        id="plate"
-        className="field mt-2"
-        placeholder="DUBAI A 12345"
-        autoCapitalize="characters"
-        autoComplete="off"
-        spellCheck={false}
-        value={plate}
-        onChange={(e) => setPlate(e.target.value)}
-      />
-      <p className="mt-2 px-1 text-sm leading-snug text-stone">
-        Used only to recognise your car in the photos, so other cars can be removed. It is deleted after 3 days.
-      </p>
+      {removeOthers && (
+        <>
+          <label htmlFor="plate" className="mt-6 block text-[15px] text-stone">
+            Your number plate
+          </label>
+          <input
+            id="plate"
+            className="field mt-2"
+            placeholder="DUBAI A 12345"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            value={plate}
+            onChange={(e) => setPlate(e.target.value)}
+          />
+          <p className="mt-2 px-1 text-sm leading-snug text-stone">
+            Used only to recognise your car in the photos, so other cars can be
+            removed. It is deleted after 3 days.
+          </p>
+        </>
+      )}
       <label className="panel mt-6 flex cursor-pointer items-start gap-4">
         <input
           type="checkbox"
@@ -99,14 +130,19 @@ export default function GetCode() {
           onChange={(e) => setAgree(e.target.checked)}
         />
         <span className="text-[16px] leading-snug">
-          I agree to be photographed, for myself and everyone in my car. Photos are found only with my code.{" "}
+          I agree to be photographed, for myself and everyone in my car. Photos
+          are found only with my code.{" "}
           <Link href="/privacy" className="link text-stone">
             Privacy
           </Link>
         </span>
       </label>
       {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
-      <button className="btn mt-6" disabled={!agree || !/[0-9]/.test(plate) || busy} onClick={getCode}>
+      <button
+        className="btn mt-6"
+        disabled={!agree || (removeOthers && !/[0-9]/.test(plate)) || busy}
+        onClick={getCode}
+      >
         {busy ? "Creating your code" : "Get my code"}
       </button>
     </div>
