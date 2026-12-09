@@ -31,6 +31,7 @@ export default function Shoot() {
   const [pin, setPin] = useState("");
   const [pinOk, setPinOk] = useState<boolean | null>(null);
   const [pinInput, setPinInput] = useState("");
+  const [pinError, setPinError] = useState("");
   const [pid, setPid] = useState("");
 
   const [codeInput, setCodeInput] = useState("");
@@ -79,7 +80,10 @@ export default function Shoot() {
       try {
         localStorage.setItem("ms_pin", p);
       } catch {}
-    } else setPinOk(false);
+    } else {
+      setPinOk(false);
+      setPinError("That PIN is not right.");
+    }
   }
 
   async function checkCode() {
@@ -209,8 +213,12 @@ export default function Shoot() {
           inputMode="numeric"
           placeholder="PIN"
           value={pinInput}
-          onChange={(e) => setPinInput(e.target.value)}
+          onChange={(e) => {
+            setPinInput(e.target.value);
+            setPinError("");
+          }}
         />
+        {pinError && <p className="text-sm font-semibold text-red-700">{pinError}</p>}
         <button className="btn" disabled={!pinInput.trim()}>
           Continue
         </button>
