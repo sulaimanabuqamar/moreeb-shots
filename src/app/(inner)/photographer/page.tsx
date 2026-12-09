@@ -184,8 +184,9 @@ export default function Photographer() {
     const own = mode.startsWith("own");
     const m = Math.min(item.w, item.h);
     // Windows are wide bands, plates are wide and short, faces are square.
-    const bw = kind === "glass" ? m * 0.34 : kind === "plate" ? m * 0.16 : m * 0.1;
-    const bh = kind === "glass" ? m * 0.16 : kind === "plate" ? m * 0.06 : m * 0.1;
+    // Faces behind a windscreen are small: a tapped face box is 5% of the short side (about 70 px on a 2048 px photo).
+    const bw = kind === "glass" ? m * 0.34 : kind === "plate" ? m * 0.16 : m * 0.05;
+    const bh = kind === "glass" ? m * 0.16 : kind === "plate" ? m * 0.06 : m * 0.05;
     let auto = item.auto;
     let manual = item.manual;
     if (own) {

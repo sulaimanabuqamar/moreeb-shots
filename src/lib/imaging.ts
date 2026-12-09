@@ -172,7 +172,9 @@ function mergeBoxes(boxes: Box[]): Box[] {
 
 /** The exact rectangle a box covers once padded and clipped to the image (faces padded 40%, plates 15%). */
 export function blurRect(b: Box, scale: number, W: number, H: number): Rect {
-  const pad = b.kind === "plate" ? 0.15 : b.kind === "glass" ? 0.02 : 0.4;
+  // Detected faces get generous padding; a face the photographer tapped is already placed on it, so keep it tight
+  // (it may be the driver's own face, and only that face may ever be shown).
+  const pad = b.kind === "plate" ? 0.15 : b.kind === "glass" ? 0.02 : b.manual ? 0.12 : 0.4;
   const x = Math.max(0, Math.round((b.x - b.w * pad) * scale));
   const y = Math.max(0, Math.round((b.y - b.h * pad) * scale));
   const w = Math.min(W - x, Math.round(b.w * (1 + 2 * pad) * scale));
