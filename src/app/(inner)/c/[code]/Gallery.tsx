@@ -9,7 +9,7 @@ type G = { exists: boolean; code?: string; priceAED?: number; photos?: P[] };
 
 function hoursLeft(iso: string) {
   const h = (new Date(iso).getTime() - Date.now()) / 3.6e6;
-  return h <= 1 ? "less than 1 h" : `${Math.floor(h)} h`;
+  return h <= 1 ? "less than an hour" : `${Math.floor(h)} hours`;
 }
 
 export default function Gallery({ code: raw }: { code: string }) {
@@ -19,6 +19,7 @@ export default function Gallery({ code: raw }: { code: string }) {
   const [busy, setBusy] = useState(false);
   const [card, setCard] = useState<{ url: string; blob: Blob } | null>(null);
   const [cardBusy, setCardBusy] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     if (!code) return setG({ exists: false });
@@ -52,15 +53,16 @@ export default function Gallery({ code: raw }: { code: string }) {
 
   async function climbCard(p: P) {
     setCardBusy(p.id);
+    setError("");
     try {
       const photo = await fetch(src(p, "full")).then((r) => {
-        if (!r.ok) throw new Error("Could not load the photo");
+        if (!r.ok) throw new Error("Couldn't load the photo. Try again.");
         return r.blob();
       });
       const blob = await makeClimbCard(photo);
       setCard({ url: URL.createObjectURL(blob), blob });
     } catch (e) {
-      alert((e as Error).message);
+      setError((e as Error).message);
     } finally {
       setCardBusy(null);
     }
@@ -68,14 +70,12 @@ export default function Gallery({ code: raw }: { code: string }) {
 
   async function share() {
     if (!card) return;
-    const file = new File([card.blob], `my-climb-tal-moreeb.jpg`, { type: "image/jpeg" });
+    const file = new File([card.blob], "my-climb-tal-moreeb.jpg", { type: "image/jpeg" });
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: "My climb · Tal Moreeb, Liwa" });
-        return;
-      } catch {
-        return;
-      }
+        await navigator.share({ files: [file], title: "My climb, Tal Moreeb" });
+      } catch {}
+      return;
     }
     const a = document.createElement("a");
     a.href = card.url;
@@ -83,17 +83,17 @@ export default function Gallery({ code: raw }: { code: string }) {
     a.click();
   }
 
-  if (!g) return <p className="text-sm text-ink/60">Looking for {code || raw}…</p>;
+  if (!g) return null;
 
   if (!g.exists)
     return (
-      <div className="space-y-4">
-        <h1 className="text-3xl font-black text-dusk">Code not found</h1>
-        <p className="text-sm text-ink/70">
-          We couldn&apos;t find <b className="font-mono">{raw}</b>. Check the code and try again.
+      <div>
+        <h1 className="display text-[34px] leading-none">Code not found</h1>
+        <p className="mt-5 text-[17px] leading-relaxed">
+          There&apos;s no <span className="wide font-bold">{raw}</span>. Check the code on your phone and try again.
         </p>
-        <Link href="/find" className="btn">
-          Try another code
+        <Link href="/driver" className="btn mt-8">
+          Enter another code
         </Link>
       </div>
     );
@@ -102,49 +102,46 @@ export default function Gallery({ code: raw }: { code: string }) {
   const price = g.priceAED ?? 25;
 
   return (
-    <div className="space-y-5">
-      <div>
-        <p className="text-xs font-semibold text-ink/60">Your photos</p>
-        <h1 className="font-mono text-4xl font-black text-dusk">{code}</h1>
-      </div>
+    <div>
+      <p className="text-[15px] text-stone">Your photos</p>
+      <h1 className="display mt-1 text-[40px] leading-none">{code}</h1>
 
       {photos.length === 0 ? (
-        <div className="card space-y-2 text-sm">
-          <p className="font-bold">No photos yet.</p>
-          <p className="text-ink/70">
-            Photographers usually upload soon after your climb. Keep your code and check back.
+        <div className="mt-8">
+          <p className="text-[17px] leading-relaxed">
+            No photos yet. Photographers upload soon after your climb, so check back in a little while.
           </p>
-          <button className="btn-light" onClick={load}>
-            Refresh
+          <button className="btn-quiet mt-6" onClick={load}>
+            Check again
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="mt-8 grid gap-10">
           {photos.map((p) => (
-            <figure key={p.id} className="card space-y-3 p-3">
+            <figure key={p.id}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src(p, p.sold ? "full" : "preview")}
                 alt="Your car on the dune"
-                className="w-full rounded-xl bg-sand-deep"
+                className="w-full rounded-2xl bg-sand-soft"
               />
               {p.sold ? (
-                <div className="space-y-2">
+                <div className="mt-4 grid gap-3">
                   <button className="btn" onClick={() => climbCard(p)} disabled={!!cardBusy}>
-                    {cardBusy === p.id ? "Making your card…" : "Make my climb card ✨"}
+                    {cardBusy === p.id ? "Making your card…" : "Make my climb card"}
                   </button>
-                  <a className="btn-light" href={`${src(p, "full")}&dl=1`}>
-                    Download full photo
+                  <a className="btn-quiet" href={`${src(p, "full")}&dl=1`}>
+                    Download photo
                   </a>
                 </div>
               ) : (
-                <div className="space-y-2">
+                <div className="mt-4">
                   <button className="btn" onClick={() => setBuying(p)}>
-                    Buy · AED {price} <span className="demo-tag bg-white/20 text-white">demo</span>
+                    Buy for AED {price}
                   </button>
                   {p.deletesAt && (
-                    <p className="text-center text-xs text-ink/50">
-                      Deleted in {hoursLeft(p.deletesAt)} if not bought
+                    <p className="mt-2 text-center text-sm text-stone">
+                      Demo price. Deleted in {hoursLeft(p.deletesAt)} if not bought.
                     </p>
                   )}
                 </div>
@@ -153,40 +150,44 @@ export default function Gallery({ code: raw }: { code: string }) {
           ))}
         </div>
       )}
+      {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
 
       {buying && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 p-4 sm:items-center">
-          <div className="w-full max-w-md space-y-4 rounded-3xl bg-white p-6">
-            <p className="demo-tag">Demo payment</p>
-            <h2 className="text-2xl font-black text-dusk">Buy this photo · AED {price}</h2>
-            <p className="text-sm text-ink/70">
-              This is a simulated payment for the hackathon demo. <b>No money is charged</b> and no card
-              details are needed.
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-char/45" onClick={() => setBuying(null)}>
+          <div
+            className="sheet-in w-full max-w-md rounded-t-3xl bg-warm px-6 pt-7 pb-[max(1.75rem,env(safe-area-inset-bottom))]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="display text-[26px] leading-tight">Buy this photo</h2>
+            <p className="mt-3 text-[16px] leading-relaxed">
+              AED {price} for the full photo without a watermark. AED {price * PHOTOGRAPHER_SHARE} goes to the young
+              Al Dhafra photographer who shot it.
             </p>
-            <div className="rounded-2xl bg-sand p-3 text-sm">
-              AED {price * PHOTOGRAPHER_SHARE} goes to the young Al Dhafra photographer who shot it · AED{" "}
-              {price * (1 - PHOTOGRAPHER_SHARE)} runs the service. <span className="demo-tag">demo figures</span>
+            <p className="mt-3 text-[15px] text-stone">
+              This is a demo. No money is charged and no card is needed.
+            </p>
+            <div className="mt-6 grid gap-3">
+              <button className="btn" disabled={busy} onClick={confirmBuy}>
+                {busy ? "Confirming…" : "Confirm demo purchase"}
+              </button>
+              <button className="btn-quiet" onClick={() => setBuying(null)}>
+                Cancel
+              </button>
             </div>
-            <button className="btn" disabled={busy} onClick={confirmBuy}>
-              {busy ? "Confirming…" : "Confirm demo purchase"}
-            </button>
-            <button className="btn-light" onClick={() => setBuying(null)}>
-              Cancel
-            </button>
           </div>
         </div>
       )}
 
       {card && (
-        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-black/80 p-5">
+        <div className="page-in fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-char p-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={card.url} alt="My climb card" className="max-h-[70dvh] rounded-2xl shadow-2xl" />
-          <div className="flex w-full max-w-md gap-3">
-            <button className="btn" onClick={share}>
-              Share to story
+          <img src={card.url} alt="My climb card" className="max-h-[72svh] rounded-xl" />
+          <div className="grid w-full max-w-sm grid-cols-2 gap-3">
+            <button className="btn bg-warm text-char" onClick={share}>
+              Share
             </button>
             <button
-              className="btn-light"
+              className="btn-quiet border-warm/25 text-warm active:bg-transparent"
               onClick={() => {
                 URL.revokeObjectURL(card.url);
                 setCard(null);

@@ -4,11 +4,10 @@ import { exists, json, putOnce } from "@/lib/store";
 // Called after both files of a photo are in the store. Leaves a content-free counter marker
 // so stats can count uploads even after unsold photos are deleted.
 export async function POST(req: Request) {
-  const { code, id, pid, pin } = await req.json().catch(() => ({}));
-  if (!process.env.PHOTOGRAPHER_PIN || pin !== process.env.PHOTOGRAPHER_PIN)
-    return json({ error: "Wrong photographer PIN." }, 401);
+  const { code, id, pid } = await req.json().catch(() => ({}));
   if (!CODE_RE.test(code) || !PHOTO_ID_RE.test(id) || !PID_RE.test(pid))
     return json({ error: "Bad request." }, 400);
+  if (!(await exists(`photographers/${pid}.json`))) return json({ error: "Unknown photographer code." }, 401);
   const [p, f] = await Promise.all([
     exists(photoPath(code, id, pid, "preview")),
     exists(photoPath(code, id, pid, "full")),

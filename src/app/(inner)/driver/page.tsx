@@ -1,9 +1,10 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { normalizeCode } from "@/lib/codes";
 
-export default function Find() {
+export default function Driver() {
   const router = useRouter();
   const [value, setValue] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
@@ -16,40 +17,48 @@ export default function Find() {
   }, []);
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-3xl font-black text-dusk">Find my photos</h1>
-      <p className="text-sm text-ink/70">Enter the claim code you got before your climb.</p>
+    <div>
+      <h1 className="display text-[34px] leading-none">Your photos</h1>
       <form
-        className="space-y-3"
+        className="mt-8 grid gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (code) router.push(`/c/${code}`);
         }}
       >
+        <label htmlFor="code" className="text-[15px] text-stone">
+          Enter your code
+        </label>
         <input
-          className="input"
-          placeholder="MS-XXXX"
+          id="code"
+          className="field"
+          placeholder="MS-7KQ2"
           autoCapitalize="characters"
           autoComplete="off"
+          spellCheck={false}
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
-        <button className="btn" disabled={!code}>
+        <button className="btn mt-1" disabled={!code}>
           Show my photos
         </button>
       </form>
+
+      <p className="mt-6 text-center text-[15px] text-stone">
+        I don&apos;t have a code.{" "}
+        <Link href="/driver/new" className="link font-semibold text-char">
+          Get a code
+        </Link>
+      </p>
+
       {recent.length > 0 && (
-        <div className="card text-sm">
-          <p className="mb-2 font-semibold">Codes on this phone</p>
-          <div className="flex flex-wrap gap-2">
+        <div className="mt-12">
+          <p className="text-sm text-stone">Codes on this phone</p>
+          <div className="mt-3 flex flex-wrap gap-2">
             {recent.map((c) => (
-              <button
-                key={c}
-                onClick={() => router.push(`/c/${c}`)}
-                className="rounded-xl bg-sand px-3 py-2 font-mono font-bold text-dusk"
-              >
+              <Link key={c} href={`/c/${c}`} className="wide rounded-xl bg-sand-soft px-4 py-2.5 font-bold">
                 {c}
-              </button>
+              </Link>
             ))}
           </div>
         </div>

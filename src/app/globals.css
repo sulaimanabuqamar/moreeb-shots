@@ -1,34 +1,84 @@
 @import "tailwindcss";
 
+/* Moreeb Shots — calm desert palette. No gradients, glows or glass. */
 @theme {
-  --color-sand: #f6eee1;
-  --color-sand-deep: #ead9bd;
-  --color-dune: #c8783a;
-  --color-dune-dark: #9a5426;
-  --color-dusk: #3b1d0c;
-  --color-ink: #1d1a16;
-  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-warm: #faf7f2; /* page */
+  --color-sand: #dcc7a4; /* photo fallback, quiet fills */
+  --color-sand-soft: #f0e7d8;
+  --color-char: #262320; /* text, primary action */
+  --color-stone: #6f6860; /* secondary text */
+  --color-line: #e4dacb;
+  --color-alert: #9b2c1c;
+  --font-sans: var(--font-archivo), system-ui, -apple-system, sans-serif;
 }
 
 html,
 body {
-  background: var(--color-sand);
-  color: var(--color-ink);
+  background: var(--color-warm);
+  color: var(--color-char);
+}
+
+/* One family (Archivo). The display cut is the same face, stretched wide. */
+.display {
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.015em;
+}
+.wide {
+  font-variation-settings: "wdth" 115;
 }
 
 .btn {
-  @apply inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-dusk px-5 py-4 text-base font-semibold text-white shadow-sm transition active:scale-[0.99] disabled:opacity-40;
+  @apply flex h-14 w-full items-center justify-center rounded-2xl bg-char px-6 text-[17px] font-semibold text-warm transition-[transform,opacity] duration-150 active:scale-[0.985] disabled:opacity-35;
 }
-.btn-light {
-  @apply inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-dusk/20 bg-white px-5 py-4 text-base font-semibold text-dusk transition active:scale-[0.99] disabled:opacity-40;
+.btn-quiet {
+  @apply flex h-14 w-full items-center justify-center rounded-2xl border border-char/15 bg-transparent px-6 text-[17px] font-semibold text-char transition-[transform,background-color] duration-150 active:scale-[0.985] active:bg-sand-soft disabled:opacity-35;
 }
-.card {
-  @apply rounded-3xl bg-white p-5 shadow-sm ring-1 ring-dusk/5;
+.field {
+  @apply h-16 w-full rounded-2xl border border-line bg-white px-5 text-center text-2xl font-bold text-char uppercase outline-none transition-colors duration-150 placeholder:font-medium placeholder:text-stone/50 focus:border-char;
+  font-variation-settings: "wdth" 115;
+  letter-spacing: 0.06em;
 }
-.input {
-  @apply w-full rounded-2xl border border-dusk/20 bg-white px-4 py-4 text-center font-mono text-2xl tracking-widest uppercase outline-none focus:border-dune;
+.panel {
+  @apply rounded-2xl border border-line bg-white p-5;
 }
-.demo-tag {
-  @apply inline-block rounded-full bg-dune/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-dune-dark uppercase;
+.link {
+  @apply underline decoration-char/25 underline-offset-4 hover:decoration-char;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-char);
+  outline-offset: 3px;
+}
+
+/* One quiet transition between screens. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: page-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.sheet-in {
+  animation: sheet-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in,
+  .sheet-in {
+    animation: none;
+  }
 }

@@ -1,42 +1,37 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export default function Home() {
   return (
-    <div className="space-y-6">
-      <section className="rounded-3xl bg-gradient-to-b from-[#f9d9a7] via-[#e9a35c] to-[#8a4521] p-6 text-white shadow">
-        <p className="text-xs font-bold tracking-[0.25em] uppercase opacity-80">Tal Moreeb · Liwa</p>
-        <h1 className="mt-2 text-3xl leading-tight font-black">Your climb, shot by a local photographer.</h1>
-        <p className="mt-3 text-sm opacity-90">
-          Young Al Dhafra photographers shoot cars on the dunes. Drivers opt in first, get a claim code,
-          and later find, buy and share their photos. Most of every sale goes to the photographer.
-        </p>
-      </section>
-
-      <div className="space-y-3">
-        <Link href="/optin" className="btn">
-          I&apos;m driving · get my claim code
-        </Link>
-        <Link href="/find" className="btn-light">
-          Find my photos
-        </Link>
-        <Link href="/shoot" className="btn-light">
-          I&apos;m a photographer
-        </Link>
+    <main className="flex min-h-svh flex-col md:grid md:grid-cols-2">
+      <div className="relative h-[56svh] min-h-80 w-full bg-sand md:h-svh">
+        <Image
+          src="/img/dune.jpg"
+          alt="A 4x4 climbing a red dune in the Liwa desert"
+          fill
+          priority
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="object-cover"
+        />
       </div>
-
-      <section className="card space-y-3 text-sm">
-        <h2 className="font-bold text-dusk">How it protects people</h2>
-        <ul className="list-disc space-y-1 pl-5 text-ink/80">
-          <li>Consent comes first: no code, no photos.</li>
-          <li>Cars only. Every face is blurred on the photographer&apos;s phone before upload.</li>
-          <li>Number plates are never stored or searched. Photos are found by claim code only.</li>
-          <li>No names. The consent record is the code and a time.</li>
-          <li>Photos nobody buys are deleted after 24 hours.</li>
-        </ul>
-        <Link href="/privacy" className="text-dune-dark underline">
-          Read exactly what we store
-        </Link>
+      <section className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-9 pb-7 md:justify-center">
+        <h1 className="display text-[44px] leading-[0.98] md:text-[56px]">Tal Moreeb, Liwa</h1>
+        <p className="mt-3 text-lg leading-snug text-stone">Your climb, shot by a local photographer.</p>
+        <div className="mt-9 grid gap-3">
+          <Link href="/driver" className="btn">
+            I&apos;m a driver
+          </Link>
+          <Link href="/photographer" className="btn-quiet">
+            I&apos;m a photographer
+          </Link>
+        </div>
+        <footer className="mt-auto flex justify-between pt-12 text-sm text-stone md:mt-16">
+          <span>Moreeb Shots</span>
+          <Link href="/privacy" className="link">
+            Privacy
+          </Link>
+        </footer>
       </section>
-    </div>
+    </main>
   );
 }

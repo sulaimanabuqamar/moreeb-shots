@@ -1,0 +1,30 @@
+"use client";
+import QRCode from "qrcode";
+import { useEffect, useState } from "react";
+
+// Printable sign for the photographer's spot: drivers scan it to get a code.
+export default function QrSign() {
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    QRCode.toDataURL(`${window.location.origin}/driver/new`, {
+      width: 720,
+      margin: 1,
+      color: { dark: "#262320", light: "#faf7f2" },
+    }).then(setSrc);
+  }, []);
+  return (
+    <div className="text-center">
+      <h1 className="display text-[36px] leading-none">Photos of your climb?</h1>
+      <p className="mt-4 text-[17px]">Scan before you drive.</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {src && <img src={src} alt="QR code: get a code" className="mx-auto mt-8 w-full max-w-72" />}
+      <p className="mt-6 text-[19px] font-bold" dir="rtl" lang="ar">
+        امسح الرمز قبل الصعود
+      </p>
+      <p className="mt-2 text-[15px] text-stone">Cars only. Faces blurred. No plates stored.</p>
+      <button className="btn-quiet mt-8 print:hidden" onClick={() => window.print()}>
+        Print this sign
+      </button>
+    </div>
+  );
+}

@@ -5,12 +5,13 @@ import { json, listAll } from "@/lib/store";
 // Aggregate counts only. No codes, no photos.
 export async function GET() {
   await connection(); // always live, never prerendered
-  const [codes, claims, uploads, imgs, sold] = await Promise.all([
+  const [codes, claims, uploads, imgs, sold, photographerCodes] = await Promise.all([
     listAll("codes/"),
     listAll("claims/"),
     listAll("uploads/"),
     listAll("img/"),
     listAll("sold/"),
+    listAll("photographers/"),
   ]);
   const live = imgs.filter((b) => b.pathname.match(PHOTO_PATH_RE)?.[4] === "preview");
   const photographers = new Set(uploads.map((b) => b.pathname.match(UPLOAD_RE)?.[3]).filter(Boolean));
@@ -23,6 +24,7 @@ export async function GET() {
     photosUploaded: uploads.length,
     photosLiveNow: live.length,
     photosSold: sold.length,
+    photographersRegistered: photographerCodes.length,
     activePhotographers: photographers.size,
     grossAED: sold.length * PRICE_AED,
     toPhotographersAED: sold.length * PRICE_AED * PHOTOGRAPHER_SHARE,

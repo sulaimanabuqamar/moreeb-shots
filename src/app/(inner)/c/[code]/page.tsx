@@ -3,7 +3,7 @@ import Gallery from "./Gallery";
 
 export default function Page({ params }: { params: Promise<{ code: string }> }) {
   return (
-    <Suspense fallback={<p className="text-sm text-ink/60">Loading…</p>}>
+    <Suspense fallback={null}>
       <WithCode params={params} />
     </Suspense>
   );
