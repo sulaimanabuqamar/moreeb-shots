@@ -11,6 +11,8 @@ function rememberCode(code: string) {
 
 export default function GetCode() {
   const [agree, setAgree] = useState(false);
+  const [showFace, setShowFace] = useState(false);
+  const [showPlate, setShowPlate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -30,7 +32,7 @@ export default function GetCode() {
       const r = await fetch("/api/optin", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ consent: true }),
+        body: JSON.stringify({ consent: true, showFace, showPlate }),
       });
       const j = await r.json();
       if (!r.ok || !j.code) throw new Error(j.error || "Could not create a code. Try again.");
@@ -89,8 +91,34 @@ export default function GetCode() {
           </Link>
         </span>
       </label>
+      <fieldset className="mt-6">
+        <legend className="text-[15px] text-stone">Optional. Leave these off to stay blurred.</legend>
+        <div className="mt-3 grid gap-4 px-1">
+          <label className="flex cursor-pointer items-start gap-4">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-6 shrink-0 accent-[#262320]"
+              checked={showFace}
+              onChange={(e) => setShowFace(e.target.checked)}
+            />
+            <span className="text-[16px] leading-snug">Show my face in my photos</span>
+          </label>
+          <label className="flex cursor-pointer items-start gap-4">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-6 shrink-0 accent-[#262320]"
+              checked={showPlate}
+              onChange={(e) => setShowPlate(e.target.checked)}
+            />
+            <span className="text-[16px] leading-snug">Show my number plate in my photos</span>
+          </label>
+        </div>
+        <p className="mt-3 px-1 text-sm leading-snug text-stone">
+          Only in the photos you buy, and only yours. Everyone else stays blurred.
+        </p>
+      </fieldset>
       {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
-      <button className="btn mt-4" disabled={!agree || busy} onClick={getCode}>
+      <button className="btn mt-6" disabled={!agree || busy} onClick={getCode}>
         {busy ? "Creating your code" : "Get my code"}
       </button>
     </div>

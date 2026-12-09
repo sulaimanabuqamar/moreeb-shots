@@ -12,11 +12,25 @@ export const PHOTO_ID_RE = /^[a-z0-9]{10}$/;
 //   claims/MS-XXXX.json                        the visitor opened their code
 //   img/MS-XXXX/<photoId>/P-XXXXXX/preview.jpg watermarked, faces blurred (TTL 1 day)
 //   img/MS-XXXX/<photoId>/P-XXXXXX/full.jpg    faces blurred, no watermark (TTL 1 day)
+//   img/MS-XXXX/<photoId>/P-XXXXXX/own-face.jpg   ONLY if the driver opted in: the driver's own face, unblurred
+//   img/MS-XXXX/<photoId>/P-XXXXXX/own-plate.jpg  ONLY if the driver opted in: this car's plate, unblurred
+//   img/MS-XXXX/<photoId>/P-XXXXXX/boxes.json     where those two crops sit in full.jpg
+//   reveal/MS-XXXX/<photoId>.json              what the buyer chose to show (face / plate)
+//   photographers/P-XXXXXX.json                photographer code + timestamp
 //   uploads/MS-XXXX/<photoId>__P-XXXXXX.json   counter marker (no content)
 //   sold/MS-XXXX/<photoId>__P-XXXXXX.json      demo sale (price only)
 export const PHOTO_PATH_RE = new RegExp(
   `^img/(MS-${A}{4})/([a-z0-9]{10})/(P-${A}{6})/(preview|full)\\.jpg$`,
 );
+// Any file a photographer may upload for one photo.
+export const UPLOAD_FILE_RE = new RegExp(
+  `^img/(MS-${A}{4})/([a-z0-9]{10})/(P-${A}{6})/(preview\\.jpg|full\\.jpg|own-face\\.jpg|own-plate\\.jpg|boxes\\.json)$`,
+);
+export type Part = "face" | "plate";
+export type Rect = { x: number; y: number; w: number; h: number };
+export type Boxes = { w: number; h: number; own: Partial<Record<Part, Rect>> };
+export type Choices = { showFace: boolean; showPlate: boolean };
+
 export const SOLD_RE = new RegExp(`^sold/(MS-${A}{4})/([a-z0-9]{10})__(P-${A}{6})\\.json$`);
 export const UPLOAD_RE = new RegExp(`^uploads/(MS-${A}{4})/([a-z0-9]{10})__(P-${A}{6})\\.json$`);
 
@@ -44,3 +58,4 @@ export function normalizeCode(input: string): string {
 
 export const photoPath = (code: string, id: string, pid: string, kind: "preview" | "full") =>
   `img/${code}/${id}/${pid}/${kind}.jpg`;
+export const filePath = (code: string, id: string, pid: string, file: string) => `img/${code}/${id}/${pid}/${file}`;

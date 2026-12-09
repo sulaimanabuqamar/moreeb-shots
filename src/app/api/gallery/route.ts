@@ -1,21 +1,40 @@
 import { PRICE_AED, UNSOLD_TTL_MS, normalizeCode } from "@/lib/codes";
-import { exists, json, photosFor, putOnce, soldFor } from "@/lib/store";
+import { choicesFor, json, listAll, photosFor, putOnce, readJson, soldFor } from "@/lib/store";
 
 // Visitor: everything for one claim code. Previews only; full files need a (demo) purchase.
 export async function GET(req: Request) {
   const code = normalizeCode(new URL(req.url).searchParams.get("code") ?? "");
   if (!code) return json({ exists: false });
-  if (!(await exists(`codes/${code}.json`))) return json({ code, exists: false });
+  const choices = await choicesFor(code);
+  if (!choices) return json({ code, exists: false });
   await putOnce(`claims/${code}.json`, { claimedAt: new Date().toISOString() }).catch(() => {});
   const [photos, sold] = await Promise.all([photosFor(code), soldFor(code)]);
   const now = Date.now();
-  const visible = photos
-    .filter((p) => sold.has(p.id) || now - p.uploadedAt.getTime() < UNSOLD_TTL_MS)
-    .map((p) => ({
-      id: p.id,
-      sold: sold.has(p.id),
-      uploadedAt: p.uploadedAt.toISOString(),
-      deletesAt: sold.has(p.id) ? null : new Date(p.uploadedAt.getTime() + UNSOLD_TTL_MS).toISOString(),
-    }));
-  return json({ code, exists: true, priceAED: PRICE_AED, demo: true, photos: visible });
+  const visible = await Promise.all(
+    photos
+      .filter((p) => sold.has(p.id) || now - p.uploadedAt.getTime() < UNSOLD_TTL_MS)
+      .map(async (p) => {
+        const isSold = sold.has(p.id);
+        let canShow = { face: false, plate: false };
+        let shown = { face: false, plate: false };
+        if (isSold && (choices.showFace || choices.showPlate)) {
+          const files = (await listAll(`img/${code}/${p.id}/`)).map((f) => f.pathname);
+          canShow = {
+            face: choices.showFace && files.some((f) => f.endsWith("/own-face.jpg")),
+            plate: choices.showPlate && files.some((f) => f.endsWith("/own-plate.jpg")),
+          };
+          const r = await readJson<{ face?: boolean; plate?: boolean }>(`reveal/${code}/${p.id}.json`);
+          shown = { face: !!r?.face, plate: !!r?.plate };
+        }
+        return {
+          id: p.id,
+          sold: isSold,
+          uploadedAt: p.uploadedAt.toISOString(),
+          deletesAt: isSold ? null : new Date(p.uploadedAt.getTime() + UNSOLD_TTL_MS).toISOString(),
+          canShow,
+          shown,
+        };
+      }),
+  );
+  return json({ code, exists: true, priceAED: PRICE_AED, demo: true, choices, photos: visible });
 }

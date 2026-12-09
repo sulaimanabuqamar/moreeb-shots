@@ -11,8 +11,8 @@ const sections: [string, string[]][] = [
   [
     "Cars, not people",
     [
-      "Every face is found and blurred on the photographer's phone, before the photo is uploaded. The unblurred photo never leaves that phone.",
-      "The photographer checks every photo and can blur anything the software missed.",
+      "Every face is found and blurred on the photographer's phone, before the photo is uploaded. The photographer also blurs number plates and anything the software missed.",
+      "The unblurred photo never leaves the photographer's phone.",
     ],
   ],
   [
@@ -21,6 +21,16 @@ const sections: [string, string[]][] = [
       "Number plates are never read, stored or searched. Your photos are found by your code only.",
       "We don't ask for your name, phone or email. We keep your code and the time you agreed, nothing else.",
       "Photographers are anonymous codes too.",
+    ],
+  ],
+  [
+    "If you choose to show your face or plate",
+    [
+      "When you get a code you can tick \"Show my face\" or \"Show my number plate\". Both are off unless you tick them.",
+      "If you do, the photographer marks your face or your car's plate in each photo. Only that small part is uploaded unblurred, and it is stored privately.",
+      "It only appears in photos you buy, after you tap your own face or plate. Previews stay blurred and watermarked.",
+      "Passengers and anyone else in the photo stay blurred. Their faces never leave the photographer's phone.",
+      "Your plate is never read as text, never searchable, and never used to find photos. Your choices are saved with your code, nothing else.",
     ],
   ],
   [

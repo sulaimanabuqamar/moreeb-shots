@@ -1,6 +1,6 @@
 // Server-only helpers around the private Vercel Blob store.
-import { head, list, put, BlobNotFoundError, type ListBlobResultBlob } from "@vercel/blob";
-import { PHOTO_PATH_RE, SOLD_RE } from "./codes";
+import { get, head, list, put, BlobNotFoundError, type ListBlobResultBlob } from "@vercel/blob";
+import { PHOTO_PATH_RE, SOLD_RE, type Choices } from "./codes";
 
 export async function exists(pathname: string): Promise<boolean> {
   try {
@@ -73,3 +73,26 @@ export async function soldFor(code: string): Promise<Map<string, { pid: string; 
 
 export const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "cache-control": "no-store" } });
+
+export async function readBytes(pathname: string): Promise<Buffer | null> {
+  const r = await get(pathname, { access: "private", useCache: false }).catch(() => null);
+  if (!r || !("stream" in r) || !r.stream) return null;
+  return Buffer.from(await new Response(r.stream as ReadableStream).arrayBuffer());
+}
+
+export async function readJson<T>(pathname: string): Promise<T | null> {
+  const b = await readBytes(pathname);
+  if (!b) return null;
+  try {
+    return JSON.parse(b.toString("utf8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** The driver's choices recorded with their code (older codes have none = everything blurred). */
+export async function choicesFor(code: string): Promise<Choices | null> {
+  const r = await readJson<Partial<Choices>>(`codes/${code}.json`);
+  if (!r) return null;
+  return { showFace: r.showFace === true, showPlate: r.showPlate === true };
+}

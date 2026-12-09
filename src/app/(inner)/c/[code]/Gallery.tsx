@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { makeClimbCard } from "@/lib/card";
 import { PHOTOGRAPHER_SHARE, normalizeCode } from "@/lib/codes";
 
-type P = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null };
+type Pair = { face: boolean; plate: boolean };
+type P = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null; canShow?: Pair; shown?: Pair };
+type PartName = keyof Pair;
 type G = { exists: boolean; code?: string; priceAED?: number; photos?: P[] };
 
 function hoursLeft(iso: string) {
@@ -20,6 +22,9 @@ export default function Gallery({ code: raw }: { code: string }) {
   const [card, setCard] = useState<{ url: string; blob: Blob } | null>(null);
   const [cardBusy, setCardBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [revealing, setRevealing] = useState<{ id: string; part: PartName } | null>(null);
+  const [revealMsg, setRevealMsg] = useState("");
+  const [version, setVersion] = useState(0);
 
   const load = useCallback(async () => {
     if (!code) return setG({ exists: false });
@@ -36,7 +41,27 @@ export default function Gallery({ code: raw }: { code: string }) {
     } catch {}
   }, [load, code]);
 
-  const src = (p: P, kind: "preview" | "full") => `/api/photo?code=${code}&id=${p.id}&kind=${kind}`;
+  const src = (p: P, kind: "preview" | "full") => `/api/photo?code=${code}&id=${p.id}&kind=${kind}&v=${version}`;
+
+  async function reveal(p: P, part: PartName, on: boolean, x = 0, y = 0) {
+    setRevealMsg("");
+    const r = await fetch("/api/reveal", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code, id: p.id, part, on, x, y }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return setRevealMsg(j.error || "Couldn't change that. Try again.");
+    setRevealing(null);
+    setVersion((v) => v + 1);
+    await load();
+  }
+
+  function tapPhoto(p: P, e: React.MouseEvent<HTMLImageElement>) {
+    if (!revealing || revealing.id !== p.id) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    reveal(p, revealing.part, true, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  }
 
   async function confirmBuy() {
     if (!buying) return;
@@ -123,8 +148,18 @@ export default function Gallery({ code: raw }: { code: string }) {
               <img
                 src={src(p, p.sold ? "full" : "preview")}
                 alt="Your car on the dune"
-                className="w-full rounded-2xl bg-sand-soft"
+                className={`w-full rounded-2xl bg-sand-soft ${revealing?.id === p.id ? "cursor-crosshair ring-2 ring-char ring-offset-4 ring-offset-warm" : ""}`}
+                onClick={(e) => tapPhoto(p, e)}
               />
+              {revealing?.id === p.id && (
+                <div className="mt-3 flex items-center justify-between text-[15px]">
+                  <span>Tap your own {revealing.part === "face" ? "face" : "number plate"} on the photo.</span>
+                  <button className="link text-stone" onClick={() => setRevealing(null)}>
+                    Cancel
+                  </button>
+                </div>
+              )}
+              {revealMsg && revealing?.id === p.id && <p className="mt-2 text-[15px] text-alert">{revealMsg}</p>}
               {p.sold ? (
                 <div className="mt-4 grid gap-3">
                   <button className="btn" onClick={() => climbCard(p)} disabled={!!cardBusy}>
@@ -133,6 +168,26 @@ export default function Gallery({ code: raw }: { code: string }) {
                   <a className="btn-quiet" href={`${src(p, "full")}&dl=1`}>
                     Download photo
                   </a>
+                  {(["face", "plate"] as PartName[])
+                    .filter((part) => p.canShow?.[part])
+                    .map((part) =>
+                      p.shown?.[part] ? (
+                        <button key={part} className="link mt-1 text-[15px] text-stone" onClick={() => reveal(p, part, false)}>
+                          Blur my {part === "face" ? "face" : "plate"} again
+                        </button>
+                      ) : (
+                        <button
+                          key={part}
+                          className="link mt-1 text-[15px]"
+                          onClick={() => {
+                            setRevealMsg("");
+                            setRevealing({ id: p.id, part });
+                          }}
+                        >
+                          Show my {part === "face" ? "face" : "plate"}
+                        </button>
+                      ),
+                    )}
                 </div>
               ) : (
                 <div className="mt-4">

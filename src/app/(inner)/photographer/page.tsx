@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { upload } from "@vercel/blob/client";
 import { useEffect, useRef, useState } from "react";
-import { newPhotoId, normalizeCode, photoPath } from "@/lib/codes";
+import { filePath, newPhotoId, normalizeCode, photoPath, type Part } from "@/lib/codes";
 import {
   type Box,
+  blurRect,
   decodeToCanvas,
   detectFaces,
   exportPhoto,
@@ -27,6 +28,14 @@ type Item = {
 
 const MAX_BATCH = 8;
 
+type Mode = "blur-face" | "blur-plate" | "own-face" | "own-plate";
+const MODE_LABEL: Record<Mode, string> = {
+  "blur-face": "Blur a face",
+  "blur-plate": "Blur a plate",
+  "own-face": "Driver's face",
+  "own-plate": "This car's plate",
+};
+
 export default function Photographer() {
   const [pid, setPid] = useState<string | null>(null); // null = loading, "" = not signed in
   const [pidInput, setPidInput] = useState("");
@@ -35,6 +44,8 @@ export default function Photographer() {
   const [codeInput, setCodeInput] = useState("");
   const [code, setCode] = useState("");
   const [codeMsg, setCodeMsg] = useState("");
+  const [allow, setAllow] = useState({ face: false, plate: false });
+  const [mode, setMode] = useState<Mode>("blur-face");
 
   const [detector, setDetector] = useState<"loading" | "ready" | "unavailable">("loading");
   const [items, setItems] = useState<Item[]>([]);
@@ -86,8 +97,11 @@ export default function Photographer() {
     setCodeMsg("");
     if (!c) return setCodeMsg("That isn't a claim code. Codes look like MS-7KQ2.");
     const r = await fetch(`/api/code?code=${c}`).then((x) => x.json());
-    if (r.exists) setCode(c);
-    else setCodeMsg("No consent on record for this code. Don't photograph this car.");
+    if (r.exists) {
+      setCode(c);
+      setAllow({ face: !!r.showFace, plate: !!r.showPlate });
+      setMode("blur-face");
+    } else setCodeMsg("No consent on record for this code. Don't photograph this car.");
   }
 
   function drawView(id: string, w: number, auto: Box[], manual: Box[]) {
@@ -99,6 +113,13 @@ export default function Photographer() {
     ctx.drawImage(base, 0, 0);
     const s = base.width / w;
     for (const b of [...auto, ...manual]) pixelate(ctx, b, s);
+    // Outline the driver's own marked face / plate so the photographer can see the mark.
+    ctx.lineWidth = Math.max(2, c.width / 240);
+    ctx.strokeStyle = "#faf7f2";
+    for (const b of [...auto, ...manual].filter((x) => x.own)) {
+      const r = blurRect(b, s, c.width, c.height);
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
+    }
     return c.toDataURL("image/jpeg", 0.8);
   }
 
@@ -112,7 +133,7 @@ export default function Photographer() {
       setProcessing((n) => n + 1);
       try {
         const src = await decodeToCanvas(file);
-        const auto = fa ? await detectFaces(src, fa) : [];
+        const auto: Box[] = (fa ? await detectFaces(src, fa) : []).map((b) => ({ ...b, kind: "face" as Part }));
         const id = newPhotoId();
         const s = Math.min(1, REVIEW_MAX / Math.max(src.width, src.height));
         const base = document.createElement("canvas");
@@ -138,9 +159,30 @@ export default function Photographer() {
     const r = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * item.w;
     const y = ((e.clientY - r.top) / r.height) * item.h;
-    const side = Math.min(item.w, item.h) * 0.1;
-    const manual = [...item.manual, { x: x - side / 2, y: y - side / 2, w: side, h: side, manual: true }];
-    update(item.id, { manual, view: drawView(item.id, item.w, item.auto, manual) });
+    const kind: Part = mode.endsWith("plate") ? "plate" : "face";
+    const own = mode.startsWith("own");
+    const m = Math.min(item.w, item.h);
+    // Plates are wide and short; faces are square.
+    const bw = kind === "plate" ? m * 0.16 : m * 0.1;
+    const bh = kind === "plate" ? m * 0.06 : m * 0.1;
+    let auto = item.auto;
+    let manual = item.manual;
+    if (own) {
+      // Only one face and one plate per photo can be the driver's own. Clear the old mark first.
+      const unmark = (bs: Box[]) => bs.map((b) => ((b.kind ?? "face") === kind ? { ...b, own: false } : b));
+      auto = unmark(auto);
+      manual = unmark(manual);
+      const hitIn = (bs: Box[]) =>
+        bs.findIndex((b) => (b.kind ?? "face") === kind && x >= b.x - b.w * 0.4 && x <= b.x + b.w * 1.4 && y >= b.y - b.h * 0.4 && y <= b.y + b.h * 1.4);
+      const ia = hitIn(auto);
+      const im = ia < 0 ? hitIn(manual) : -1;
+      if (ia >= 0) auto = auto.map((b, i) => (i === ia ? { ...b, own: true } : b));
+      else if (im >= 0) manual = manual.map((b, i) => (i === im ? { ...b, own: true } : b));
+      else manual = [...manual, { x: x - bw / 2, y: y - bh / 2, w: bw, h: bh, manual: true, kind, own: true }];
+    } else {
+      manual = [...manual, { x: x - bw / 2, y: y - bh / 2, w: bw, h: bh, manual: true, kind }];
+    }
+    update(item.id, { auto, manual, view: drawView(item.id, item.w, auto, manual) });
     setChecked(false);
   }
 
@@ -157,7 +199,7 @@ export default function Photographer() {
       if (it.state === "done") continue;
       update(it.id, { state: "uploading", error: undefined });
       try {
-        const { fullJpeg, previewJpeg } = await exportPhoto(it.file, [...it.auto, ...it.manual]);
+        const { fullJpeg, previewJpeg, own, meta } = await exportPhoto(it.file, [...it.auto, ...it.manual], allow);
         const opts = {
           access: "private" as const,
           handleUploadUrl: "/api/upload",
@@ -166,6 +208,17 @@ export default function Photographer() {
         };
         await upload(photoPath(code, it.id, pid, "preview"), previewJpeg, opts);
         await upload(photoPath(code, it.id, pid, "full"), fullJpeg, opts);
+        // Only if the driver opted in: their own face / plate crop, and where it sits. Nothing else unblurred.
+        for (const part of ["face", "plate"] as Part[]) {
+          const blob = own[part];
+          if (blob) await upload(filePath(code, it.id, pid, `own-${part}.jpg`), blob, opts);
+        }
+        if (own.face || own.plate)
+          await upload(
+            filePath(code, it.id, pid, "boxes.json"),
+            new Blob([JSON.stringify(meta)], { type: "application/json" }),
+            { ...opts, contentType: "application/json" },
+          );
         await fetch("/api/uploaded", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -189,6 +242,8 @@ export default function Photographer() {
     setCodeMsg("");
     setChecked(false);
     setDoneCount(null);
+    setAllow({ face: false, plate: false });
+    setMode("blur-face");
   }
 
   // ---------- screens ----------
@@ -277,6 +332,11 @@ export default function Photographer() {
           <div>
             <p className="text-sm text-stone">Consent on record</p>
             <p className="display text-2xl">{code}</p>
+            {(allow.face || allow.plate) && (
+              <p className="mt-1 text-sm">
+                Driver chose to show their {allow.face && allow.plate ? "face and plate" : allow.face ? "face" : "plate"}
+              </p>
+            )}
           </div>
           {!uploading && !allDone && (
             <button className="link text-[15px] text-stone" onClick={nextCar}>
@@ -317,9 +377,29 @@ export default function Photographer() {
       )}
 
       {items.length > 0 && !allDone && (
-        <p className="mt-8 text-[15px] leading-relaxed">
-          {faces} {faces === 1 ? "face" : "faces"} blurred. Check every photo. If a face is still visible, tap it.
-        </p>
+        <div className="mt-8">
+          <p className="text-[15px] leading-relaxed">
+            {faces} {faces === 1 ? "area" : "areas"} blurred. Check every photo: tap any face or number plate that is
+            still visible.
+            {(allow.face || allow.plate) &&
+              ` This driver chose to show their own ${allow.face && allow.plate ? "face and plate" : allow.face ? "face" : "plate"}: pick "${allow.face ? "Driver's face" : "This car's plate"}" and tap it, so only theirs can be shown.`}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-label="What a tap does">
+            {(["blur-face", "blur-plate", ...(allow.face ? ["own-face"] : []), ...(allow.plate ? ["own-plate"] : [])] as Mode[]).map(
+              (m) => (
+                <button
+                  key={m}
+                  role="radio"
+                  aria-checked={mode === m}
+                  onClick={() => setMode(m)}
+                  className={`rounded-full border px-4 py-2 text-[15px] font-semibold transition-colors ${mode === m ? "border-char bg-char text-warm" : "border-char/15 text-char"}`}
+                >
+                  {MODE_LABEL[m]}
+                </button>
+              ),
+            )}
+          </div>
+        </div>
       )}
 
       {items.length > 0 && (
@@ -339,7 +419,9 @@ export default function Photographer() {
                   {it.state === "done" && "Uploaded"}
                   {it.state === "error" && <span className="text-alert">Failed: {it.error}</span>}
                   {it.state === "ready" &&
-                    `${it.auto.length} found${it.manual.length ? `, ${it.manual.length} tapped` : ""}`}
+                    `${it.auto.length} found${it.manual.length ? `, ${it.manual.length} tapped` : ""}${
+                      [...it.auto, ...it.manual].some((b) => b.own && (b.kind ?? "face") === "face") ? " · driver's face marked" : ""
+                    }${[...it.auto, ...it.manual].some((b) => b.own && b.kind === "plate") ? " · plate marked" : ""}`}
                 </span>
                 {it.state === "ready" && (
                   <span className="flex gap-4">
@@ -374,7 +456,7 @@ export default function Photographer() {
               checked={checked}
               onChange={(e) => setChecked(e.target.checked)}
             />
-            <span>I checked every photo. It shows the car and no face is visible.</span>
+            <span>I checked every photo. It shows the car, and no face or number plate is visible.</span>
           </label>
           <button className="btn" disabled={!checked || uploading || processing > 0} onClick={uploadAll}>
             {uploading ? "Uploading…" : `Upload ${pending} ${pending === 1 ? "photo" : "photos"}`}

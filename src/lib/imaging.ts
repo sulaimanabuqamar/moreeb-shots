@@ -2,7 +2,10 @@
 // Browser-only image pipeline for the photographer. Runs entirely on the phone:
 // the unblurred original never leaves the device.
 
-export type Box = { x: number; y: number; w: number; h: number; manual?: boolean };
+import type { Boxes, Part, Rect } from "./codes";
+
+/** A region to blur. kind: face or plate. own: the photographer marked it as the driver's own (opt-in only). */
+export type Box = { x: number; y: number; w: number; h: number; manual?: boolean; kind?: Part; own?: boolean };
 
 export const FULL_MAX = 2048; // long edge of the sold file
 export const PREVIEW_MAX = 1080; // long edge of the watermarked preview
@@ -118,19 +121,19 @@ function mergeBoxes(boxes: Box[]): Box[] {
   return out;
 }
 
-/** Heavy pixelation (about 6 blocks across a face, padded 40%). Not reversible. */
+/** The exact rectangle a box covers once padded and clipped to the image (faces padded 40%, plates 15%). */
+export function blurRect(b: Box, scale: number, W: number, H: number): Rect {
+  const pad = b.kind === "plate" ? 0.15 : 0.4;
+  const x = Math.max(0, Math.round((b.x - b.w * pad) * scale));
+  const y = Math.max(0, Math.round((b.y - b.h * pad) * scale));
+  const w = Math.min(W - x, Math.round(b.w * (1 + 2 * pad) * scale));
+  const h = Math.min(H - y, Math.round(b.h * (1 + 2 * pad) * scale));
+  return { x, y, w, h };
+}
+
+/** Heavy pixelation (about 6 blocks across the region). Not reversible. */
 export function pixelate(ctx: CanvasRenderingContext2D, b: Box, scale = 1) {
-  const pad = 0.4;
-  const W = ctx.canvas.width;
-  const H = ctx.canvas.height;
-  let x = (b.x - b.w * pad) * scale;
-  let y = (b.y - b.h * pad) * scale;
-  let w = b.w * (1 + 2 * pad) * scale;
-  let h = b.h * (1 + 2 * pad) * scale;
-  x = Math.max(0, x);
-  y = Math.max(0, y);
-  w = Math.min(W - x, w);
-  h = Math.min(H - y, h);
+  const { x, y, w, h } = blurRect(b, scale, ctx.canvas.width, ctx.canvas.height);
   if (w < 2 || h < 2) return;
   const block = Math.max(4, Math.max(w, h) / 6);
   const sw = Math.max(1, Math.round(w / block));
@@ -193,13 +196,33 @@ export function toJpeg(c: HTMLCanvasElement, quality: number): Promise<Blob> {
   );
 }
 
-/** Final files. Re-encoding through canvas also strips EXIF, including GPS location. */
-export async function exportPhoto(original: Blob, boxes: Box[]) {
+/**
+ * Final files. Re-encoding through canvas also strips EXIF, including GPS location.
+ * If the driver opted in, only the box(es) the photographer marked as the driver's own face / this car's plate
+ * are cut out unblurred (own crops). Every other face never leaves the phone.
+ */
+export async function exportPhoto(original: Blob, boxes: Box[], allow: { face: boolean; plate: boolean }) {
   const src = await decodeToCanvas(original, FULL_MAX);
   const full = renderBlurred(src, boxes, FULL_MAX);
   const fullJpeg = await toJpeg(full, 0.86);
   const prev = renderBlurred(src, boxes, PREVIEW_MAX);
   watermark(prev);
   const previewJpeg = await toJpeg(prev, 0.72);
-  return { fullJpeg, previewJpeg };
+
+  const own: Partial<Record<Part, Blob>> = {};
+  const meta: Boxes = { w: full.width, h: full.height, own: {} };
+  for (const part of ["face", "plate"] as Part[]) {
+    if (!allow[part]) continue;
+    const b = boxes.find((x) => x.own && (x.kind ?? "face") === part);
+    if (!b) continue;
+    const r = blurRect(b, 1, full.width, full.height);
+    if (r.w < 2 || r.h < 2) continue;
+    const c = document.createElement("canvas");
+    c.width = r.w;
+    c.height = r.h;
+    c.getContext("2d")!.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+    own[part] = await toJpeg(c, 0.9);
+    meta.own[part] = r;
+  }
+  return { fullJpeg, previewJpeg, own, meta };
 }

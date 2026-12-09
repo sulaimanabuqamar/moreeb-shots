@@ -21,7 +21,8 @@ export async function POST(req: Request) {
     photographerShareAED: PRICE_AED * PHOTOGRAPHER_SHARE,
     at: new Date().toISOString(),
   });
-  // Bought photos are kept 7 days from upload so the visitor can download them, then deleted.
-  await setTtl([photo.preview!, photo.full!], { ttlDays: 7 }).catch(() => {});
+  // Bought photos (and the driver's own crops, if any) are kept 7 days from upload, then deleted.
+  const all = (await listAll(`img/${code}/${id}/`)).map((b) => b.pathname);
+  await setTtl(all, { ttlDays: 7 }).catch(() => {});
   return json({ ok: true });
 }
