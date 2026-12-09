@@ -241,6 +241,15 @@ export default function Demo() {
   const [i, setI] = useState(0);
   const step = steps[Math.min(i, steps.length - 1)];
 
+  // Deep links for the pitch: /demo?view=driver&step=3
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const v = q.get("view");
+    if (v === "driver" || v === "photographer" || v === "both") setView(v);
+    const n = Number(q.get("step"));
+    if (n >= 1) setI(n - 1);
+  }, []);
+
   return (
     <div>
       <p className="rounded-xl bg-sand-soft px-4 py-3 text-[14px] leading-snug">
