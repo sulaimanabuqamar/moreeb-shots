@@ -55,9 +55,9 @@ npm run dev
 
 ## Image credit
 
-Home page photo: "A car climbs a desert sand dune" by Liwa Desert Safari Abu Dhabi
+Home page photo: "A car kicks up sand in the desert" by Liwa Desert Safari Abu Dhabi
 ([@liwadesertsafari](https://unsplash.com/@liwadesertsafari)) on
-[Unsplash](https://unsplash.com/photos/Mirifu3mh6M), used under the
+[Unsplash](https://unsplash.com/photos/JyXDZIaXVes), used under the
 [Unsplash License](https://unsplash.com/license).
 
 ## AI tools used

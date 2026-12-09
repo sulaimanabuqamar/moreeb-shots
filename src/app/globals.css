@@ -28,6 +28,7 @@ body {
   font-variation-settings: "wdth" 115;
 }
 
+@layer components {
 .btn {
   @apply flex h-14 w-full items-center justify-center rounded-2xl bg-char px-6 text-[17px] font-semibold text-warm transition-[transform,opacity] duration-150 active:scale-[0.985] disabled:opacity-35;
 }
@@ -45,10 +46,15 @@ body {
 .link {
   @apply underline decoration-char/25 underline-offset-4 hover:decoration-char;
 }
+}
 
 :focus-visible {
   outline: 2px solid var(--color-char);
   outline-offset: 3px;
+}
+.field:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--color-char);
 }
 
 /* One quiet transition between screens. */

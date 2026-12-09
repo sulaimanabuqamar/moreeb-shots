@@ -6,12 +6,12 @@ export default function Home() {
     <main className="flex min-h-svh flex-col md:grid md:grid-cols-2">
       <div className="relative h-[56svh] min-h-80 w-full bg-sand md:h-svh">
         <Image
-          src="/img/dune.jpg"
-          alt="A 4x4 climbing a red dune in the Liwa desert"
+          src="/img/liwa-4x4.jpg"
+          alt="A white 4x4 throwing up sand on a dune in the Liwa desert"
           fill
           priority
           sizes="(min-width: 768px) 50vw, 100vw"
-          className="object-cover"
+          className="object-cover object-[42%_50%]"
         />
       </div>
       <section className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-9 pb-7 md:justify-center">
