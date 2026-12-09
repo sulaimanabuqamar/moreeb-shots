@@ -26,7 +26,7 @@ export async function GET() {
     activePhotographers: photographers.size,
     grossAED: sold.length * PRICE_AED,
     toPhotographersAED: sold.length * PRICE_AED * PHOTOGRAPHER_SHARE,
-    platformAED: sold.length * PRICE_AED * (1 - PHOTOGRAPHER_SHARE),
+    platformAED: Math.round(sold.length * PRICE_AED * (1 - PHOTOGRAPHER_SHARE) * 100) / 100,
     at: new Date().toISOString(),
   });
 }
