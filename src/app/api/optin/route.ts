@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   if (body?.consent !== true)
     return json({ error: "Consent is required." }, 400);
-  // The plate is used only by the overnight job to recognise this car. It lives in its own record
+  // The plate is used only to recognise this car in the photos by the overnight job. It lives in its own record
   // that the store deletes after 3 days, and it is never used to look anything up.
   const removeOthers = body?.removeOthers !== false;
   const plate = String(body?.plate ?? "")
@@ -16,10 +16,7 @@ export async function POST(req: Request) {
     .replace(/[^A-Z0-9 ]/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  if (
-    removeOthers &&
-    (!/[0-9]/.test(plate) || plate.length < 2 || plate.length > 20)
-  )
+  if (!/[0-9]/.test(plate) || plate.length < 2 || plate.length > 20)
     return json({ error: "Enter your number plate." }, 400);
   for (let i = 0; i < 6; i++) {
     const code = newCode();
@@ -30,13 +27,12 @@ export async function POST(req: Request) {
       removeOthers, // erase other cars overnight (the driver can untick it to keep friends' cars)
     }).catch(() => false);
     if (ok) {
-      if (removeOthers)
-        await put(`plates/${code}.json`, JSON.stringify({ plate }), {
-          access: "private",
-          contentType: "application/json",
-          addRandomSuffix: false,
-          ttlDays: 3,
-        });
+      await put(`plates/${code}.json`, JSON.stringify({ plate }), {
+        access: "private",
+        contentType: "application/json",
+        addRandomSuffix: false,
+        ttlDays: 3,
+      });
       return json({ code });
     }
   }

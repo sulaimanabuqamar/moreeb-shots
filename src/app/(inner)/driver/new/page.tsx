@@ -38,7 +38,7 @@ export default function GetCode() {
         body: JSON.stringify({
           consent: true,
           removeOthers,
-          plate: removeOthers ? plate : "",
+          plate,
         }),
       });
       const j = await r.json();
@@ -87,7 +87,24 @@ export default function GetCode() {
   return (
     <div>
       <h1 className="display text-[34px] leading-none">Get a code</h1>
-      <label className="mt-8 flex cursor-pointer items-start gap-4">
+      <label htmlFor="plate" className="mt-8 block text-[15px] text-stone">
+        Your number plate
+      </label>
+      <input
+        id="plate"
+        className="field mt-2"
+        placeholder="DUBAI A 12345"
+        autoCapitalize="characters"
+        autoComplete="off"
+        spellCheck={false}
+        value={plate}
+        onChange={(e) => setPlate(e.target.value)}
+      />
+      <p className="mt-2 px-1 text-sm leading-snug text-stone">
+        Used only to recognise your car in the photos. It is deleted after 3
+        days.
+      </p>
+      <label className="mt-6 flex cursor-pointer items-start gap-4">
         <input
           type="checkbox"
           className="mt-0.5 size-6 shrink-0 accent-[#262320]"
@@ -97,31 +114,10 @@ export default function GetCode() {
         <span className="text-[16px] leading-snug">
           Remove other cars from my photos
           <span className="mt-1 block text-sm text-stone">
-            Untick this if you want your friends' cars in the shot.
+            Untick this if you want your friends&apos; cars in the shot.
           </span>
         </span>
       </label>
-      {removeOthers && (
-        <>
-          <label htmlFor="plate" className="mt-6 block text-[15px] text-stone">
-            Your number plate
-          </label>
-          <input
-            id="plate"
-            className="field mt-2"
-            placeholder="DUBAI A 12345"
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            value={plate}
-            onChange={(e) => setPlate(e.target.value)}
-          />
-          <p className="mt-2 px-1 text-sm leading-snug text-stone">
-            Used only to recognise your car in the photos, so other cars can be
-            removed. It is deleted after 3 days.
-          </p>
-        </>
-      )}
       <label className="panel mt-6 flex cursor-pointer items-start gap-4">
         <input
           type="checkbox"
@@ -140,7 +136,7 @@ export default function GetCode() {
       {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
       <button
         className="btn mt-6"
-        disabled={!agree || (removeOthers && !/[0-9]/.test(plate)) || busy}
+        disabled={!agree || !/[0-9]/.test(plate) || busy}
         onClick={getCode}
       >
         {busy ? "Creating your code" : "Get my code"}
