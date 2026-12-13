@@ -45,7 +45,7 @@ export async function feedbackList(withInternal: boolean) {
 export async function timeline(id: string) {
   const [user] = (await sql.query(`select * from beta_users where id = $1`, [id])) as Record<string, unknown>[];
   const items = (await sql.query(
-    `select at, 'event' as type, name, screen, role, session_id, details from beta_events where user_id = $1 and name <> 'heartbeat'
+    `select at, 'event' as type, name as event, screen, role, session_id, details from beta_events where user_id = $1 and name <> 'heartbeat'
      union all
      select at, 'error', kind, screen, role, session_id, jsonb_build_object('message', message, 'device', device, 'version', app_version, 'recent', recent, 'stack', stack) from beta_errors where user_id = $1
      union all

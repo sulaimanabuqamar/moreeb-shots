@@ -271,12 +271,12 @@ function safeParse(s: string) {
 
 function describe(i: Row): string {
   const d = (i.details ?? {}) as Row;
-  if (i.type === "error") return `Error (${str(i.name)}): ${str(d.message)}`;
+  if (i.type === "error") return `Error (${str(i.event)}): ${str(d.message)}`;
   if (i.type === "feedback")
-    return i.name === "problem"
+    return i.event === "problem"
       ? `Reported a problem: "${str(d.wentWrong)}"`
       : `Feedback: rating ${str(d.rating) || "none"}${d.wentWrong ? `; went wrong: "${str(d.wentWrong)}"` : ""}${d.wouldAdd ? `; would add: "${str(d.wouldAdd)}"` : ""}`;
-  switch (i.name) {
+  switch (i.event) {
     case "screen_view":
       return `Opened ${str(i.screen)}${d.code ? ` (${str(d.code)})` : ""}`;
     case "screen_leave":
@@ -289,7 +289,7 @@ function describe(i: Row): string {
       return `Overnight job: photo ${str(d.photo)} for ${str(d.code)} ${d.status === "ready" ? `ready (${str(d.how) || "kept"}${d.erased ? `, ${str(d.erased)} other cars erased` : ""})` : str(d.status)}${d.drone ? " from a drone shot" : ""}`;
     default: {
       const rest = Object.entries(d).filter(([, v]) => v != null && v !== "");
-      return `${i.name}${rest.length ? ": " + rest.map(([k, v]) => `${k} ${str(v)}`).join(", ") : ""}`;
+      return `${i.event}${rest.length ? ": " + rest.map(([k, v]) => `${k} ${str(v)}`).join(", ") : ""}`;
     }
   }
 }
@@ -320,7 +320,7 @@ function Timeline({ data, back, downloads }: { data: { user: Row | null; items: 
         {data.items.map((i, k) => (
           <li
             key={k}
-            className={`grid grid-cols-[150px_110px_1fr] gap-4 border-b border-line py-1.5 ${i.type === "error" ? "text-alert" : i.type === "feedback" ? "font-semibold" : i.name === "screen_view" ? "font-semibold" : ""}`}
+            className={`grid grid-cols-[150px_110px_1fr] gap-4 border-b border-line py-1.5 ${i.type === "error" ? "text-alert" : i.type === "feedback" ? "font-semibold" : i.event === "screen_view" ? "font-semibold" : ""}`}
           >
             <span className="text-stone">{t(i.at)}</span>
             <span className="text-stone">{str(i.role)}</span>
