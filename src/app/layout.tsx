@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import "./globals.css";
+import BetaTracker from "@/components/BetaTracker";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
@@ -14,7 +15,10 @@ export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width"
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${archivo.variable} min-h-svh font-sans antialiased`}>{children}</body>
+      <body className={`${archivo.variable} min-h-svh font-sans antialiased`}>
+        <BetaTracker />
+        {children}
+      </body>
     </html>
   );
 }

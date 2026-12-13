@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import BetaGate from "@/components/BetaGate";
 import Gallery from "./Gallery";
 
 export default function Page({ params }: { params: Promise<{ code: string }> }) {
@@ -11,5 +12,9 @@ export default function Page({ params }: { params: Promise<{ code: string }> }) 
 
 async function WithCode({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  return <Gallery code={decodeURIComponent(code)} />;
+  return (
+    <BetaGate role="driver">
+      <Gallery code={decodeURIComponent(code)} />
+    </BetaGate>
+  );
 }

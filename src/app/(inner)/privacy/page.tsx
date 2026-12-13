@@ -34,10 +34,12 @@ const sections: [string, string[]][] = [
     ],
   ],
   [
-    "No names",
+    "While we test",
     [
-      "We don't ask for your name, phone or email. We keep your code and the time you agreed, nothing else.",
-      "Photographers are anonymous codes too.",
+      "Moreeb Shots is being tested with a small group. Before you use it, as a driver or a photographer, we ask for your name and email.",
+      "We also record how the app is used: which screens you open and for how long, what you tap, codes created, uploads, overnight results, demo purchases, errors and any feedback you send. With it we keep your country and region, your type of device, its system and browser, and the app version. We never keep your IP address.",
+      "Your name and email are kept apart from your photos and your plate. They never appear in the app, in photos or in galleries. Only the Moreeb Shots team can see this information, behind a password, and it is used only to run the test.",
+      "Inside the app you are still known by your code only.",
     ],
   ],
   [

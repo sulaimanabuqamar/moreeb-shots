@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { makeClimbCard } from "@/lib/card";
 import { PHOTOGRAPHER_SHARE, normalizeCode } from "@/lib/codes";
+import { track } from "@/lib/beta";
+import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 
 type Pair = { face: boolean; plate: boolean };
 type P = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null; canShow?: Pair; shown?: Pair };
@@ -25,11 +27,16 @@ export default function Gallery({ code: raw }: { code: string }) {
   const [revealing, setRevealing] = useState<{ id: string; part: PartName } | null>(null);
   const [revealMsg, setRevealMsg] = useState("");
   const [version, setVersion] = useState(0);
+  const [askFeedback, setAskFeedback] = useState(false);
 
   const load = useCallback(async () => {
     if (!code) return setG({ exists: false });
     const r = await fetch(`/api/gallery?code=${code}`, { cache: "no-store" });
-    setG(await r.json());
+    const j: G = await r.json();
+    setG(j);
+    const shown = j.photos?.length ?? 0;
+    track("gallery_loaded", { code, exists: j.exists, photos: shown, sold: j.photos?.filter((p) => p.sold).length ?? 0, waiting: j.waiting ?? 0 });
+    if (shown > 0 && firstAsk("driver")) setTimeout(() => setAskFeedback(true), 6000);
   }, [code]);
 
   useEffect(() => {
@@ -66,6 +73,7 @@ export default function Gallery({ code: raw }: { code: string }) {
   async function confirmBuy() {
     if (!buying) return;
     setBusy(true);
+    track("buy_confirmed", { code, photo: buying.id, demo: true, priceAED: g?.priceAED ?? 25 });
     await fetch("/api/buy", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -86,6 +94,7 @@ export default function Gallery({ code: raw }: { code: string }) {
       });
       const blob = await makeClimbCard(photo);
       setCard({ url: URL.createObjectURL(blob), blob });
+      track("climb_card_made", { code, photo: p.id });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -99,9 +108,13 @@ export default function Gallery({ code: raw }: { code: string }) {
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title: "My climb, Tal Moreeb" });
-      } catch {}
+        track("climb_card_shared", { code, how: "share sheet" });
+      } catch {
+        track("climb_card_share_cancelled", { code });
+      }
       return;
     }
+    track("climb_card_shared", { code, how: "download" });
     const a = document.createElement("a");
     a.href = card.url;
     a.download = file.name;
@@ -169,7 +182,7 @@ export default function Gallery({ code: raw }: { code: string }) {
                   <button className="btn" onClick={() => climbCard(p)} disabled={!!cardBusy}>
                     {cardBusy === p.id ? "Making your card…" : "Make my climb card"}
                   </button>
-                  <a className="btn-outline" href={`${src(p, "full")}&dl=1`}>
+                  <a className="btn-outline" href={`${src(p, "full")}&dl=1`} onClick={() => track("photo_downloaded", { code, photo: p.id })}>
                     Download photo
                   </a>
                   {(["face", "plate"] as PartName[])
@@ -195,7 +208,7 @@ export default function Gallery({ code: raw }: { code: string }) {
                 </div>
               ) : (
                 <div className="mt-4">
-                  <button className="btn" onClick={() => setBuying(p)}>
+                  <button className="btn" onClick={() => (setBuying(p), track("buy_opened", { code, photo: p.id }))}>
                     Buy for AED {price}
                   </button>
                   {p.deletesAt && (
@@ -229,13 +242,15 @@ export default function Gallery({ code: raw }: { code: string }) {
               <button className="btn" disabled={busy} onClick={confirmBuy}>
                 {busy ? "Confirming…" : "Confirm demo purchase"}
               </button>
-              <button className="btn-outline" onClick={() => setBuying(null)}>
+              <button className="btn-outline" onClick={() => (track("buy_cancelled", { code, photo: buying.id }), setBuying(null))}>
                 Cancel
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {askFeedback && <FeedbackSheet title="How were your photos?" onClose={() => setAskFeedback(false)} />}
 
       {card && (
         <div className="page-in fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-char p-6">

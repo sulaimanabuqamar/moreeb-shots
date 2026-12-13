@@ -1,10 +1,12 @@
 "use client";
+import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { normalizeCode } from "@/lib/codes";
+import { track } from "@/lib/beta";
 
-export default function Driver() {
+function Driver() {
   const router = useRouter();
   const [value, setValue] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
@@ -23,7 +25,10 @@ export default function Driver() {
         className="mt-8 grid gap-3"
         onSubmit={(e) => {
           e.preventDefault();
-          if (code) router.push(`/c/${code}`);
+          if (code) {
+            track("code_entered", { code });
+            router.push(`/c/${code}`);
+          }
         }}
       >
         <label htmlFor="code" className="text-[15px] text-stone">
@@ -64,5 +69,13 @@ export default function Driver() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function GatedDriver() {
+  return (
+    <BetaGate role="driver">
+      <Driver />
+    </BetaGate>
   );
 }

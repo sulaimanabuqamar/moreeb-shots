@@ -30,9 +30,14 @@ export default function Home() {
         </Link>
         <footer className="mt-auto flex justify-between pt-12 text-sm text-stone md:mt-16">
           <span>Moreeb Shots</span>
-          <Link href="/privacy" className="link">
-            Privacy
-          </Link>
+          <span className="flex gap-5">
+            <Link href="/problem" className="link">
+              Report a problem
+            </Link>
+            <Link href="/privacy" className="link">
+              Privacy
+            </Link>
+          </span>
         </footer>
       </section>
     </main>

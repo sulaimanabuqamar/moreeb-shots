@@ -11,7 +11,10 @@ export default function InnerLayout({ children }: { children: React.ReactNode })
         </Link>
       </header>
       <main className="flex-1 pt-3 pb-14">{children}</main>
-      <footer className="flex justify-end pb-8 text-sm text-stone">
+      <footer className="flex justify-end gap-5 pb-8 text-sm text-stone">
+        <Link href="/problem" className="link">
+          Report a problem
+        </Link>
         <Link href="/privacy" className="link">
           Privacy
         </Link>

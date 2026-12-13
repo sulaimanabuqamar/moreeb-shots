@@ -1,9 +1,12 @@
 "use client";
+import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { upload } from "@vercel/blob/client";
 import { useEffect, useState } from "react";
 import { newPhotoId, normalizeCode, photoPath } from "@/lib/codes";
 import { decodeToCanvas, exportPhoto, REVIEW_MAX } from "@/lib/imaging";
+import { reportError, track } from "@/lib/beta";
+import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 
 type Item = {
   id: string;
@@ -17,7 +20,7 @@ type Item = {
 const MAX_BATCH = 30;
 const MAX_DRONE = 100;
 
-export default function Photographer() {
+function Photographer() {
   const [pid, setPid] = useState<string | null>(null); // null = loading, "" = not signed in
   const [pidInput, setPidInput] = useState("");
   const [pidError, setPidError] = useState("");
@@ -31,6 +34,7 @@ export default function Photographer() {
   const [processing, setProcessing] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [doneCount, setDoneCount] = useState<number | null>(null);
+  const [askFeedback, setAskFeedback] = useState(false);
 
   useEffect(() => {
     let saved = "";
@@ -40,6 +44,7 @@ export default function Photographer() {
     if (!saved) return setPid("");
     // Show the screen straight away with the saved code; check it in the background.
     setPid(saved);
+    track("photographer_signed_in", { pid: saved, saved: true });
     fetch(`/api/photographer?pid=${saved}`)
       .then((r) => r.json())
       .then((j) => {
@@ -61,6 +66,7 @@ export default function Photographer() {
     try {
       localStorage.setItem("ms_pid", j.pid);
     } catch {}
+    track("photographer_signed_in", { pid: j.pid });
     setPid(j.pid);
   }
 
@@ -78,6 +84,7 @@ export default function Photographer() {
     setCodeMsg("");
     if (!c) return setCodeMsg("That isn't a claim code. Codes look like MS-7KQ2.");
     const r = await fetch(`/api/code?code=${c}`).then((x) => x.json());
+    track("code_checked", { code: c, consent: !!r.exists });
     if (r.exists) setCode(c);
     else setCodeMsg("No consent on record for this code. Don't photograph this car.");
   }
@@ -86,13 +93,15 @@ export default function Photographer() {
     if (!list) return;
     const files = Array.from(list).slice(0, (drone ? MAX_DRONE : MAX_BATCH) - items.length);
     setDoneCount(null);
+    track("photos_added", { count: files.length, drone, bytes: files.reduce((n, f) => n + f.size, 0) });
     for (const file of files) {
       setProcessing((n) => n + 1);
       try {
         const src = await decodeToCanvas(file, REVIEW_MAX);
         const view = src.toDataURL("image/jpeg", 0.8);
         setItems((xs) => [...xs, { id: newPhotoId(), file, view, state: "ready" }]);
-      } catch {
+      } catch (e) {
+        reportError("upload", `Couldn't read a photo (${file.type || "unknown type"}, ${Math.round(file.size / 1024)} KB): ${(e as Error).message}`, (e as Error).stack);
         setCodeMsg(`Couldn't read ${file.name}.`);
       } finally {
         setProcessing((n) => n - 1);
@@ -112,12 +121,18 @@ export default function Photographer() {
     if (!pid) return;
     setUploading(true);
     let ok = 0;
+    let failed = 0;
+    let bytes = 0;
+    const started = Date.now();
+    track("upload_started", { count: items.filter((i) => i.state !== "done").length, drone, code: drone ? null : code });
     for (const it of items) {
       if (it.state === "done") continue;
       update(it.id, { state: "uploading", error: undefined });
       try {
         // Full photo (location data stripped by re-encoding) and a watermarked preview, made on the phone.
+        const t0 = Date.now();
         const { fullJpeg, previewJpeg } = await exportPhoto(it.file, [], { face: false, plate: false });
+        bytes += fullJpeg.size + previewJpeg.size;
         const opts = {
           access: "private" as const,
           handleUploadUrl: "/api/upload",
@@ -138,12 +153,17 @@ export default function Photographer() {
         }
         update(it.id, { state: "done" });
         ok++;
+        track("photo_uploaded", { code: drone ? null : code, photo: it.id, drone, kb: Math.round((fullJpeg.size + previewJpeg.size) / 1024), ms: Date.now() - t0 });
       } catch (e) {
+        failed++;
         update(it.id, { state: "error", error: (e as Error).message });
+        reportError("upload", `Upload failed for photo ${it.id}${drone ? " (drone)" : ` to ${code}`}: ${(e as Error).message}`, (e as Error).stack, { code: drone ? null : code, photo: it.id, drone });
       }
     }
     setUploading(false);
     setDoneCount(ok);
+    track("upload_finished", { ok, failed, drone, code: drone ? null : code, kb: Math.round(bytes / 1024), ms: Date.now() - started });
+    if (ok > 0 && firstAsk("photographer")) setTimeout(() => setAskFeedback(true), 1200);
   }
 
   function nextCar() {
@@ -235,7 +255,7 @@ export default function Photographer() {
             Check code
           </button>
           <p className="mt-2 text-[15px] text-stone">Only photograph a car whose driver shows you a code.</p>
-          <button type="button" className="btn-outline mt-6" onClick={() => setDrone(true)}>
+          <button type="button" className="btn-outline mt-6" onClick={() => (setDrone(true), track("drone_mode"))}>
             Upload drone shots
           </button>
           <p className="text-[15px] leading-snug text-stone">
@@ -326,6 +346,15 @@ export default function Photographer() {
           </button>
         </div>
       )}
+      {askFeedback && <FeedbackSheet title="How was uploading?" onClose={() => setAskFeedback(false)} />}
     </div>
+  );
+}
+
+export default function GatedPhotographer() {
+  return (
+    <BetaGate role="photographer">
+      <Photographer />
+    </BetaGate>
   );
 }

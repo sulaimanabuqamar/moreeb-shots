@@ -28,6 +28,7 @@ async function watermarked(full) {
 const results = JSON.parse(await readFile(`${WORK}/results.json`, "utf8"));
 let ready = 0;
 let held = 0;
+const failures = [];
 for (const r of results) {
   if (r.status === "discard" || r.status === "waiting") continue;
   const base = `img/${r.code}/${r.id}/${r.pid}/`;
@@ -58,9 +59,30 @@ for (const r of results) {
     }
   } catch (e) {
     console.log(`push: ${r.code} ${r.id} failed: ${e.message}`);
+    failures.push({ code: r.code, id: r.id, message: e.message });
   }
 }
 // Drone shots: the original is deleted once it has been filed under every matching driver, or matched no one.
 const done = [...new Set(results.filter((r) => r.unsorted && (r.status === "ready" || r.status === "discard")).map((r) => r.unsorted))];
 if (done.length) await del(done);
 console.log(`push: ${ready} ready, ${held} held, ${done.length} drone shots sorted and removed from the queue`);
+
+// A short report for /admin (read into the beta timelines, then deleted). Codes and photo ids only, no plates.
+const run = process.env.GITHUB_RUN_ID || "local";
+const url = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${run}` : null;
+const report = {
+  run,
+  url,
+  at: new Date().toISOString(),
+  results: results
+    .filter((r) => r.status !== "waiting")
+    .map((r) => ({ code: r.code, id: r.id, pid: r.pid, status: r.status, how: r.how ?? null, erased: r.erased ?? null, filed: !!r.filed })),
+  failures,
+};
+await put(`jobs/${report.at.replace(/[:.]/g, "-")}-${run}.json`, JSON.stringify(report), {
+  access: "private",
+  addRandomSuffix: false,
+  allowOverwrite: true,
+  contentType: "application/json",
+  ttlDays: 7,
+});

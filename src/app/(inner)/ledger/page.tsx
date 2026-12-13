@@ -1,4 +1,5 @@
 "use client";
+import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PID_RE } from "@/lib/codes";
@@ -13,7 +14,7 @@ type L = {
   sales: { at: string; code: string }[];
 };
 
-export default function Ledger() {
+function Ledger() {
   const [pid, setPid] = useState<string | null>(null);
   const [l, setL] = useState<L | null>(null);
 
@@ -97,5 +98,13 @@ function Stat({ n, label }: { n: number | string; label: string }) {
       <dd className="display text-[28px] leading-none">{n}</dd>
       <dt className="mt-1.5 text-sm text-stone">{label}</dt>
     </div>
+  );
+}
+
+export default function GatedLedger() {
+  return (
+    <BetaGate role="photographer">
+      <Ledger />
+    </BetaGate>
   );
 }

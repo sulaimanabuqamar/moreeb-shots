@@ -1,6 +1,8 @@
 "use client";
+import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/beta";
 
 function rememberCode(code: string) {
   try {
@@ -12,7 +14,7 @@ function rememberCode(code: string) {
   } catch {}
 }
 
-export default function GetCode() {
+function GetCode() {
   const [agree, setAgree] = useState(false);
   const [plate, setPlate] = useState("");
   const [removeOthers, setRemoveOthers] = useState(true);
@@ -47,6 +49,7 @@ export default function GetCode() {
           j.error || "Could not create a code. Please try again.",
         );
       rememberCode(j.code);
+      track("code_created", { code: j.code, removeOthers });
       setCode(j.code);
     } catch (e) {
       setError((e as Error).message);
@@ -74,7 +77,7 @@ export default function GetCode() {
           keep it: it&apos;s the only way to find your photos.
         </p>
         <div className="mt-8 grid gap-3">
-          <button className="btn" onClick={() => setBig(true)}>
+          <button className="btn" onClick={() => (setBig(true), track("code_full_screen", { code }))}>
             Full screen for the windscreen
           </button>
           <Link href={`/c/${code}`} className="btn-outline">
@@ -142,5 +145,13 @@ export default function GetCode() {
         {busy ? "Creating your code" : "Get my code"}
       </button>
     </div>
+  );
+}
+
+export default function GatedGetCode() {
+  return (
+    <BetaGate role="driver">
+      <GetCode />
+    </BetaGate>
   );
 }

@@ -1,0 +1,70 @@
+// Server only. Beta-test records live in Postgres (Neon, free plan), apart from the photo store.
+// Names and emails are only in beta_users. Plates are never here: they stay in the photo store, deleted after 3 days.
+import { neon } from "@neondatabase/serverless";
+
+export const sql = neon(process.env.DATABASE_URL || "postgres://missing");
+
+const SCHEMA = [
+  `create table if not exists beta_users (
+    id text primary key,
+    name text not null,
+    email text not null,
+    roles text[] not null default '{}',
+    signup_role text not null,
+    signed_up_at timestamptz not null default now(),
+    consent_version text not null,
+    first_seen timestamptz not null default now(),
+    last_active timestamptz not null default now(),
+    internal boolean not null default false,
+    country text, region text,
+    device_type text, os text, os_version text, browser text, browser_version text,
+    app_version text)`,
+  `create table if not exists beta_events (
+    id bigserial primary key,
+    user_id text, session_id text, role text,
+    at timestamptz not null, screen text, name text not null, details jsonb,
+    internal boolean not null default false, app_version text)`,
+  `create index if not exists beta_events_user_at on beta_events (user_id, at)`,
+  `create table if not exists beta_errors (
+    id bigserial primary key,
+    user_id text, session_id text, role text,
+    at timestamptz not null default now(),
+    kind text not null, message text, stack text, screen text, device text, app_version text,
+    recent jsonb, details jsonb, internal boolean not null default false)`,
+  `create table if not exists beta_feedback (
+    id bigserial primary key,
+    user_id text, role text, at timestamptz not null default now(),
+    kind text not null, rating int, went_wrong text, would_add text, screen text,
+    recent jsonb, internal boolean not null default false, app_version text)`,
+  // Which beta user made which claim code or photographer code, so overnight results reach the right timeline.
+  `create table if not exists beta_links (
+    kind text not null, value text not null, user_id text not null, at timestamptz not null default now(),
+    primary key (kind, value))`,
+  // Overnight job reports already read from the photo store.
+  `create table if not exists beta_jobs (pathname text primary key, ingested_at timestamptz not null default now())`,
+];
+
+let ready: Promise<void> | null = null;
+export function ensureSchema() {
+  ready ??= (async () => {
+    for (const s of SCHEMA) await sql.query(s);
+  })().catch((e) => {
+    ready = null;
+    throw e;
+  });
+  return ready;
+}
+
+export const clip = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : v == null ? null : String(v).slice(0, n));
+
+/** Remove things that could identify a person from error text: emails, query strings, long numbers. */
+export function scrub(s: unknown, n = 2000): string | null {
+  if (s == null) return null;
+  return String(s)
+    .replace(/[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}/gi, "[email]")
+    .replace(/(https?:\/\/[^\s?#)]+)\?[^\s)#]*/g, "$1")
+    .replace(/\b\d{6,}\b/g, "[number]")
+    .slice(0, n);
+}
+
+export const UID_RE = /^[a-zA-Z0-9-]{8,64}$/;

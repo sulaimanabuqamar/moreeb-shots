@@ -89,3 +89,13 @@ body {
     animation: none;
   }
 }
+
+/* Text fields for names and email: left-aligned, normal case (the .field style is for codes). */
+@layer components {
+.input {
+  @apply h-14 w-full rounded-2xl border border-line bg-white px-5 text-[17px] text-char outline-none transition-colors duration-150 placeholder:text-stone/50 focus:border-char;
+}
+.textarea {
+  @apply min-h-28 w-full rounded-2xl border border-line bg-white px-5 py-4 text-[16px] leading-relaxed text-char outline-none transition-colors duration-150 placeholder:text-stone/50 focus:border-char;
+}
+}

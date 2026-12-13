@@ -3,7 +3,8 @@ import { put } from "@vercel/blob";
 import { json, putOnce } from "@/lib/store";
 
 // The driver agreed on the consent screen, for themselves and everyone in their car.
-// We store the code and the time. No name, phone, email or plate.
+// The consent record holds the code, the time and the driver's choice. The plate lives in its own record (below).
+// A beta tester's name and email are kept separately, in the beta database, never with the code.
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   if (body?.consent !== true)
