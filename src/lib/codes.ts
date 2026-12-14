@@ -46,8 +46,9 @@ export const UPLOAD_RE = new RegExp(`^uploads/(MS-${A}{4})/([a-z0-9]{10})__(P-${
 export const PRICE_AED = 25; // DEMO price
 export const PHOTOGRAPHER_SHARE = 0.8; // DEMO split
 export const UNSOLD_TTL_MS = 24 * 60 * 60 * 1000;
-// How long a photo takes from upload to showing in the gallery (measured on the live site, see the ledger).
-export const PROCESSING_MINUTES = 3;
+// Upload to photo in the gallery: measured 35 s for one photo on the live site (14 Dec); 2 minutes covers a batch
+// of photos and the short handover between watchers.
+export const PROCESSING_MINUTES = 2;
 
 function randomFrom(alphabet: string, n: number) {
   const a = new Uint32Array(n);
