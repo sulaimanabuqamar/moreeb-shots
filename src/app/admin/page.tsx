@@ -286,7 +286,7 @@ function describe(i: Row): string {
     case "api":
       return `${str(d.method)} ${str(d.path)}: ${str(d.status)} in ${str(d.ms)} ms`;
     case "overnight_result":
-      return `Overnight job: photo ${str(d.photo)} for ${str(d.code)} ${d.status === "ready" ? `ready (${str(d.how) || "kept"}${d.erased ? `, ${str(d.erased)} other cars erased` : ""})` : str(d.status)}${d.drone ? " from a drone shot" : ""}`;
+      return `Erase job: photo ${str(d.photo)} for ${str(d.code)} ${d.status === "ready" ? `ready (${str(d.how) || "kept"}${d.erased ? `, ${str(d.erased)} other cars erased` : ""})` : str(d.status)}${d.drone ? " from a drone shot" : ""}`;
     default: {
       const rest = Object.entries(d).filter(([, v]) => v != null && v !== "");
       return `${i.event}${rest.length ? ": " + rest.map(([k, v]) => `${k} ${str(v)}`).join(", ") : ""}`;

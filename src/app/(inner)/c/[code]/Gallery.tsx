@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { makeClimbCard } from "@/lib/card";
-import { PHOTOGRAPHER_SHARE, normalizeCode } from "@/lib/codes";
+import { PHOTOGRAPHER_SHARE, PROCESSING_MINUTES, normalizeCode } from "@/lib/codes";
 import { track } from "@/lib/beta";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 
@@ -38,6 +38,14 @@ export default function Gallery({ code: raw }: { code: string }) {
     track("gallery_loaded", { code, exists: j.exists, photos: shown, sold: j.photos?.filter((p) => p.sold).length ?? 0, waiting: j.waiting ?? 0 });
     if (shown > 0 && firstAsk("driver")) setTimeout(() => setAskFeedback(true), 6000);
   }, [code]);
+
+  // While photos are being prepared (or none have arrived yet), check again every 30 s.
+  const waitingNow = !!g && g.exists && ((g.photos?.length ?? 0) === 0 || (g.waiting ?? 0) > 0);
+  useEffect(() => {
+    if (!waitingNow) return;
+    const t = setInterval(load, 30000);
+    return () => clearInterval(t);
+  }, [waitingNow, load]);
 
   useEffect(() => {
     load();
@@ -147,12 +155,17 @@ export default function Gallery({ code: raw }: { code: string }) {
         Taken for code <span className="wide font-bold text-char">{code}</span>
       </p>
 
+      {photos.length > 0 && (g.waiting ?? 0) > 0 && (
+        <p className="mt-6 text-[15px] text-stone">
+          {g.waiting} more {g.waiting === 1 ? "photo is" : "photos are"} being prepared. This takes about {PROCESSING_MINUTES} minutes.
+        </p>
+      )}
       {photos.length === 0 ? (
         <div className="mt-8">
           <p className="text-[17px] leading-relaxed">
             {g.waiting
-              ? `${g.waiting} ${g.waiting === 1 ? "photo is" : "photos are"} being prepared. Other cars are removed overnight, so check back in the morning.`
-              : "There are no photos yet. Photographers upload at the end of the day, and other cars are removed overnight, so check back in the morning."}
+              ? `Your ${g.waiting === 1 ? "photo is" : `${g.waiting} photos are`} being prepared. This takes about ${PROCESSING_MINUTES} minutes, and this page updates by itself.`
+              : `There are no photos yet. They show here about ${PROCESSING_MINUTES} minutes after the photographer uploads them, and this page updates by itself.`}
           </p>
           <button className="btn-outline mt-6" onClick={load}>
             Check again

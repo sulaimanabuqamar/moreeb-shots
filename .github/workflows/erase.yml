@@ -1,21 +1,23 @@
-# The overnight job: erase every car except the customer's in the day's photos.
-# Runs every night at 01:17 UAE time, or by hand from the Actions tab ("Run workflow"), optionally for one claim code.
+# The erase job: erase every car except the customer's, within a few minutes of an upload.
+# An hourly schedule starts a watcher that runs for about 85 minutes, so one is always running with the next queued.
+# The watcher asks the app every 20 s whether photos are waiting, and only then touches the photo store.
+# By hand ("Run workflow"): leave the code empty to start a watcher now, or give one claim code to process it once.
 name: Erase other cars
 on:
   schedule:
-    - cron: "17 21 * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
     inputs:
       code:
-        description: "Only this claim code (optional, e.g. MS-7KQ2)"
+        description: "Only this claim code, once (optional, e.g. MS-7KQ2). Empty = start the watcher."
         required: false
 concurrency:
-  group: erase
+  group: ${{ inputs.code && 'erase-once' || 'erase-watch' }}
   cancel-in-progress: false
 jobs:
   erase:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,6 +28,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: worker/requirements.txt
       - name: Install the detector and eraser (CPU only)
         run: |
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
@@ -38,20 +42,20 @@ jobs:
           key: models-v1
       - name: Download LaMa (open source, Apache-2.0)
         run: test -f models/big-lama.pt || (mkdir -p models && curl -sSL -o models/big-lama.pt https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt)
-      - name: Fetch the photos waiting tonight
-        run: node worker/pull.mjs
+      - name: Process one code now
+        if: ${{ inputs.code }}
+        run: node worker/pull.mjs && python worker/erase.py && node worker/push.mjs
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
-          ONLY_CODE: ${{ inputs.code }}
-      - name: Pick the customer's car and erase the others
-        run: python worker/erase.py
-        env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      - name: Write the photos back
-        run: node worker/push.mjs
+          ONLY_CODE: ${{ inputs.code }}
+      - name: Watch for new photos (about 85 minutes)
+        if: ${{ !inputs.code }}
+        run: bash worker/poll.sh
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
-      - name: Report a failed night to /admin
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Report a failed run to /admin
         if: failure()
         run: node worker/report-failure.mjs
         env:

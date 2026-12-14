@@ -41,7 +41,7 @@ export type Photo = {
   uploadedAt: Date;
   preview?: string;
   full?: string;
-  ready?: boolean; // the overnight job erased the other cars (ready.json)
+  ready?: boolean; // the erase job erased the other cars (ready.json)
   held?: boolean; // the job couldn't recognise the customer's car (held.json): never shown
 };
 
@@ -63,7 +63,7 @@ export async function photosFor(code: string): Promise<Photo[]> {
     const e = map.get(id) ?? { id, pid, uploadedAt: new Date(b.uploadedAt) };
     if (kind === "preview") e.preview = b.pathname;
     else e.full = b.pathname;
-    // After the overnight job both files are rewritten, so this is the time the photo became ready.
+    // After the erase job both files are rewritten, so this is the time the photo became ready.
     if (!e.preview || !e.full || new Date(b.uploadedAt) < e.uploadedAt) e.uploadedAt = new Date(b.uploadedAt);
     map.set(id, e);
   }

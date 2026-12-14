@@ -105,7 +105,7 @@ const STEPS: Step[] = [
         </p>
         <div className="mt-auto grid gap-2 pt-4">
           <Btn>Full screen for the windscreen</Btn>
-          <Btn outline>See my photos later</Btn>
+          <Btn outline>See my photos</Btn>
         </div>
       </Phone>
     ),
@@ -135,7 +135,7 @@ const STEPS: Step[] = [
   },
   {
     side: "photographer",
-    title: "Shoot all day, upload in the evening",
+    title: "Shoot, then upload",
     body: "The photographer takes as many photos as they like and uploads them under the driver's code when they're done. The phone makes a watermarked preview; the full photo stays private until it's bought.",
     screen: (
       <Phone>
@@ -155,7 +155,7 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Find your photos with your code",
-    body: "Overnight, Claude picks out the driver's car by its plate, then by its look, and every other car is erased. In the morning the driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.",
+    body: "Within a few minutes of the upload, Claude picks out the driver's car by its plate, then by its look, and every other car is erased. The driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.",
     screen: (
       <Phone>
         <H>Your photos</H>

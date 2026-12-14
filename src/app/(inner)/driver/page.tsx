@@ -56,6 +56,13 @@ function Driver() {
         </Link>
       </p>
 
+      <p className="mt-3 text-center text-[15px] text-stone">
+        Taking the photos yourself?{" "}
+        <Link href="/photographer" className="link font-semibold text-char">
+          I&apos;m a photographer
+        </Link>
+      </p>
+
       {recent.length > 0 && (
         <div className="mt-12">
           <p className="text-sm text-stone">Codes on this phone</p>

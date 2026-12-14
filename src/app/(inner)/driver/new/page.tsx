@@ -80,8 +80,11 @@ function GetCode() {
           <button className="btn" onClick={() => (setBig(true), track("code_full_screen", { code }))}>
             Full screen for the windscreen
           </button>
+          <Link href={`/photographer?code=${code}`} className="btn-outline">
+            Take the photos myself
+          </Link>
           <Link href={`/c/${code}`} className="btn-outline">
-            See my photos later
+            See my photos
           </Link>
         </div>
       </div>

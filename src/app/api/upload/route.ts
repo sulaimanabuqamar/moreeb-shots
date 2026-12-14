@@ -15,7 +15,7 @@ export async function POST(request: Request) {
       onBeforeGenerateToken: async (pathname, clientPayload) => {
         const d = pathname.match(UNSORTED_RE);
         if (d) {
-          // A drone shot with no driver's code yet: sorted by plate overnight, deleted if no plate matches.
+          // A drone shot with no driver's code yet: sorted by plate by the erase job, deleted if no plate matches.
           let dpid = "";
           try {
             dpid = JSON.parse(clientPayload ?? "{}").pid ?? "";
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
           maximumSizeInBytes: 8 * 1024 * 1024,
           addRandomSuffix: false,
           allowOverwrite: false,
-          ttlDays: 3, // waits for the overnight job; the job resets it to 2 days once the photo is ready
+          ttlDays: 3, // waits for the erase job; the job resets it to 2 days once the photo is ready
         };
       },
     });

@@ -3,7 +3,7 @@ import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { upload } from "@vercel/blob/client";
 import { useEffect, useState } from "react";
-import { newPhotoId, normalizeCode, photoPath } from "@/lib/codes";
+import { PROCESSING_MINUTES, newPhotoId, normalizeCode, photoPath } from "@/lib/codes";
 import { decodeToCanvas, exportPhoto, REVIEW_MAX } from "@/lib/imaging";
 import { reportError, track } from "@/lib/beta";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
@@ -16,7 +16,7 @@ type Item = {
   error?: string;
 };
 
-// A photographer may shoot a car many times and upload at the end of the day.
+// A photographer may shoot a car many times and upload when done.
 const MAX_BATCH = 30;
 const MAX_DRONE = 100;
 
@@ -28,7 +28,7 @@ function Photographer() {
   const [codeInput, setCodeInput] = useState("");
   const [code, setCode] = useState("");
   const [codeMsg, setCodeMsg] = useState("");
-  const [drone, setDrone] = useState(false); // drone shots: no driver code, sorted by plate overnight
+  const [drone, setDrone] = useState(false); // drone shots: no driver code, sorted by plate by the erase job
 
   const [items, setItems] = useState<Item[]>([]);
   const [processing, setProcessing] = useState(0);
@@ -41,6 +41,30 @@ function Photographer() {
     try {
       saved = localStorage.getItem("ms_pid") || "";
     } catch {}
+    // Opened from a driver's code screen ("Take the photos myself"): one person does both sides on one phone.
+    const own = normalizeCode(new URLSearchParams(window.location.search).get("code") || "");
+    if (own) {
+      setCodeInput(own);
+      const go = (p: string) => {
+        setPid(p);
+        checkCodeValue(own);
+      };
+      if (saved) go(saved);
+      else
+        fetch("/api/photographer/new", { method: "POST" })
+          .then((r) => r.json())
+          .then((j) => {
+            if (!j.pid) return setPid("");
+            try {
+              localStorage.setItem("ms_pid", j.pid);
+            } catch {}
+            track("photographer_created", { pid: j.pid, own: true });
+            go(j.pid);
+          })
+          .catch(() => setPid(""));
+      if (saved) track("photographer_signed_in", { pid: saved, saved: true, own: true });
+      return;
+    }
     if (!saved) return setPid("");
     // Show the screen straight away with the saved code; check it in the background.
     setPid(saved);
@@ -80,7 +104,11 @@ function Photographer() {
 
   async function checkCode(e: React.FormEvent) {
     e.preventDefault();
-    const c = normalizeCode(codeInput);
+    await checkCodeValue(codeInput);
+  }
+
+  async function checkCodeValue(input: string) {
+    const c = normalizeCode(input);
     setCodeMsg("");
     if (!c) return setCodeMsg("That isn't a claim code. Codes look like MS-7KQ2.");
     const r = await fetch(`/api/code?code=${c}`).then((x) => x.json());
@@ -140,8 +168,13 @@ function Photographer() {
           contentType: "image/jpeg",
         };
         if (drone) {
-          // No code yet: the overnight job reads the plates and files this shot under the right driver.
+          // No code yet: the erase job reads the plates and files this shot under the right driver.
           await upload(`unsorted/${pid}/${it.id}/full.jpg`, fullJpeg, opts);
+          await fetch("/api/uploaded", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ drone: true, id: it.id, pid }),
+          });
         } else {
           await upload(photoPath(code, it.id, pid, "preview"), previewJpeg, opts);
           await upload(photoPath(code, it.id, pid, "full"), fullJpeg, opts);
@@ -259,7 +292,7 @@ function Photographer() {
             Upload drone shots
           </button>
           <p className="text-[15px] leading-snug text-stone">
-            For photos of many cars at once. Each photo goes to the driver whose plate is in it, overnight. Photos with
+            For photos of many cars at once. Within minutes, each photo goes to the driver whose plate is in it. Photos with
             no matching plate are deleted.
           </p>
         </form>
@@ -267,7 +300,7 @@ function Photographer() {
         <div className="mt-8 flex items-start justify-between gap-4 border-y border-line py-4">
           <p className="text-[17px] leading-snug">
             {drone ? (
-              <>Drone shots. Each photo goes to the driver whose plate is in it, overnight.</>
+              <>Drone shots. Within minutes, each photo goes to the driver whose plate is in it.</>
             ) : (
               <>
                 The driver of <span className="wide font-bold">{code}</span> has agreed to be photographed.
@@ -338,10 +371,15 @@ function Photographer() {
           </p>
           <p className="mt-2 text-[15px] text-stone">
             {drone
-              ? "Tonight each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted."
-              : "The driver finds them with their code. Photos nobody buys are deleted after 24 hours."}
+              ? `In about ${PROCESSING_MINUTES} minutes each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted.`
+              : `The driver sees them with their code in about ${PROCESSING_MINUTES} minutes, once other cars are removed. Photos nobody buys are deleted after 24 hours.`}
           </p>
-          <button className="btn mt-6" onClick={nextCar}>
+          {!drone && (
+            <Link href={`/c/${code}`} className="btn mt-6">
+              See the photos for {code}
+            </Link>
+          )}
+          <button className={drone ? "btn mt-6" : "btn-outline mt-3"} onClick={nextCar}>
             {drone ? "Done" : "Next car"}
           </button>
         </div>

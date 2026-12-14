@@ -36,11 +36,15 @@ const SCHEMA = [
     user_id text, role text, at timestamptz not null default now(),
     kind text not null, rating int, went_wrong text, would_add text, screen text,
     recent jsonb, internal boolean not null default false, app_version text)`,
-  // Which beta user made which claim code or photographer code, so overnight results reach the right timeline.
+  // Which beta user made which claim code or photographer code, so erase-job results reach the right timeline.
   `create table if not exists beta_links (
     kind text not null, value text not null, user_id text not null, at timestamptz not null default now(),
     primary key (kind, value))`,
-  // Overnight job reports already read from the photo store.
+  // "Photos are waiting": set on upload, cleared by the erase job after a run.
+  `create table if not exists beta_pending (
+    id int primary key, pending_since timestamptz, last_upload timestamptz,
+    last_run_start timestamptz, last_run_end timestamptz, last_run_ok boolean, last_run_seconds int)`,
+  // Erase job reports already read from the photo store.
   `create table if not exists beta_jobs (pathname text primary key, ingested_at timestamptz not null default now())`,
 ];
 

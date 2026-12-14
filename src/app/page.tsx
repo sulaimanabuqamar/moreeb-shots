@@ -25,7 +25,10 @@ export default function Home() {
             I&apos;m a photographer
           </Link>
         </div>
-        <Link href="/demo" className="link mt-5 self-center text-[15px] text-stone">
+        <p className="mt-5 text-[15px] leading-snug text-stone">
+          Testing on your own? Tap I&apos;m a driver to get a code, then Take the photos myself to switch to the photographer side.
+        </p>
+        <Link href="/demo" className="link mt-4 self-center text-[15px] text-stone">
           See how it works
         </Link>
         <footer className="mt-auto flex justify-between pt-12 text-sm text-stone md:mt-16">

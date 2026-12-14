@@ -26,18 +26,18 @@ const sections: [string, string[]][] = [
   [
     "Other cars are removed",
     [
-      "Overnight, an AI model (Claude, by Anthropic) looks at each photo and picks out your car, first by its plate and then by how it looks. Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",
+      "A few minutes after upload, an AI model (Claude, by Anthropic) looks at each photo and picks out your car, first by its plate and then by how it looks. Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",
       "If your car can't be recognised in a photo, that photo is never shown.",
       "If you'd rather keep other cars in your photos, for example your friends', untick \"Remove other cars\" when you get your code.",
-      "Your photos appear the morning after they are taken.",
-      "Some photographers use a drone and upload all their shots at once. Overnight, each shot is sent to the driver whose plate is in it. Shots with no customer's plate are deleted that night.",
+      "Your photos appear a few minutes after the photographer uploads them.",
+      "Some photographers use a drone and upload all their shots at once. Within minutes, each shot is sent to the driver whose plate is in it. Shots with no customer's plate are deleted.",
     ],
   ],
   [
     "While we test",
     [
       "Moreeb Shots is being tested with a small group. Before you use it, as a driver or a photographer, we ask for your name and email.",
-      "We also record how the app is used: which screens you open and for how long, what you tap, codes created, uploads, overnight results, demo purchases, errors and any feedback you send. With it we keep your country and region, your type of device, its system and browser, and the app version. We never keep your IP address.",
+      "We also record how the app is used: which screens you open and for how long, what you tap, codes created, uploads, processing results, demo purchases, errors and any feedback you send. With it we keep your country and region, your type of device, its system and browser, and the app version. We never keep your IP address.",
       "Your name and email are kept apart from your photos and your plate. They never appear in the app, in photos or in galleries. Only the Moreeb Shots team can see this information, behind a password, and it is used only to run the test.",
       "Inside the app you are still known by your code only.",
     ],

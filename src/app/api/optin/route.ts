@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   if (body?.consent !== true)
     return json({ error: "Consent is required." }, 400);
-  // The plate is used only to recognise this car in the photos by the overnight job. It lives in its own record
+  // The plate is used only to recognise this car in the photos by the erase job. It lives in its own record
   // that the store deletes after 3 days, and it is never used to look anything up.
   const removeOthers = body?.removeOthers !== false;
   const plate = String(body?.plate ?? "")
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       code,
       consentAt: new Date().toISOString(),
       consentVersion: 3, // v3: no blur; the driver agrees for everyone in the car
-      removeOthers, // erase other cars overnight (the driver can untick it to keep friends' cars)
+      removeOthers, // erase other cars after upload (the driver can untick it to keep friends' cars)
     }).catch(() => false);
     if (ok) {
       await put(`plates/${code}.json`, JSON.stringify({ plate }), {

@@ -13,8 +13,8 @@ export const PHOTO_ID_RE = /^[a-z0-9]{10}$/;
 //   plates/MS-XXXX.json                        the driver's plate, only to recognise their car (TTL 3 days)
 //   claims/MS-XXXX.json                        the visitor opened their code
 //   img/MS-XXXX/<photoId>/P-XXXXXX/preview.jpg watermarked (TTL 3 days, then 2 days once ready)
-//   img/MS-XXXX/<photoId>/P-XXXXXX/full.jpg    no watermark, other cars erased overnight
-//   img/MS-XXXX/<photoId>/P-XXXXXX/ready.json  overnight job done: shown to the driver for 24 h
+//   img/MS-XXXX/<photoId>/P-XXXXXX/full.jpg    no watermark, other cars erased by the erase job
+//   img/MS-XXXX/<photoId>/P-XXXXXX/ready.json  erase job done: shown to the driver for 24 h
 //   img/MS-XXXX/<photoId>/P-XXXXXX/held.json   customer's car not recognised: never shown
 //   img/MS-XXXX/<photoId>/P-XXXXXX/own-face.jpg   ONLY if the driver opted in: the driver's own face, unblurred
 //   img/MS-XXXX/<photoId>/P-XXXXXX/own-plate.jpg  ONLY if the driver opted in: this car's plate, unblurred
@@ -23,9 +23,9 @@ export const PHOTO_ID_RE = /^[a-z0-9]{10}$/;
 //   photographers/P-XXXXXX.json                photographer code + timestamp
 //   uploads/MS-XXXX/<photoId>__P-XXXXXX.json   counter marker (no content)
 //   sold/MS-XXXX/<photoId>__P-XXXXXX.json      demo sale (price only)
-// Written by the overnight job (worker/): ready = other cars erased, held = customer's car not recognised.
+// Written by the erase job (worker/): ready = other cars erased, held = customer's car not recognised.
 export const MARK_RE = new RegExp(`^img/(MS-${A}{4})/([a-z0-9]{10})/(P-${A}{6})/(ready|held)\\.json$`);
-// Drone shots uploaded without a driver's code. The overnight job files each one under the code whose plate it shows,
+// Drone shots uploaded without a driver's code. The erase job files each one under the code whose plate it shows,
 // and deletes it if no plate matches.
 export const UNSORTED_RE = new RegExp(`^unsorted/(P-${A}{6})/([a-z0-9]{10})/full\\.jpg$`);
 export const PHOTO_PATH_RE = new RegExp(
@@ -46,6 +46,8 @@ export const UPLOAD_RE = new RegExp(`^uploads/(MS-${A}{4})/([a-z0-9]{10})__(P-${
 export const PRICE_AED = 25; // DEMO price
 export const PHOTOGRAPHER_SHARE = 0.8; // DEMO split
 export const UNSOLD_TTL_MS = 24 * 60 * 60 * 1000;
+// How long a photo takes from upload to showing in the gallery (measured on the live site, see the ledger).
+export const PROCESSING_MINUTES = 3;
 
 function randomFrom(alphabet: string, n: number) {
   const a = new Uint32Array(n);
