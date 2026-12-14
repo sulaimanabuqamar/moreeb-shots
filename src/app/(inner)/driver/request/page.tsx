@@ -16,7 +16,6 @@ function RequestStatus() {
   const [code, setCode] = useState("");
   const [r, setR] = useState<R | null | undefined>(undefined);
   const [now, setNow] = useState(() => Date.now());
-  const [inGallery, setInGallery] = useState(false); // confirmed: photos in the gallery and none still being prepared
 
   useEffect(() => {
     const c = normalizeCode(new URLSearchParams(window.location.search).get("code") || "");
@@ -43,26 +42,6 @@ function RequestStatus() {
     };
   }, []);
 
-  // The request's "processed" flag only says a pass of the erase job finished after the last upload. Before saying
-  // the photos are ready, check the gallery itself (a photo-store list, so only at this last step and every 15 s).
-  const candidate = !!r && (r.processed || r.status === "done");
-  useEffect(() => {
-    if (!candidate || inGallery || !code) return;
-    let stop = false;
-    const check = async () => {
-      try {
-        const g = await fetch(`/api/gallery?code=${code}`, { cache: "no-store" }).then((x) => x.json());
-        if (!stop && Array.isArray(g.photos) && g.photos.length > 0 && !g.waiting) setInGallery(true);
-      } catch {}
-    };
-    check();
-    const t = setInterval(check, 15000);
-    return () => {
-      stop = true;
-      clearInterval(t);
-    };
-  }, [candidate, inGallery, code]);
-
   if (r === undefined) return <h1 className="display text-[34px] leading-none">Your photographer</h1>;
   if (!r)
     return (
@@ -77,7 +56,7 @@ function RequestStatus() {
       </div>
     );
 
-  const ready = inGallery;
+  const ready = r.processed;
   const steps: [string, boolean][] = [
     ["Waiting for a photographer", true],
     [r.accepted_name ? `${r.accepted_name} accepted` : "A photographer accepts", r.status !== "waiting"],
