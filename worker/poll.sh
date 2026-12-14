@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 # The erase job's watcher. Every 20 s it asks the app whether photos are waiting (the app answers from its
 # database, so the photo store is not touched). When they are, it runs one pass: pull -> erase -> push.
-# Runs for POLL_MINUTES, then exits; the hourly schedule has the next watcher queued behind it.
+# Runs for POLL_MINUTES, then exits. As it starts it queues the next watcher, which waits behind this one
+# (same concurrency group, never cancelled) and takes over when this one ends. The hourly schedule is the backup.
 set -u
+if [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then
+  if gh workflow run erase.yml --repo "$GITHUB_REPOSITORY" --ref "${GITHUB_REF_NAME:-main}"; then
+    echo "next watcher queued"
+  else
+    echo "could not queue the next watcher; the hourly schedule is the backup"
+  fi
+fi
 SITE="${SITE:-https://moreeb-shots.abuqamar.dev}"
 END=$(( $(date +%s) + ${POLL_MINUTES:-85} * 60 ))
 # Proof for the app that this is the erase job: an HMAC of the photo store token both sides already hold.
