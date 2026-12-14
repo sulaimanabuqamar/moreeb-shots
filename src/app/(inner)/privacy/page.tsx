@@ -24,6 +24,15 @@ const sections: [string, string[]][] = [
     ],
   ],
   [
+    "Asking for a photographer from your car",
+    [
+      "You can ask for a photographer without leaving your car. For that we ask your car's colour and model, so a photographer can spot it.",
+      "Photographers on duty see the colour, the model and your code. They never see your plate, your name or your email.",
+      "The photographer who accepts tells us the name you will see, for example their first name. We keep that name with their photographer code, and show it only to the driver whose request they accepted.",
+      "We record when you asked, when a photographer accepted, when they started shooting and when they finished. The request, with its colour and model, is deleted after 3 days.",
+    ],
+  ],
+  [
     "Other cars are removed",
     [
       "A few minutes after upload, an AI model (Claude, by Anthropic) looks at each photo and picks out your car, first by its plate and then by how it looks. Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",

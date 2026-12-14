@@ -7,6 +7,7 @@ import { PROCESSING_MINUTES, newPhotoId, normalizeCode, photoPath } from "@/lib/
 import { decodeToCanvas, exportPhoto, REVIEW_MAX } from "@/lib/imaging";
 import { reportError, track } from "@/lib/beta";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
+import DutyPanel, { type Req } from "@/components/DutyPanel";
 
 type Item = {
   id: string;
@@ -35,6 +36,8 @@ function Photographer() {
   const [uploading, setUploading] = useState(false);
   const [doneCount, setDoneCount] = useState<number | null>(null);
   const [askFeedback, setAskFeedback] = useState(false);
+  const [req, setReq] = useState<Req | null>(null); // the driver request this upload is for, if any
+  const [marking, setMarking] = useState(false);
 
   useEffect(() => {
     let saved = "";
@@ -153,6 +156,7 @@ function Photographer() {
     let bytes = 0;
     const started = Date.now();
     track("upload_started", { count: items.filter((i) => i.state !== "done").length, drone, code: drone ? null : code });
+    if (req) reqStep("uploading");
     for (const it of items) {
       if (it.state === "done") continue;
       update(it.id, { state: "uploading", error: undefined });
@@ -199,7 +203,25 @@ function Photographer() {
     if (ok > 0 && firstAsk("photographer")) setTimeout(() => setAskFeedback(true), 1200);
   }
 
+  async function reqStep(to: "uploading" | "done") {
+    if (!req || !pid) return;
+    await fetch("/api/request", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: to, pid, code: req.code }),
+    }).catch(() => {});
+    track(`request_${to}`, { code: req.code });
+  }
+
+  async function markDone() {
+    setMarking(true);
+    await reqStep("done");
+    setMarking(false);
+    nextCar();
+  }
+
   function nextCar() {
+    setReq(null);
     setDrone(false);
     setItems([]);
     setCode("");
@@ -265,10 +287,21 @@ function Photographer() {
         </button>
       </p>
 
+      {!code && !drone && (
+        <DutyPanel
+          pid={pid}
+          onUpload={(r) => {
+            setReq(r);
+            setCodeInput(r.code);
+            setCode(r.code);
+            setCodeMsg("");
+          }}
+        />
+      )}
       {!code && !drone ? (
         <form className="mt-8 grid gap-3" onSubmit={checkCode}>
           <label htmlFor="claim" className="text-[15px] text-stone">
-            The driver&apos;s code
+            A driver at the booth? Type their code
           </label>
           <input
             id="claim"
@@ -303,7 +336,7 @@ function Photographer() {
               <>Drone shots. Within minutes, each photo goes to the driver whose plate is in it.</>
             ) : (
               <>
-                The driver of <span className="wide font-bold">{code}</span> has agreed to be photographed.
+                {req ? `${req.colour} ${req.model}. ` : ""}The driver of <span className="wide font-bold">{code}</span> has agreed to be photographed.
               </>
             )}
           </p>
@@ -374,14 +407,22 @@ function Photographer() {
               ? `In about ${PROCESSING_MINUTES} minutes each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted.`
               : `The driver sees them with their code in about ${PROCESSING_MINUTES} minutes, once other cars are removed. Photos nobody buys are deleted after 24 hours.`}
           </p>
-          {!drone && (
-            <Link href={`/c/${code}`} className="btn mt-6">
-              See the photos for {code}
-            </Link>
+          {req ? (
+            <button className="btn mt-6" disabled={marking} onClick={markDone}>
+              {marking ? "Marking as done" : "Mark as done"}
+            </button>
+          ) : (
+            <>
+              {!drone && (
+                <Link href={`/c/${code}`} className="btn mt-6">
+                  See the photos for {code}
+                </Link>
+              )}
+              <button className={drone ? "btn mt-6" : "btn-outline mt-3"} onClick={nextCar}>
+                {drone ? "Done" : "Next car"}
+              </button>
+            </>
           )}
-          <button className={drone ? "btn mt-6" : "btn-outline mt-3"} onClick={nextCar}>
-            {drone ? "Done" : "Next car"}
-          </button>
         </div>
       )}
       {askFeedback && <FeedbackSheet title="How was uploading?" onClose={() => setAskFeedback(false)} />}

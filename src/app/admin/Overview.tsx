@@ -92,6 +92,7 @@ export default function Overview({ o, csv }: { o: Record<string, unknown>; csv: 
   const loads = (o.loads ?? {}) as Row;
   const ss = (o.sessionStats ?? {}) as Row;
   const price = (o.price ?? {}) as Row;
+  const rq = (o.requests ?? {}) as Row;
   const days = (o.days ?? []) as Row[];
   const maxDay = Math.max(1, ...days.map((d) => n(d.active)));
   const screens = (o.screens ?? []) as Row[];
@@ -160,6 +161,16 @@ export default function Overview({ o, csv }: { o: Record<string, unknown>; csv: 
           <Stat label="Time to first code or upload" value={dur(ss.avg_seconds_to_first_action)} note={`average, over ${str(ss.sessions_with_action)} sessions that had one`} />
         </div>
         <p className="mt-3 text-stone">Every session with its screen-by-screen path is in the Sessions tab.</p>
+      </Section>
+
+      <Section title="Photographer requests from the car" csv={sec("requests")}>
+        <div className="flex flex-wrap gap-x-12 gap-y-4">
+          <Stat label="Requests" value={str(rq.requests)} />
+          <Stat label="Accepted" value={str(rq.accepted)} note={rq.median_seconds_to_accept != null ? `median ${dur(rq.median_seconds_to_accept)} to accept` : undefined} />
+          <Stat label="Done" value={str(rq.done)} note={rq.median_seconds_to_done != null ? `median ${dur(rq.median_seconds_to_done)} from asking` : undefined} />
+          <Stat label="Waiting now" value={str(rq.waiting_now)} note={`${str(rq.waiting_over_5_min)} for more than 5 minutes`} />
+        </div>
+        <p className="mt-3 text-stone">Each request with its times is in the Requests tab.</p>
       </Section>
 
       <Section title="Screens" csv={sec("screens")}>

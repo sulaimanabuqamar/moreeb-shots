@@ -4,8 +4,8 @@ import Overview, { Table } from "./Overview";
 
 // Beta-test admin. Behind ADMIN_PASSWORD. Never shows plates or photos. Names and emails carry the class "pii".
 type Row = Record<string, unknown>;
-type View = "overview" | "users" | "sessions" | "errors" | "feedback" | "consent";
-const TABS: [View, string][] = [["overview", "Overview"], ["users", "Users"], ["sessions", "Sessions"], ["errors", "Errors"], ["feedback", "Feedback"], ["consent", "Consent"]];
+type View = "overview" | "users" | "sessions" | "requests" | "errors" | "feedback" | "consent";
+const TABS: [View, string][] = [["overview", "Overview"], ["users", "Users"], ["sessions", "Sessions"], ["requests", "Requests"], ["errors", "Errors"], ["feedback", "Feedback"], ["consent", "Consent"]];
 type UserData = { user: Row | null; items: Row[]; use?: { screens: Row[]; buttons: Row[] }; sessions?: Row[] };
 
 const REGION: Record<string, string> = { AZ: "Abu Dhabi", DU: "Dubai", SH: "Sharjah", AJ: "Ajman", UQ: "Umm Al Quwain", RK: "Ras Al Khaimah", FU: "Fujairah" };
@@ -256,6 +256,23 @@ export default function Admin() {
                   ["seconds_to_first_action", "To first code or upload", (v) => (v == null ? "" : dur(Number(v)))],
                   ["taps", "Taps"],
                   ["path", "Screens in order"],
+                ]}
+              />
+            )}
+            {rows && view === "requests" && (
+              <Table
+                rows={rows}
+                pii={["photographer_name"]}
+                cols={[
+                  ["created_at", "Asked", (v) => t(v)],
+                  ["code", "Code"],
+                  ["colour", "Car", (v, r) => `${str(v)} ${str(r.model)}`],
+                  ["status", "Status"],
+                  ["photographer_name", "Photographer"],
+                  ["seconds_to_accept", "Accepted after", (v) => (v == null ? "" : dur(Number(v)))],
+                  ["seconds_to_shooting", "Shooting after", (v) => (v == null ? "" : dur(Number(v)))],
+                  ["seconds_to_done", "Done after", (v) => (v == null ? "" : dur(Number(v)))],
+                  ["photos", "Photos"],
                 ]}
               />
             )}

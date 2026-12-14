@@ -26,7 +26,7 @@ export default function Home() {
           </Link>
         </div>
         <p className="mt-5 text-[15px] leading-snug text-stone">
-          Testing on your own? Tap I&apos;m a driver to get a code, then Take the photos myself to switch to the photographer side.
+          Testing on your own? Tap I&apos;m a driver to get a code, then use test mode to take the photos yourself.
         </p>
         <Link href="/demo" className="link mt-4 self-center text-[15px] text-stone">
           See how it works

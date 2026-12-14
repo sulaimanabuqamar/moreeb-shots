@@ -49,6 +49,17 @@ const SCHEMA = [
   // Feedback screen, 14 Dec: who the tester is and whether they are from Al Dhafra (one tap each).
   `alter table beta_feedback add column if not exists who text`,
   `alter table beta_feedback add column if not exists from_dhafra boolean`,
+  // Photographer requests (driver taps "Request a photographer" from the car). Colour and model only, never the plate.
+  `create table if not exists ms_requests (
+    code text primary key, colour text not null, model text not null, status text not null default 'waiting',
+    user_id text, internal boolean not null default false,
+    created_at timestamptz not null default now(), accepted_at timestamptz, accepted_pid text, accepted_name text,
+    shooting_at timestamptz, uploading_at timestamptz, last_upload_at timestamptz, done_at timestamptz,
+    photos int not null default 0)`,
+  // Photographers on duty: their code, the name drivers see, and the switch.
+  `create table if not exists ms_duty (
+    pid text primary key, display_name text not null, on_duty boolean not null default false,
+    updated_at timestamptz not null default now())`,
 ];
 
 let ready: Promise<void> | null = null;
