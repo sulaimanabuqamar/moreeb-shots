@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
 import { sendFeedback, track } from "@/lib/beta";
+import { WHO } from "@/lib/who";
 
 // Asked once: a driver after their photos first show, a photographer after their first upload.
 export default function FeedbackSheet({ onClose, title }: { onClose: () => void; title: string }) {
+  const [who, setWho] = useState<string | null>(null);
+  const [fromDhafra, setFromDhafra] = useState<boolean | null>(null);
   const [rating, setRating] = useState<number | null>(null);
   const [wentWrong, setWentWrong] = useState("");
   const [wouldAdd, setWouldAdd] = useState("");
@@ -15,7 +18,7 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
     setBusy(true);
     setError("");
     try {
-      await sendFeedback("feedback", { rating, wentWrong, wouldAdd });
+      await sendFeedback("feedback", { who, fromDhafra, rating, wentWrong, wouldAdd });
       setSent(true);
       setTimeout(onClose, 1400);
     } catch (e) {
@@ -33,6 +36,34 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
         ) : (
           <>
             <h2 className="display text-[26px] leading-tight">{title}</h2>
+            <p className="mt-4 text-[15px] text-stone">Who are you?</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {WHO.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  aria-pressed={who === w}
+                  onClick={() => (setWho(w), track("tap", { label: `Who: ${w}`, el: "button" }))}
+                  className={`min-h-12 rounded-2xl border px-3 py-2 text-left text-[15px] font-semibold ${who === w ? "border-char bg-char text-warm" : "border-char/15"}`}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 text-[15px] text-stone">Are you from Al Dhafra?</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {([true, false] as const).map((v) => (
+                <button
+                  key={String(v)}
+                  type="button"
+                  aria-pressed={fromDhafra === v}
+                  onClick={() => (setFromDhafra(v), track("tap", { label: `From Al Dhafra: ${v ? "Yes" : "No"}`, el: "button" }))}
+                  className={`min-h-12 rounded-2xl border px-3 py-2 text-center text-[15px] font-semibold ${fromDhafra === v ? "border-char bg-char text-warm" : "border-char/15"}`}
+                >
+                  {v ? "Yes" : "No"}
+                </button>
+              ))}
+            </div>
             <p className="mt-4 text-[15px] text-stone">How was it, from 1 to 5?</p>
             <div className="mt-2 grid grid-cols-5 gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -60,7 +91,7 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
             <textarea id="fb-add" className="textarea mt-2" value={wouldAdd} onChange={(e) => setWouldAdd(e.target.value)} />
             {error && <p className="mt-3 text-[15px] text-alert">{error}</p>}
             <div className="mt-6 grid gap-3">
-              <button className="btn" disabled={busy || (!rating && !wentWrong.trim() && !wouldAdd.trim())} onClick={send}>
+              <button className="btn" disabled={busy || (!who && fromDhafra === null && !rating && !wentWrong.trim() && !wouldAdd.trim())} onClick={send}>
                 {busy ? "Sending" : "Send"}
               </button>
               <button

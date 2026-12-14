@@ -220,7 +220,7 @@ export default function Admin() {
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="border-b border-line text-left text-stone">
-                    {["Time", "Kind", "Role", "Rating", "What went wrong", "What they would add", "Screen", "User"].map((h) => (
+                    {["Time", "Kind", "Role", "Who they are", "From Al Dhafra", "Rating", "What went wrong", "What they would add", "Screen", "User"].map((h) => (
                       <th key={h} className="py-2 pr-4 font-semibold">
                         {h}
                       </th>
@@ -233,6 +233,8 @@ export default function Admin() {
                       <td className="py-2 pr-4 whitespace-nowrap">{t(f.at)}</td>
                       <td className="py-2 pr-4">{f.kind === "problem" ? "Problem report" : "Feedback"}</td>
                       <td className="py-2 pr-4">{str(f.role)}</td>
+                      <td className="py-2 pr-4">{str(f.who)}</td>
+                      <td className="py-2 pr-4">{f.from_dhafra == null ? "" : f.from_dhafra ? "Yes" : "No"}</td>
                       <td className="py-2 pr-4 font-bold">{str(f.rating)}</td>
                       <td className="py-2 pr-4">{str(f.went_wrong)}</td>
                       <td className="py-2 pr-4">{str(f.would_add)}</td>
@@ -312,7 +314,7 @@ function describe(i: Row): string {
   if (i.type === "feedback")
     return i.event === "problem"
       ? `Reported a problem: "${str(d.wentWrong)}"`
-      : `Feedback: rating ${str(d.rating) || "none"}${d.wentWrong ? `; went wrong: "${str(d.wentWrong)}"` : ""}${d.wouldAdd ? `; would add: "${str(d.wouldAdd)}"` : ""}`;
+      : `Feedback: ${d.who ? `${str(d.who)}; ` : ""}${d.fromDhafra == null ? "" : `from Al Dhafra: ${d.fromDhafra ? "yes" : "no"}; `}rating ${str(d.rating) || "none"}${d.wentWrong ? `; went wrong: "${str(d.wentWrong)}"` : ""}${d.wouldAdd ? `; would add: "${str(d.wouldAdd)}"` : ""}`;
   switch (i.event) {
     case "screen_view":
       return `Opened ${str(i.screen)}${d.code ? ` (${str(d.code)})` : ""}`;

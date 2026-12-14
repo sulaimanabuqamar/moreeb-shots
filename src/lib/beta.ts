@@ -150,7 +150,7 @@ export async function signUp(role: Role, name: string, email: string) {
   ls.set("ms_role", role);
 }
 
-export async function sendFeedback(kind: "feedback" | "problem", f: { rating?: number | null; wentWrong?: string; wouldAdd?: string; screen?: string }) {
+export async function sendFeedback(kind: "feedback" | "problem", f: { rating?: number | null; wentWrong?: string; wouldAdd?: string; screen?: string; who?: string | null; fromDhafra?: boolean | null }) {
   const g = origFetch ?? fetch;
   const r = await g("/api/beta/feedback", {
     method: "POST",
@@ -159,7 +159,7 @@ export async function sendFeedback(kind: "feedback" | "problem", f: { rating?: n
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || "Couldn't send. Please try again.");
-  track(kind === "problem" ? "problem_reported" : "feedback_sent", { rating: f.rating ?? null });
+  track(kind === "problem" ? "problem_reported" : "feedback_sent", { rating: f.rating ?? null, who: f.who ?? null, fromDhafra: f.fromDhafra ?? null });
 }
 
 /** Watch the app's own API calls: time and status of each, and an error for every failure. */

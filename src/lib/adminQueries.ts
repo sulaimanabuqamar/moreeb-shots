@@ -33,7 +33,7 @@ export async function errorsList(withInternal: boolean) {
 
 export async function feedbackList(withInternal: boolean) {
   return (await sql.query(
-    `select f.id, f.at, f.kind, f.role, f.rating, f.went_wrong, f.would_add, f.screen, f.app_version, f.user_id, u.name, u.email, f.recent, f.internal
+    `select f.id, f.at, f.kind, f.role, f.who, f.from_dhafra, f.rating, f.went_wrong, f.would_add, f.screen, f.app_version, f.user_id, u.name, u.email, f.recent, f.internal
      from beta_feedback f left join beta_users u on u.id = f.user_id
      where $1 or not (f.internal or coalesce(u.internal, false))
      order by f.at desc limit 1000`,
@@ -49,7 +49,7 @@ export async function timeline(id: string) {
      union all
      select at, 'error', kind, screen, role, session_id, jsonb_build_object('message', message, 'device', device, 'version', app_version, 'recent', recent, 'stack', stack) from beta_errors where user_id = $1
      union all
-     select at, 'feedback', kind, screen, role, null, jsonb_build_object('rating', rating, 'wentWrong', went_wrong, 'wouldAdd', would_add) from beta_feedback where user_id = $1
+     select at, 'feedback', kind, screen, role, null, jsonb_build_object('who', who, 'fromDhafra', from_dhafra, 'rating', rating, 'wentWrong', went_wrong, 'wouldAdd', would_add) from beta_feedback where user_id = $1
      order by at asc limit 5000`,
     [id],
   )) as Record<string, unknown>[];

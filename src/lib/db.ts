@@ -46,6 +46,9 @@ const SCHEMA = [
     last_run_start timestamptz, last_run_end timestamptz, last_run_ok boolean, last_run_seconds int)`,
   // Erase job reports already read from the photo store.
   `create table if not exists beta_jobs (pathname text primary key, ingested_at timestamptz not null default now())`,
+  // Feedback screen, 14 Dec: who the tester is and whether they are from Al Dhafra (one tap each).
+  `alter table beta_feedback add column if not exists who text`,
+  `alter table beta_feedback add column if not exists from_dhafra boolean`,
 ];
 
 let ready: Promise<void> | null = null;
