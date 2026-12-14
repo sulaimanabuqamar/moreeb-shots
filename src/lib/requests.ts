@@ -1,6 +1,7 @@
 // Server only. A driver asks for a photographer from the car; photographers on duty see open requests
-// (colour, model, code; never the plate) and the first to accept gets it.
+// (colour, model, code) and the first to accept gets it. Only that photographer can then read the plate, to find the car.
 import { ensureSchema, sql } from "./db";
+import { readJson } from "./store";
 
 export type Status = "waiting" | "accepted" | "shooting" | "uploading" | "done";
 export const NAME_RE = /^[\p{L}][\p{L} .'-]{0,29}$/u;
@@ -68,6 +69,16 @@ export async function photographerView(pid: string) {
       )
     : [];
   return { duty, mine, open };
+}
+
+/** The plate of a driver this photographer has accepted and not finished. Nobody else gets it. */
+export async function plateFor(code: string, pid: string) {
+  await ensureSchema();
+  const r = ((await sql.query(
+    `select 1 from ms_requests where code = $1 and accepted_pid = $2 and status <> 'done'`, [code, pid],
+  )) as unknown[])[0];
+  if (!r) return null;
+  return (await readJson<{ plate?: string }>(`plates/${code}.json`))?.plate ?? null;
 }
 
 /** First tap wins: the update only matches while the request is still waiting. */

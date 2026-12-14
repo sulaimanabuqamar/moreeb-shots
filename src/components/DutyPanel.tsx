@@ -22,6 +22,7 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [plates, setPlates] = useState<Record<string, string>>({});
   const named = useRef(false);
 
   const load = useCallback(async () => {
@@ -43,6 +44,17 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
     const t = setInterval(load, 4000);
     return () => clearInterval(t);
   }, [load]);
+
+  // Once a driver is yours, fetch their plate once, so you can find the right car among the others at the dune.
+  useEffect(() => {
+    for (const r of mine) {
+      if (plates[r.code]) continue;
+      fetch(`/api/request?pid=${pid}&plate=${r.code}`, { cache: "no-store" })
+        .then((x) => (x.ok ? x.json() : null))
+        .then((j) => j?.plate && setPlates((p) => ({ ...p, [r.code]: j.plate })))
+        .catch(() => {});
+    }
+  }, [mine, pid, plates]);
 
   async function toggle() {
     setMsg("");
@@ -116,6 +128,11 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
               <p className="text-[17px] font-semibold">
                 {r.colour} {r.model}
               </p>
+              {plates[r.code] && (
+                <p className="mt-1 text-[15px] text-stone">
+                  Plate <span className="wide font-bold text-char">{plates[r.code]}</span>
+                </p>
+              )}
               <p className="text-[15px] text-stone">
                 Code <span className="wide font-bold text-char">{r.code}</span>.{" "}
                 {r.status === "accepted" ? "Accepted. Find the car at the foot of the dune." : "Shooting."}

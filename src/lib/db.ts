@@ -49,7 +49,7 @@ const SCHEMA = [
   // Feedback screen, 14 Dec: who the tester is and whether they are from Al Dhafra (one tap each).
   `alter table beta_feedback add column if not exists who text`,
   `alter table beta_feedback add column if not exists from_dhafra boolean`,
-  // Photographer requests (driver taps "Request a photographer" from the car). Colour and model only, never the plate.
+  // Photographer requests (driver taps "Request a photographer" from the car). Colour and model; the plate stays in plates/ and only the accepting photographer can read it.
   `create table if not exists ms_requests (
     code text primary key, colour text not null, model text not null, status text not null default 'waiting',
     user_id text, internal boolean not null default false,

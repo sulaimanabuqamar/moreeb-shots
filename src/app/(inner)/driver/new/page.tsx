@@ -104,7 +104,7 @@ function GetCode() {
         <h2 className="mt-9 text-[19px] font-bold">Ask for a photographer</h2>
         <p className="mt-1 text-[15px] leading-snug text-stone">
           Stay in your car. A photographer at the booth by the dune accepts, and you see each step here. Photographers
-          see your car&apos;s colour, model and code, never your plate.
+          on duty see your car&apos;s colour and model. Only the one who accepts sees your plate, to find your car.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div>

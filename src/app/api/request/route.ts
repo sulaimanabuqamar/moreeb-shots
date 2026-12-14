@@ -1,15 +1,21 @@
 import { CODE_RE, PID_RE, normalizeCode } from "@/lib/codes";
 import { UID_RE } from "@/lib/db";
-import { accept, advance, createRequest, getRequest, photographerView, setDuty } from "@/lib/requests";
+import { accept, advance, createRequest, getRequest, photographerView, plateFor, setDuty } from "@/lib/requests";
 import { choicesFor, exists, json } from "@/lib/store";
 
 // GET ?code=MS-XXXX  the driver's request and its progress
 // GET ?pid=P-XXXXXX  a photographer's duty status, their accepted requests and (on duty) the open ones
+// GET ?pid=P-XXXXXX&plate=MS-XXXX  the plate of a driver this photographer accepted (to find the car), else 404
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const pid = q.get("pid") ?? "";
   if (pid) {
     if (!PID_RE.test(pid)) return json({ error: "Bad request." }, 400);
+    const forCode = normalizeCode(q.get("plate") ?? "");
+    if (forCode) {
+      const plate = await plateFor(forCode, pid);
+      return plate ? json({ plate }) : json({ error: "Not your driver." }, 404);
+    }
     return json(await photographerView(pid));
   }
   const code = normalizeCode(q.get("code") ?? "");
