@@ -1,9 +1,12 @@
 "use client";
 import { Fragment, useCallback, useEffect, useState } from "react";
+import Overview, { Table } from "./Overview";
 
 // Beta-test admin. Behind ADMIN_PASSWORD. Never shows plates or photos. Names and emails carry the class "pii".
 type Row = Record<string, unknown>;
-type View = "users" | "errors" | "feedback";
+type View = "overview" | "users" | "sessions" | "errors" | "feedback" | "consent";
+const TABS: [View, string][] = [["overview", "Overview"], ["users", "Users"], ["sessions", "Sessions"], ["errors", "Errors"], ["feedback", "Feedback"], ["consent", "Consent"]];
+type UserData = { user: Row | null; items: Row[]; use?: { screens: Row[]; buttons: Row[] }; sessions?: Row[] };
 
 const REGION: Record<string, string> = { AZ: "Abu Dhabi", DU: "Dubai", SH: "Sharjah", AJ: "Ajman", UQ: "Umm Al Quwain", RK: "Ras Al Khaimah", FU: "Fujairah" };
 let countryNames: Intl.DisplayNames | null = null;
@@ -29,10 +32,11 @@ export default function Admin() {
   const [auth, setAuth] = useState<"unknown" | "in" | "out">("unknown");
   const [pw, setPw] = useState("");
   const [pwError, setPwError] = useState("");
-  const [view, setView] = useState<View>("users");
+  const [view, setView] = useState<View>("overview");
   const [internal, setInternal] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
-  const [user, setUser] = useState<{ user: Row | null; items: Row[] } | null>(null);
+  const [user, setUser] = useState<UserData | null>(null);
+  const [ov, setOv] = useState<Row | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -44,6 +48,7 @@ export default function Admin() {
     setAuth("in");
     const j = await r.json();
     if (userId) setUser(j);
+    else if (view === "overview") setOv(j);
     else setRows(j.rows);
   }, [view, internal, userId]);
 
@@ -120,16 +125,19 @@ export default function Admin() {
       ) : (
         <>
           <nav className="mt-5 flex gap-2">
-            {(["users", "errors", "feedback"] as View[]).map((v) => (
+            {TABS.map(([v, label]) => (
               <button
                 key={v}
                 onClick={() => (setRows(null), setOpen(null), setView(v))}
                 className={`rounded-xl px-4 py-2 font-semibold ${view === v ? "bg-char text-warm" : "bg-sand-soft"}`}
               >
-                {v === "users" ? "Users" : v === "errors" ? "Errors" : "Feedback"}
+                {label}
               </button>
             ))}
           </nav>
+          {view === "overview" && (ov ? <Overview o={ov} csv={(table, anon) => csv(table, anon)} /> : <p className="mt-6 text-stone">Loading</p>)}
+          {view !== "overview" && (
+          <>
           <div className="mt-4 flex items-center justify-between">
             <p className="text-stone">{rows ? `${rows.length} ${view === "users" ? "people signed up" : view}` : "Loading"}</p>
             <Downloads table={view} />
@@ -235,7 +243,36 @@ export default function Admin() {
                 </tbody>
               </table>
             )}
+            {rows && view === "sessions" && (
+              <Table
+                rows={rows}
+                pii={["name"]}
+                cols={[
+                  ["started", "Started", (v) => t(v)],
+                  ["name", "Who", (v, r) => (r.user_id ? <button className="link text-left" onClick={() => setUserId(String(r.user_id))}>{str(v) || "Not signed up"}</button> : "")],
+                  ["seconds", "Length", (v) => dur(Number(v))],
+                  ["seconds_to_first_action", "To first code or upload", (v) => (v == null ? "" : dur(Number(v)))],
+                  ["taps", "Taps"],
+                  ["path", "Screens in order"],
+                ]}
+              />
+            )}
+            {rows && view === "consent" && (
+              <Table
+                rows={rows}
+                pii={["name"]}
+                cols={[
+                  ["at", "When", (v) => t(v)],
+                  ["name", "Who", (v, r) => (r.user_id ? <button className="link text-left" onClick={() => setUserId(String(r.user_id))}>{str(v) || "Not signed up"}</button> : "")],
+                  ["role", "Side"],
+                  ["event", "What", (v) => (v === "signed_up" ? "Agreed to the test (sign-up)" : v === "consent_changed" ? "Ticked or unticked a box" : "Got a code with consent")],
+                  ["details", "Details", (v) => consentDetails(v)],
+                ]}
+              />
+            )}
           </div>
+          </>
+          )}
         </>
       )}
     </main>
@@ -294,7 +331,17 @@ function describe(i: Row): string {
   }
 }
 
-function Timeline({ data, back, downloads }: { data: { user: Row | null; items: Row[] } | null; back: () => void; downloads: React.ReactNode }) {
+function consentDetails(v: unknown) {
+  const d = (typeof v === "string" ? safeParse(v) : v) as Row | null;
+  if (!d) return "";
+  const parts: string[] = [];
+  if (d.box) parts.push(`${str(d.box)}: ${d.checked ? "ticked" : "unticked"}`);
+  if (d.consentVersion ?? d.version) parts.push(`version ${str(d.consentVersion ?? d.version)}`);
+  if (d.keepOthers !== undefined) parts.push(d.keepOthers ? "keep other cars" : "remove other cars");
+  return parts.join(", ") || str(d);
+}
+
+function Timeline({ data, back, downloads }: { data: UserData | null; back: () => void; downloads: React.ReactNode }) {
   if (!data) return <p className="mt-6 text-stone">Loading</p>;
   const u = data.user ?? {};
   return (
@@ -312,7 +359,33 @@ function Timeline({ data, back, downloads }: { data: { user: Row | null; items: 
         </span>
         <span>Signed up {t(u.signed_up_at)}</span>
       </p>
-      <div className="mt-3 flex justify-between">
+      {data.sessions && (
+        <div className="mt-6">
+          <h3 className="font-bold">Sessions ({data.sessions.length})</h3>
+          <Table
+            rows={data.sessions}
+            cols={[
+              ["started", "Started", (v) => t(v)],
+              ["seconds", "Length", (v) => dur(Number(v))],
+              ["seconds_to_first_action", "To first code or upload", (v) => (v == null ? "" : dur(Number(v)))],
+              ["path", "Screens in order"],
+            ]}
+          />
+        </div>
+      )}
+      {data.use && (
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <div>
+            <h3 className="font-bold">Screens</h3>
+            <Table rows={data.use.screens} cols={[["screen", "Screen"], ["views", "Views"], ["seconds", "Time", (v) => dur(Number(v))]]} />
+          </div>
+          <div>
+            <h3 className="font-bold">Buttons and links</h3>
+            <Table rows={data.use.buttons} cols={[["label", "Label"], ["taps", "Taps"]]} />
+          </div>
+        </div>
+      )}
+      <div className="mt-6 flex justify-between">
         <p className="text-stone">{data.items.length} entries, oldest first</p>
         {downloads}
       </div>
