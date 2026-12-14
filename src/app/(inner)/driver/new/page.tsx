@@ -71,7 +71,7 @@ function GetCode() {
             <span className="mt-8 text-sm text-warm/60">Tap to close</span>
           </button>
         )}
-        <p className="display text-[64px] leading-none">{code}</p>
+        <p className="display text-[54px] leading-none whitespace-nowrap">{code}</p>
         <p className="mt-5 text-[17px] leading-relaxed">
           This is your code. Show it to the photographer before you drive, and
           keep it: it&apos;s the only way to find your photos.
