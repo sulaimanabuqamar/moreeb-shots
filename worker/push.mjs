@@ -76,7 +76,7 @@ const report = {
   at: new Date().toISOString(),
   results: results
     .filter((r) => r.status !== "waiting")
-    .map((r) => ({ code: r.code, id: r.id, pid: r.pid, status: r.status, how: r.how ?? null, erased: r.erased ?? null, filed: !!r.filed })),
+    .map((r) => ({ code: r.code, id: r.id ?? (r.unsorted ? r.unsorted.split("/")[2] : null), pid: r.pid, status: r.status, how: r.how ?? null, erased: r.erased ?? null, filed: !!r.filed, vehicles: r.vehicles ?? null, claude: r.claude ?? null })),
   failures,
 };
 await put(`jobs/${report.at.replace(/[:.]/g, "-")}-${run}.json`, JSON.stringify(report), {

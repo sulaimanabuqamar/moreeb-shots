@@ -17,6 +17,8 @@ import os
 import re
 import sys
 
+import time
+
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -30,6 +32,9 @@ MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
 VEHICLES = {3: "car", 4: "motorcycle", 6: "bus", 8: "truck"}  # COCO labels
 MIN_SCORE = 0.5
 MAX_REFS = 3
+# Claude calls per photo (tokens and time), reported to /admin so the cost per photo can be shown.
+CUR = {"key": None}
+USAGE = {}
 
 torch.set_grad_enabled(False)
 torch.set_num_threads(max(1, os.cpu_count() or 1))
@@ -113,7 +118,13 @@ def ask(content):
         from anthropic import Anthropic
 
         CLIENT = Anthropic()
+    t0 = time.time()
     r = CLIENT.messages.create(model=MODEL, max_tokens=400, messages=[{"role": "user", "content": content}])
+    u = USAGE.setdefault(CUR["key"], {"model": MODEL, "calls": 0, "input_tokens": 0, "output_tokens": 0, "ms": 0})
+    u["calls"] += 1
+    u["input_tokens"] += getattr(r.usage, "input_tokens", 0) or 0
+    u["output_tokens"] += getattr(r.usage, "output_tokens", 0) or 0
+    u["ms"] += int((time.time() - t0) * 1000)
     text = "".join(getattr(b, "text", "") for b in r.content)
     if not re.search(r"\{.*\}", text, re.S):
         log(f"  claude gave no JSON ({len(text)} chars)")
@@ -266,6 +277,7 @@ def process(entry):
         if len(it["vs"]) == 1:
             it["keep"], it["how"] = 0, "only vehicle"
         elif len(it["vs"]) > 1 and plate and have_claude:
+            CUR["key"] = (code, it["id"])
             k = by_plate(it["img"], it["vs"], plate)
             if k is not None:
                 it["keep"], it["how"] = k, "plate"
@@ -277,13 +289,14 @@ def process(entry):
     # Pass 2: by look, for angles where the plate couldn't be read.
     for it in items:
         if it["keep"] is None and len(it["vs"]) > 1 and refs and have_claude:
+            CUR["key"] = (code, it["id"])
             k = by_look(it["img"], it["vs"], refs)
             if k is not None:
                 it["keep"], it["how"] = k, "look"
 
     os.makedirs(f"{WORK}/out/{code}", exist_ok=True)
     for it in items:
-        base = {"code": code, "id": it["id"], "pid": it["pid"], "src": it["file"], "vehicles": len(it["vs"])}
+        base = {"code": code, "id": it["id"], "pid": it["pid"], "src": it["file"], "vehicles": len(it["vs"]), "claude": USAGE.get((code, it["id"]))}
         if not it["vs"]:
             results.append({**base, "status": "ready", "erased": 0, "how": "no vehicles"})
             continue
@@ -349,7 +362,10 @@ def process_drone(photos, plates):
             continue
         img = ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB")
         vs = vehicles(img)
+        CUR["key"] = ("drone", p["id"])
         found = by_plates(img, vs, plates) if vs and plates else {}
+        base["claude"] = USAGE.get(("drone", p["id"]))
+        base["vehicles"] = len(vs)
         if not found:
             results.append({**base, "status": "discard", "how": "no customer's plate in this photo"})
             log(f"drone {p['id']}: {len(vs)} vehicles, no match: deleted")
@@ -362,6 +378,7 @@ def process_drone(photos, plates):
             out = f"{WORK}/out/{pl['code']}/{nid}__{p['pid']}.jpg"
             out_img.save(out, "JPEG", quality=88)
             results.append({**base, "code": pl["code"], "id": nid, "status": "ready", "filed": True,
+                            "claude": base["claude"] if i == next(iter(found)) else None,
                             "erased": len(vs) - 1 if erase_others else 0, "how": "drone, plate", "file": out})
             log(f"drone {p['id']}: filed under {pl['code']}, erased {len(vs) - 1 if erase_others else 0}")
     return results

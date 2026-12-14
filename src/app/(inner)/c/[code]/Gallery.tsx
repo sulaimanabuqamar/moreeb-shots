@@ -74,11 +74,12 @@ export default function Gallery({ code: raw }: { code: string }) {
     if (!buying) return;
     setBusy(true);
     track("buy_confirmed", { code, photo: buying.id, demo: true, priceAED: g?.priceAED ?? 25 });
-    await fetch("/api/buy", {
+    const r = await fetch("/api/buy", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ code, id: buying.id }),
-    });
+    }).catch(() => null);
+    if (!r?.ok) track("buy_failed", { code, photo: buying.id, status: r?.status ?? 0, demo: true });
     setBusy(false);
     setBuying(null);
     await load();

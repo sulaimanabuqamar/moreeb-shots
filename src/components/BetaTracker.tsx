@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { flush, reportError, screenName, track, watchFetch } from "@/lib/beta";
+import { flush, network, reportError, screenName, track, watchFetch } from "@/lib/beta";
 
 // Mounted once in the root layout. Records screens (and time on each), taps, API calls, page errors and a 30 s heartbeat.
 // Reads window.location instead of usePathname: the layout must not suspend (see the ledger, rule 7).
@@ -19,7 +19,22 @@ export default function BetaTracker() {
     let path = window.location.pathname;
     let shownAt = Date.now();
     const code = (p: string) => (p.startsWith("/c/") ? { code: decodeURIComponent(p.slice(3)).toUpperCase() } : undefined);
-    track("screen_view", { first: true, ...code(path), ref: document.referrer ? new URL(document.referrer).hostname : null });
+    track("screen_view", { first: true, ...code(path), ref: document.referrer ? new URL(document.referrer).hostname : null, net: network() });
+    // How long the first page took to load on this phone.
+    const timing = () => {
+      const n = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      if (!n || !n.loadEventEnd) return;
+      track("page_load", {
+        screen: screenName(),
+        ttfb: Math.round(n.responseStart),
+        dcl: Math.round(n.domContentLoadedEventEnd),
+        loadMs: Math.round(n.loadEventEnd),
+        kb: Math.round((n.transferSize || 0) / 1024),
+        net: network(),
+      });
+    };
+    if (document.readyState === "complete") setTimeout(timing, 0);
+    else window.addEventListener("load", () => setTimeout(timing, 0), { once: true });
 
     const leave = (p: string) => track("screen_leave", { screen: screenName(p), ms: Date.now() - shownAt });
     const check = () => {

@@ -49,7 +49,7 @@ function GetCode() {
           j.error || "Could not create a code. Please try again.",
         );
       rememberCode(j.code);
-      track("code_created", { code: j.code, removeOthers });
+      track("code_created", { code: j.code, removeOthers, consent: true, consentVersion: 3 });
       setCode(j.code);
     } catch (e) {
       setError((e as Error).message);
@@ -112,7 +112,7 @@ function GetCode() {
           type="checkbox"
           className="mt-0.5 size-6 shrink-0 accent-[#262320]"
           checked={removeOthers}
-          onChange={(e) => setRemoveOthers(e.target.checked)}
+          onChange={(e) => (setRemoveOthers(e.target.checked), track("consent_changed", { box: "remove other cars", checked: e.target.checked }))}
         />
         <span className="text-[16px] leading-snug">
           Remove other cars from my photos
@@ -126,7 +126,7 @@ function GetCode() {
           type="checkbox"
           className="mt-0.5 size-6 shrink-0 accent-[#262320]"
           checked={agree}
-          onChange={(e) => setAgree(e.target.checked)}
+          onChange={(e) => (setAgree(e.target.checked), track("consent_changed", { box: "photo consent", checked: e.target.checked }))}
         />
         <span className="text-[16px] leading-snug">
           I agree to be photographed, for myself and everyone in my car. Photos

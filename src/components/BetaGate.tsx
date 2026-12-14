@@ -62,7 +62,7 @@ export default function BetaGate({ role, children }: { role: Role; children: Rea
         onChange={(e) => setEmail(e.target.value)}
       />
       <label className="panel mt-6 flex cursor-pointer items-start gap-4">
-        <input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-[#262320]" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 size-6 shrink-0 accent-[#262320]" checked={agree} onChange={(e) => (setAgree(e.target.checked), track("consent_changed", { box: "beta sign-up", role, checked: e.target.checked }))} />
         <span className="text-[16px] leading-snug">
           {role === "driver" &&
             "I agree to be photographed, for myself and everyone in my car. Photos are found only with my code. "}

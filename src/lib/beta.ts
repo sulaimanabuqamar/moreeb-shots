@@ -75,6 +75,12 @@ export function roleFor(path = typeof window !== "undefined" ? window.location.p
   return r === "driver" || r === "photographer" ? r : null;
 }
 
+/** The connection type the browser reports (Chrome and Android; Safari gives none). */
+export function network(): string | null {
+  const c = (navigator as Navigator & { connection?: { effectiveType?: string; type?: string } }).connection;
+  return c?.type && c.type !== "unknown" ? `${c.type}${c.effectiveType ? " " + c.effectiveType : ""}` : c?.effectiveType ?? null;
+}
+
 export function device() {
   return parseUA(navigator.userAgent, navigator.maxTouchPoints || 0);
 }

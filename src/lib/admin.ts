@@ -29,7 +29,8 @@ export async function isAdmin(): Promise<boolean> {
   return timingSafeEqual(Buffer.from(c), Buffer.from(t));
 }
 
-type JobResult = { code?: string; id?: string; pid?: string; status?: string; how?: string; erased?: number; filed?: boolean };
+type Usage = { model?: string; calls?: number; input_tokens?: number; output_tokens?: number; ms?: number };
+type JobResult = { code?: string; id?: string; pid?: string; status?: string; how?: string; erased?: number; filed?: boolean; vehicles?: number; claude?: Usage | null };
 type JobReport = { run?: string; url?: string; at?: string; failed?: boolean; step?: string; results?: JobResult[]; failures?: { code?: string; id?: string; message?: string }[] };
 
 let lastIngest = 0;
@@ -52,7 +53,7 @@ export async function ingestJobs(force = false) {
     const who = (kind: string, value?: string) => links.find((l) => l.kind === kind && l.value === value)?.user_id ?? null;
     const rows: object[] = [];
     for (const x of r.results ?? []) {
-      const d = { ...run, code: x.code, photo: x.id, pid: x.pid, status: x.status, how: x.how ?? null, erased: x.erased ?? null, drone: !!x.filed };
+      const d = { ...run, code: x.code ?? null, photo: x.id ?? null, pid: x.pid, status: x.status, how: x.how ?? null, erased: x.erased ?? null, drone: !!x.filed || !x.code, vehicles: x.vehicles ?? null, claude: x.claude ?? null };
       const driver = who("code", x.code);
       const photographer = who("pid", x.pid);
       if (x.code) rows.push({ user_id: driver, role: "driver", details: JSON.stringify(d) });
