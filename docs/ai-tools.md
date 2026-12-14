@@ -4,11 +4,11 @@
 
 | Tool | What it did |
 |---|---|
-| **Claude** (Anthropic, Claude Opus 5.5) in a chat that runs commands on the team's Mac (built on Claude Code) | Wrote and ran the code, the database, the erase job and the admin page; deployed to Vercel; ran the end-to-end tests on the live site in a headless browser; made the tester guide image and the demo video; drafted the docs in `docs/`. 35 of the 36 commits carry a `Co-Authored-By: Claude Opus 5.5` line. |
+| **Claude** (Anthropic, Claude Opus 5.5) in a chat that runs commands on the team's Mac (built on Claude Code) | Wrote and ran the code, the database, the erase job and the admin page; deployed to Vercel; ran the end-to-end tests on the live site in a headless browser; made the tester guide image and the demo video; drafted the docs in `docs/`. Every commit after the starter template ("Initial commit from Create Next App") carries a `Co-Authored-By: Claude Opus 5.5` line. |
 | **Claude** (Anthropic) in a separate advisor chat | Turned the team's decisions into written briefs for the build chat and checked the reports that came back. |
 | **Claude web search** | Found and read the pages behind [what-exists.md](what-exists.md) and the API price used for the cost figures in `/admin`. |
 
-The team (Sulaiman AbuQamar) made every product decision: what to build, consent rules, the price split, what to keep and delete. Those decisions are dated in the commit messages.
+The team (Sulaiman AbuQamar) made every product decision: what to build, consent rules, the price split, what to keep and delete. Many of them are quoted with their date in the commit messages.
 
 ## Inside the product
 

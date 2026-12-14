@@ -5,6 +5,18 @@ Live: https://moreeb-shots.abuqamar.dev (also https://moreeb-shots.vercel.app)
 **Tatweer Hackathon Edition 2 (Al Dhafra) · Track 2: Community — "From visitors to opportunity"**
 Team Celestial · Sulaiman AbuQamar
 
+## Submission
+
+| | |
+|---|---|
+| Live app | https://moreeb-shots.abuqamar.dev (open it on a phone). Testers follow [the one-page guide](docs/tester-guide-driver.png). |
+| Demo video | [docs/demo.mp4](docs/demo.mp4), 2 min 3 s, the live app used by one person on one phone. How it was made: [docs/demo-video.md](docs/demo-video.md). |
+| Testing proof | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv): one row per tester outside the team, with no names, emails or plates. Rebuilt from the live database with `npm run proof`. |
+| What exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
+| AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
+| Pitch deck | Due 19 Dec; not in the repo yet ([docs/pitch-deck.md](docs/pitch-deck.md)). |
+| How to run | [Run it](#run-it), below. |
+
 Young Al Dhafra photographers shoot visitors' cars climbing the dunes at Tal Moreeb (Liwa).
 The driver opts in **before** any photo is taken and gets a claim code. Later the visitor finds
 their photos by that code, buys them, and the photographer earns most of each sale.
@@ -22,7 +34,7 @@ The visitor takes home a "My climb" story card; a local young person takes home 
 | Photographer | `/photographer/new` | Gets an anonymous photographer code (`P-XXXXXX`). No name stored |
 | Photographer | `/photographer` | Enters their code → reads the driver's claim code (must have consent on record) → picks as many photos as they like (up to 30 per car) → uploads when they're done. The phone makes the watermarked preview and strips location data |
 | Photographer | `/ledger` | Photos uploaded, sold, AED earned (demo) |
-| Anyone | `/admin` | Aggregate stats: codes, cars photographed, claims, uploads, sales |
+| Team | `/admin` | Beta-test admin behind a password: people, sessions, funnel, errors with the actions before them, feedback, consent changes, erase-job results and cost, CSV downloads with or without names |
 | Anyone | `/demo` | Guided walkthrough of both sides with sample photos. Static: nothing is saved or counted |
 | Anyone | `/privacy` | Everything above about consent, plates, names, GPS and deletion, in plain words |
 
@@ -54,15 +66,19 @@ Secrets the Action needs: `BLOB_READ_WRITE_TOKEN`, `ANTHROPIC_API_KEY`. Run it b
 
 Next.js 16 (App Router, TypeScript, Tailwind CSS 4) on Vercel · Vercel Blob (private store, TTL) ·
 `qrcode` · Archivo (Google Fonts, OFL).
-No database: every record is a small object in the private store (see `src/lib/codes.ts` for the layout).
+Codes, photos and plates are small objects in the private store (see `src/lib/codes.ts` for the layout). The beta test (sign-ups, events, errors, feedback) is recorded in a free Neon Postgres database (`src/lib/db.ts`); names and emails stay there, apart from photos and plates.
 
 ## Run it
 
 ```bash
 npm install
-# .env.local needs BLOB_READ_WRITE_TOKEN (from the Vercel Blob store)
-npm run dev
+# .env.local needs BLOB_READ_WRITE_TOKEN (Vercel Blob store), DATABASE_URL (Neon) and ADMIN_PASSWORD (for /admin).
+# With the project linked, `npx vercel env pull .env.local` fetches them.
+npm run dev      # http://localhost:3000
+npm run proof    # rewrites docs/testing.md and docs/testing-anonymous.csv from the database
 ```
+
+Open any page with `?t=internal` once on a team phone so its activity is left out of the test results.
 
 ## Image credit
 
@@ -77,13 +93,10 @@ Demo walkthrough (`/demo`) sample photos, both under the Unsplash License, resiz
 
 ## AI tools used
 
-- **Claude** (Anthropic) — planning, writing and reviewing the code, run from a chat that executes
-  commands on the team's machine.
-- **Claude Code** (Anthropic) — coding assistant.
-- **In the product:** Claude (Anthropic API) picks the customer's car in each photo after upload; Mask R-CNN (torchvision) finds the vehicles; LaMa (open source) erases the others.
+Claude (Anthropic) wrote and ran the code with the team. In the product, Mask R-CNN finds the vehicles, Claude Sonnet 5.5 picks the customer's car and LaMa erases the others. Details: [docs/ai-tools.md](docs/ai-tools.md).
 
 All code in this repository was written during the hackathon, starting 9 December 2026.
 
 ## Submission material
 
-See [`docs/`](docs/): demo video, pitch deck, "what already exists and how we differ", test evidence.
+See [Submission](#submission) at the top.
