@@ -19,7 +19,7 @@ The team (Sulaiman AbuQamar) made every product decision: what to build, consent
 | **whisper.cpp** (model small.en, MIT) | Found when each phrase is spoken in the team's voice recording, so the subtitles change with the voice. |
 | **Claude** (the build chat above) | Recorded the app, cut the video and laid the subtitles over it. |
 
-The voice-over was recorded by the team. The background sound was generated with ffmpeg, not with AI. Credits: [credits.md](credits.md).
+The voice-over was recorded by the team. The music is "Arabian Cinematic - Middle Eastern Trip" by Sonican, from Pixabay. Credits: [credits.md](credits.md).
 
 ## Inside the product
 
