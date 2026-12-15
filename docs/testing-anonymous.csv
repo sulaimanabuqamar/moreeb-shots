@@ -1,3 +1,8 @@
 tester,who,from_al_dhafra,date,used_photographer_side,steps_reached,upload_to_photo_seconds,erase_result,bought_demo,rating,what_went_wrong,what_they_would_add,errors_hit
 Tester 1,I drive the dunes,No,2026-12-15,Yes,4 of 7: Photo processed,,only car in the photo,No,5,,,0
 Tester 2,Other,No,2026-12-15,Yes,7 of 7: Downloaded,103,"car found by plate, 3 other cars erased; car found by plate, 1 other car erased",Yes,5,Nothing everything is perfect,Nothing everything is clear and I understood everything (didn’t get confused),0
+Tester 3,Other,Yes,2026-12-15,Yes,4 of 7: Photo processed,,"car found by plate, 1 other car erased",No,5,,,0
+Tester 4,not answered,not answered,2026-12-15,No,1 of 7: Signed up,,,No,,,,0
+Tester 5,Other,No,2026-12-15,Yes,1 of 7: Signed up,,,No,5,It allowed me to upload very easily.,,0
+Tester 6,I visit Liwa or Tal Moreeb,No,2026-12-15,Yes,1 of 7: Signed up,,,No,5,,,0
+Tester 7,not answered,not answered,2026-12-15,No,1 of 7: Signed up,,,No,,,,0
