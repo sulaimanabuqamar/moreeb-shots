@@ -9,7 +9,7 @@ The final video: 1 min 13 s, 1080x1920, with sound. It ends on a title card (wit
 | Drone scene: launch from the hand and the chase up the dune | Generated with Canva AI (free draft, Dec 2026). Fictional person and place | Generated for this project |
 | App screens | The real app, recorded live on 14 Dec 2026 in a headless browser (made-up test accounts, made-up plate DUBAI G 47213) | Ours |
 | Car photo inside the app | Haris Khan on Unsplash, with a made-up plate painted on | Unsplash License |
-| Music | "Arabian Cinematic - Middle Eastern Trip" by Sonican, from Pixabay (the first 56 s, crossfaded into the track's own ending, lowered under the voice) | Pixabay Content License |
+| Music | "Arabian Cinematic - Middle Eastern Trip" by Sonican, from Pixabay (its intro, then its big hit from 36.9 s landing right after "With Moreeb Shots", then its own ending; lowered under the voice) | Pixabay Content License |
 | Subtitle timing | whisper.cpp (model small.en) found when each phrase is spoken in the recording | MIT |
 
 Payments in the video are simulated. No money moves.
