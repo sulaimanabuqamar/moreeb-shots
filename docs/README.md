@@ -1,6 +1,6 @@
 # Submission material
 
-- [demo-final.mp4](demo-final.mp4) — the final video (1 min 7 s, voice-over by the team); [credits.md](credits.md) lists every source
+- [demo-final.mp4](demo-final.mp4) — the final video (1 min 13 s, voice-over by the team); [credits.md](credits.md) lists every source
 - [demo.mp4](demo.mp4) — the demo video (2 min 3 s); [demo-video.md](demo-video.md) says how it was made
 - [testing.md](testing.md) and [testing-anonymous.csv](testing-anonymous.csv) — testers outside the team, no names, emails or plates (`npm run proof`)
 - [what-exists.md](what-exists.md) — what already exists and how Moreeb Shots differs

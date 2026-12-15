@@ -1,6 +1,6 @@
 # Credits for docs/demo-final.mp4
 
-The final video: 1 min 7 s, 1080x1920, with sound. It tells the story of one climb, then shows the app on one phone at a time: the driver asks for a photographer from his car, a photographer accepts and gets the plate, shoots and uploads, other cars are erased, the driver buys, and drone shots go to the right driver.
+The final video: 1 min 13 s, 1080x1920, with sound. It ends on a title card (with the closing line spoken over it), then a separate credits frame. It tells the story of one climb, then shows the app on one phone at a time: the driver asks for a photographer from his car, a photographer accepts and gets the plate, shoots and uploads, other cars are erased, the driver buys, and drone shots go to the right driver.
 
 | Part | Source | Licence / terms |
 |---|---|---|

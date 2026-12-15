@@ -11,7 +11,7 @@ Team Celestial · Sulaiman AbuQamar
 |---|---|
 | Live app | https://moreeb-shots.abuqamar.dev (open it on a phone). Testers follow [the one-page guide](docs/tester-guide-driver.png). |
 | Demo video | [docs/demo.mp4](docs/demo.mp4), 2 min 3 s, the live app used by one person on one phone. How it was made: [docs/demo-video.md](docs/demo-video.md). |
-| Final video | [docs/demo-final.mp4](docs/demo-final.mp4), 1 min 7 s, narrated by the team: the story of one climb, then the request-a-photographer flow as two people, and drone shots. Credits: [docs/credits.md](docs/credits.md). |
+| Final video | [docs/demo-final.mp4](docs/demo-final.mp4), 1 min 13 s, narrated by the team: the story of one climb, then the request-a-photographer flow as two people, and drone shots. Credits: [docs/credits.md](docs/credits.md). |
 | Testing proof | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv): one row per tester outside the team, with no names, emails or plates. Rebuilt from the live database with `npm run proof`. |
 | What exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
