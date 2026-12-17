@@ -3,7 +3,16 @@
 Live: https://moreeb-shots.abuqamar.dev (also https://moreeb-shots.vercel.app)
 
 **Tatweer Hackathon Edition 2 (Al Dhafra) · Track 2: Community — "From visitors to opportunity"**
-Team Celestial · Sulaiman AbuQamar
+Team Celestial · Sulaiman AbuQamar and Luna El Mabsout
+
+## Team Celestial
+
+<table>
+<tr>
+<td align="center" width="200"><img src="docs/team/sulaiman.png" width="150" alt="Sulaiman AbuQamar"><br><b>Sulaiman AbuQamar</b><br>Team lead, built the app</td>
+<td align="center" width="200"><img src="docs/team/luna.png" width="150" alt="Luna El Mabsout"><br><b>Luna El Mabsout</b><br>User testing and outreach</td>
+</tr>
+</table>
 
 ## Submission
 
