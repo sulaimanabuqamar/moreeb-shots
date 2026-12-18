@@ -40,7 +40,7 @@ jobs:
           cache-dependency-path: worker/requirements.txt
       - name: Install the detector and eraser (CPU only)
         run: |
-          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install torch==2.15.0 torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -r worker/requirements.txt
       - uses: actions/cache@v4
         with:
