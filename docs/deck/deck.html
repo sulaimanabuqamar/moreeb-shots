@@ -6,82 +6,80 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
-  /* The app's own look: white page, desert palette (src/app/globals.css), Archivo. */
-  :root {
-    --white: #ffffff; --sand: #dcc7a4; --sand-soft: #f0e7d8; --char: #262320; --stone: #6f6860; --line: #e4dacb;
-  }
+  /* The app's own look: white page, desert palette (src/app/globals.css), Archivo. One idea per slide. */
+  :root { --white: #ffffff; --sand: #dcc7a4; --sand-soft: #f0e7d8; --char: #262320; --stone: #6f6860; --line: #e4dacb; }
   @page { size: 1920px 1080px; margin: 0; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { background: var(--white); color: var(--char); font-family: Archivo, system-ui, sans-serif; }
-  .slide { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--white); page-break-after: always; break-after: page; }
-  .slide:last-child { page-break-after: auto; break-after: auto; }
-  h1 { font-weight: 800; font-variation-settings: "wdth" 125; font-size: 84px; line-height: 0.98; letter-spacing: -0.02em; }
-  .lines p { font-size: 31px; line-height: 1.4; color: var(--char); max-width: 30ch; }
-  .lines p + p { margin-top: 22px; }
-  .lines p.muted { color: var(--stone); }
+  .slide { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--white); break-after: page; }
+  .slide:last-child { break-after: auto; }
+  h1 { font-weight: 800; font-variation-settings: "wdth" 125; font-size: 80px; line-height: 1; letter-spacing: -0.02em; }
+  .body { margin-top: 44px; font-size: 36px; line-height: 1.38; max-width: 26ch; }
   .mark { position: absolute; top: 64px; right: 96px; font-weight: 800; font-variation-settings: "wdth" 125; font-size: 26px; }
-  .src { position: absolute; left: 120px; bottom: 52px; font-size: 18px; line-height: 1.45; color: var(--stone); max-width: 1500px; }
-  .phone { border: 2px solid var(--line); border-radius: 40px; overflow: hidden; background: var(--white); }
-  .phone img { display: block; width: 100%; }
+  .src { position: absolute; left: 120px; bottom: 52px; font-size: 18px; line-height: 1.45; color: var(--stone); max-width: 1600px; }
+  .text { position: absolute; left: 120px; top: 170px; width: 860px; }
+  .s5 h1, .s7 h1 { font-size: 72px; }
+  .big { font-weight: 800; font-variation-settings: "wdth" 125; line-height: 0.9; letter-spacing: -0.02em; }
+  .note { margin-top: 20px; font-size: 28px; color: var(--stone); }
 
-  /* 1 · problem */
+  /* 1 · the problem */
   .s1 .photo { position: absolute; top: 0; right: 0; width: 900px; height: 1080px; object-fit: cover; object-position: 38% 50%; }
-  .s1 .text { position: absolute; left: 120px; top: 190px; width: 820px; }
-  .s1 h1 { font-size: 76px; }
-  .s1 .lines { margin-top: 48px; }
   .s1 .mark { right: auto; left: 120px; }
+  .s1 .text { top: 200px; width: 820px; }
+  .s1 .src { max-width: 760px; }
 
-  /* 2 · what it does */
-  .s2 .text { position: absolute; left: 120px; top: 150px; width: 700px; }
-  .s2 .lines { margin-top: 48px; }
-  .s2 .lines p { max-width: 27ch; }
-  .s2 .phones { position: absolute; top: 150px; left: 860px; display: flex; gap: 28px; }
-  .s2 .phones .phone { width: 300px; height: 470px; }
-  .s2 .phones .phone img { height: 100%; object-fit: cover; object-position: top; }
-  .s2 .pair { position: absolute; left: 860px; bottom: 96px; display: flex; gap: 28px; align-items: flex-end; }
-  .s2 .pair figure { width: 464px; }
-  .s2 .pair img { display: block; width: 100%; height: 260px; object-fit: cover; border-radius: 18px; }
-  .s2 .pair figcaption { margin-top: 12px; font-size: 21px; color: var(--stone); }
+  /* 2 · asking from the car */
+  .s2 .phones { position: absolute; top: 230px; right: 120px; display: flex; gap: 30px; }
+  .s2 .phone { width: 270px; height: 420px; border: 2px solid var(--line); border-radius: 40px; overflow: hidden; }
+  .s2 .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .s2 .text { width: 760px; }
+  .s2 h1 { font-size: 72px; }
 
-  /* 3 · proof */
-  .s3 .text { position: absolute; left: 120px; top: 150px; width: 820px; }
-  .s3 .lines { margin-top: 48px; }
-  .s3 .lines p { max-width: 32ch; }
-  .s3 .funnel { position: absolute; left: 1040px; top: 190px; width: 760px; }
-  .s3 .row { display: grid; grid-template-columns: 96px 1fr; align-items: center; column-gap: 24px; }
-  .s3 .row + .row { margin-top: 46px; }
-  .s3 .n { font-weight: 800; font-variation-settings: "wdth" 125; font-size: 72px; line-height: 1; text-align: right; }
-  .s3 .bar { height: 22px; background: var(--sand); border-radius: 11px; }
-  .s3 .row:last-child .bar { background: var(--char); }
-  .s3 .label { grid-column: 2; margin-top: 12px; font-size: 25px; color: var(--stone); }
-  .s3 .quote { position: absolute; left: 1040px; bottom: 120px; width: 760px; font-size: 30px; line-height: 1.35; font-weight: 600; }
-  .s3 .quote span { display: block; margin-top: 10px; font-size: 21px; font-weight: 400; color: var(--stone); }
+  /* 3 · AI erases the other cars */
+  .s3 .text { width: 1680px; top: 150px; }
+  .s3 h1 { font-size: 68px; max-width: 28ch; }
+  .s3 .body { max-width: 56ch; margin-top: 32px; }
+  .s3 .pair { position: absolute; left: 120px; right: 120px; bottom: 120px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .s3 .pair img { display: block; width: 100%; height: 340px; object-fit: cover; border-radius: 20px; }
+  .s3 .pair figcaption { margin-top: 12px; font-size: 24px; color: var(--stone); }
 
-  /* 4 · impact and staying power */
-  .s4 .text { position: absolute; left: 120px; top: 150px; width: 860px; }
-  .s4 .lines { margin-top: 48px; }
-  .s4 .lines p { max-width: 31ch; }
-  .s4 .money { position: absolute; left: 1060px; top: 190px; width: 740px; }
-  .s4 .big { font-weight: 800; font-variation-settings: "wdth" 125; font-size: 150px; line-height: 0.9; letter-spacing: -0.02em; }
-  .s4 .of { margin-top: 18px; font-size: 27px; color: var(--stone); }
-  .s4 .split { display: flex; height: 64px; margin-top: 44px; border-radius: 14px; overflow: hidden; }
-  .s4 .split div { display: flex; align-items: center; padding: 0 22px; font-size: 23px; font-weight: 600; }
-  .s4 .split .p { flex: 20; background: var(--char); color: var(--white); }
-  .s4 .split .a { flex: 5; background: var(--sand-soft); color: var(--char); }
-  .s4 .cost { margin-top: 72px; padding-top: 36px; border-top: 2px solid var(--line); }
-  .s4 .cost .big { font-size: 96px; }
+  /* 4 · proof */
+  .s4 .funnel { position: absolute; left: 1040px; top: 200px; width: 760px; }
+  .s4 .row { display: grid; grid-template-columns: 96px 1fr; align-items: center; column-gap: 24px; }
+  .s4 .row + .row { margin-top: 46px; }
+  .s4 .n { font-weight: 800; font-variation-settings: "wdth" 125; font-size: 72px; line-height: 1; text-align: right; }
+  .s4 .bar { height: 22px; background: var(--sand); border-radius: 11px; }
+  .s4 .row:last-child .bar { background: var(--char); }
+  .s4 .label { grid-column: 2; margin-top: 12px; font-size: 25px; color: var(--stone); }
 
-  /* 5 · team */
-  .s5 h1 { position: absolute; left: 120px; top: 150px; font-size: 112px; }
-  .s5 .track { position: absolute; left: 120px; top: 290px; font-size: 30px; color: var(--stone); }
-  .s5 .people { position: absolute; left: 120px; right: 120px; top: 410px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; }
-  .s5 .person { display: flex; align-items: center; gap: 44px; }
-  .s5 .person img { display: block; width: 300px; height: 300px; border-radius: 50%; object-fit: cover; background: var(--sand-soft); flex: none; }
-  .s5 .name { font-weight: 800; font-variation-settings: "wdth" 110; font-size: 40px; line-height: 1.05; white-space: nowrap; }
-  .s5 .role { margin-top: 14px; font-size: 30px; color: var(--stone); }
-  .s5 .links { position: absolute; left: 120px; right: 120px; top: 820px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; padding-top: 40px; border-top: 2px solid var(--line); }
-  .s5 .links p { font-size: 34px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
-  .s5 .links span { display: block; font-size: 25px; font-weight: 400; color: var(--stone); margin-bottom: 10px; }
+  /* 5 · the photographer's share */
+  .s5 .money { position: absolute; left: 1060px; top: 250px; width: 740px; }
+  .s5 .money .big { font-size: 150px; white-space: nowrap; }
+  .s5 .split { display: flex; height: 72px; margin-top: 56px; border-radius: 14px; overflow: hidden; }
+  .s5 .split div { display: flex; align-items: center; padding: 0 24px; font-size: 25px; font-weight: 600; }
+  .s5 .split .p { flex: 20; background: var(--char); color: var(--white); }
+  .s5 .split .a { flex: 5; background: var(--sand-soft); color: var(--char); }
+
+  /* 6 · drone pilots */
+  .s6 .text { width: 1500px; top: 260px; }
+  .s6 h1 { font-size: 104px; max-width: 16ch; }
+  .s6 .body { max-width: 44ch; margin-top: 56px; }
+
+  /* 7 · it keeps running */
+  .s7 .cost { position: absolute; left: 1100px; top: 300px; width: 700px; }
+  .s7 .cost .big { font-size: 124px; white-space: nowrap; }
+
+  /* 8 · team */
+  .s8 h1 { position: absolute; left: 120px; top: 150px; font-size: 112px; }
+  .s8 .track { position: absolute; left: 120px; top: 290px; font-size: 30px; color: var(--stone); }
+  .s8 .people { position: absolute; left: 120px; right: 120px; top: 410px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; }
+  .s8 .person { display: flex; align-items: center; gap: 44px; }
+  .s8 .person img { display: block; width: 300px; height: 300px; border-radius: 50%; object-fit: cover; background: var(--sand-soft); flex: none; }
+  .s8 .name { font-weight: 800; font-variation-settings: "wdth" 110; font-size: 40px; line-height: 1.05; white-space: nowrap; }
+  .s8 .role { margin-top: 14px; font-size: 30px; color: var(--stone); }
+  .s8 .links { position: absolute; left: 120px; right: 120px; top: 820px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; padding-top: 40px; border-top: 2px solid var(--line); }
+  .s8 .links p { font-size: 34px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+  .s8 .links span { display: block; font-size: 25px; font-weight: 400; color: var(--stone); margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -92,46 +90,46 @@
   <img class="photo" src="img/liwa.jpg" alt="A 4x4 climbing a dune in Liwa">
   <div class="text">
     <h1>Tal Moreeb fills with drivers. Nobody sells them the shot.</h1>
-    <div class="lines">
-      <p>Liwa drew more than 700,000 visitors in 23 days last winter.</p>
-      <p>We found no service at Tal Moreeb that sells drivers a photo of their own climb.</p>
-      <p>Moreeb Shots makes that photo paid work for a young photographer from Al Dhafra.</p>
-    </div>
+    <p class="body">Liwa drew more than 700,000 visitors in 23 days last winter. We found no service there that sells drivers a photo of their climb.</p>
   </div>
-  <p class="src" style="max-width:700px">Abu Dhabi Media Office, Liwa International Festival 2026 highlights. Our search in English and Arabic, 8 Dec 2026 (docs/what-exists.md). Photo: Liwa Desert Safari Abu Dhabi on Unsplash.</p>
+  <p class="src">Abu Dhabi Media Office, Liwa International Festival 2026 highlights. Our search in English and Arabic, 8 Dec 2026 (docs/what-exists.md). Photo: Liwa Desert Safari Abu Dhabi on Unsplash.</p>
 </section>
 
-<!-- 2 · What it does and why it is new -->
+<!-- 2 · How it works: asking from the car -->
 <section class="slide s2">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>Ask for a photographer from the car.</h1>
-    <div class="lines">
-      <p>A young local on duty accepts, and only then sees the plate to find the car.</p>
-      <p>AI picks the driver's car and erases every other car. Photos are ready in about two minutes.</p>
-    </div>
+    <h1>Drivers ask for a photographer from the car.</h1>
+    <p class="body">A young local on duty accepts, and only then sees the plate to find the car.</p>
   </div>
   <div class="phones">
     <div class="phone"><img src="img/screen-request.png" alt="Driver asks for a photographer"></div>
     <div class="phone"><img src="img/screen-plate.png" alt="Photographer accepts and sees the plate"></div>
-    <div class="phone"><img src="img/screen-ready.png" alt="Driver's photos are ready"></div>
+    <div class="phone"><img src="img/screen-ready.png" alt="Driver follows each step"></div>
+  </div>
+  <p class="src">Screens from moreeb-shots.abuqamar.dev on 18 Dec 2026. Made-up plate.</p>
+</section>
+
+<!-- 3 · How it works: AI erases the other cars -->
+<section class="slide s3">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text">
+    <h1>AI erases every other car before the driver sees the photo.</h1>
+    <p class="body">It finds the driver's car by plate, or by look when the plate can't be read. Photos are ready in about two minutes.</p>
   </div>
   <div class="pair">
     <figure><img src="img/before.jpg" alt="Photo as shot, two cars"><figcaption>As shot</figcaption></figure>
     <figure><img src="img/after.png" alt="Photo the driver gets, other car erased"><figcaption>What the driver gets</figcaption></figure>
   </div>
-  <p class="src">Screens and the processed photo from moreeb-shots.abuqamar.dev on 18 Dec 2026. Made-up plate and photo.</p>
+  <p class="src">Processed photo from moreeb-shots.abuqamar.dev on 18 Dec 2026. Made-up plate and photo.</p>
 </section>
 
-<!-- 3 · Proof -->
-<section class="slide s3">
+<!-- 4 · Proof -->
+<section class="slide s4">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
     <h1>8 people outside our team tried Moreeb Shots.</h1>
-    <div class="lines">
-      <p>5 rated it, every one 5 out of 5, and nobody hit an error.</p>
-      <p>A tester's photo was ready 103 seconds after upload.</p>
-    </div>
+    <p class="body">All 5 who rated it gave 5 out of 5. One tester's photo was ready 103 seconds after upload.</p>
   </div>
   <div class="funnel">
     <div class="row"><div class="n">8</div><div class="bar" style="width:100%"></div><div class="label">signed up</div></div>
@@ -139,33 +137,50 @@
     <div class="row"><div class="n">3</div><div class="bar" style="width:37.5%"></div><div class="label">got their own photo back, processed</div></div>
     <div class="row"><div class="n">1</div><div class="bar" style="width:12.5%"></div><div class="label">bought and downloaded</div></div>
   </div>
-  <p class="src">From docs/testing.md, rebuilt from the live database with npm run proof on 18 Dec 2026. Team phones are left out.</p>
+  <p class="src">From docs/testing.md, rebuilt from the live database with npm run proof on 18 Dec 2026. Team phones are left out. 0 testers hit an error.</p>
 </section>
 
-<!-- 4 · Impact on Al Dhafra and staying power -->
-<section class="slide s4">
+<!-- 5 · Who in Al Dhafra gains -->
+<section class="slide s5">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>Every sale pays a young photographer in Al Dhafra.</h1>
-    <div class="lines">
-      <p>The AI that picks the car costs about 3 fils a photo, so the split still works after the festival.</p>
-      <p>Drone pilots upload a whole flight. Each shot goes to every driver whose plate is in it.</p>
-    </div>
+    <h1>Every AED 25 photo pays a young local photographer AED 20.</h1>
+    <p class="body">Photographers wait on duty at the foot of the dune and take requests on their phone.</p>
   </div>
   <div class="money">
     <div class="big">AED 20</div>
-    <div class="of">of every AED 25 photo, in the app's demo pricing</div>
+    <div class="note">of every AED 25 photo, in the app's demo pricing</div>
     <div class="split"><div class="p">Photographer AED 20</div><div class="a">AED 5</div></div>
-    <div class="cost">
-      <div class="big">AED 0.03</div>
-      <div class="of">AI cost per photo, measured over 40 photos</div>
-    </div>
   </div>
-  <p class="src">AED 25 and the 80% split are the app's demo pricing (src/lib/codes.ts); no money moves yet. AI cost from the /admin formula: Claude API list price, 40 photos processed by 18 Dec.</p>
+  <p class="src">AED 25 and the 80% split are the app's demo pricing (src/lib/codes.ts); no money moves yet.</p>
 </section>
 
-<!-- 5 · Team -->
-<section class="slide s5">
+<!-- 6 · Who in Al Dhafra gains: drone pilots -->
+<section class="slide s6">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text">
+    <h1>Drone pilots earn from every plate in their flight.</h1>
+    <p class="body">They upload a whole flight with no codes. AI reads the plates and files each shot under every matching driver.</p>
+  </div>
+  <p class="src">How drone shots are sorted: README.md and docs/what-exists.md. Shots with no matching plate are deleted.</p>
+</section>
+
+<!-- 7 · How it keeps running -->
+<section class="slide s7">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text">
+    <h1>The AI costs about 3 fils a photo, so it keeps running after the festival.</h1>
+    <p class="body">Measured over the 40 photos processed by 18 Dec.</p>
+  </div>
+  <div class="cost">
+    <div class="big">AED 0.03</div>
+    <div class="note">AI cost per photo</div>
+  </div>
+  <p class="src">AI cost from the /admin formula (src/lib/adminStats.ts): Claude API list price, 40 photos processed by 18 Dec 2026.</p>
+</section>
+
+<!-- 8 · Team -->
+<section class="slide s8">
   <div class="mark">Moreeb Shots</div>
   <h1>Team Celestial</h1>
   <p class="track">Tatweer Hackathon Edition 2, Al Dhafra. Track 2: Community.</p>
