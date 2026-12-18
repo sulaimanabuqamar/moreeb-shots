@@ -73,15 +73,15 @@
 
   /* 5 · team */
   .s5 h1 { position: absolute; left: 120px; top: 150px; font-size: 112px; }
-  .s5 .people { position: absolute; left: 120px; top: 380px; display: flex; gap: 96px; }
-  .s5 .person img { display: block; width: 300px; height: 300px; border-radius: 50%; object-fit: cover; background: var(--sand-soft); }
-  .s5 .name { margin-top: 30px; font-weight: 800; font-variation-settings: "wdth" 115; font-size: 38px; }
-  .s5 .role { margin-top: 8px; font-size: 27px; color: var(--stone); }
-  .s5 .links { position: absolute; left: 1060px; top: 420px; }
-  .s5 .links p { font-size: 34px; line-height: 1.3; font-weight: 600; }
-  .s5 .links p + p { margin-top: 48px; }
-  .s5 .links span { display: block; font-size: 23px; font-weight: 400; color: var(--stone); margin-bottom: 8px; }
-  .s5 .foot { position: absolute; left: 120px; bottom: 64px; font-size: 22px; color: var(--stone); }
+  .s5 .track { position: absolute; left: 120px; top: 290px; font-size: 30px; color: var(--stone); }
+  .s5 .people { position: absolute; left: 120px; right: 120px; top: 410px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; }
+  .s5 .person { display: flex; align-items: center; gap: 44px; }
+  .s5 .person img { display: block; width: 300px; height: 300px; border-radius: 50%; object-fit: cover; background: var(--sand-soft); flex: none; }
+  .s5 .name { font-weight: 800; font-variation-settings: "wdth" 110; font-size: 40px; line-height: 1.05; white-space: nowrap; }
+  .s5 .role { margin-top: 14px; font-size: 30px; color: var(--stone); }
+  .s5 .links { position: absolute; left: 120px; right: 120px; top: 820px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; padding-top: 40px; border-top: 2px solid var(--line); }
+  .s5 .links p { font-size: 34px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+  .s5 .links span { display: block; font-size: 25px; font-weight: 400; color: var(--stone); margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -109,7 +109,6 @@
     <div class="lines">
       <p>A young local on duty accepts, and only then sees the plate to find the car.</p>
       <p>AI picks the driver's car and erases every other car. Photos are ready in about two minutes.</p>
-      <p class="muted">What is new: the driver agrees before any photo, and other cars are gone before the driver sees it.</p>
     </div>
   </div>
   <div class="phones">
@@ -131,8 +130,7 @@
     <h1>8 people outside our team tried Moreeb Shots.</h1>
     <div class="lines">
       <p>5 rated it, every one 5 out of 5, and nobody hit an error.</p>
-      <p>Upload to finished photo took 103 seconds for the tester we could time.</p>
-      <p>Photos had to arrive in minutes, and buying is where testers stopped, so the request flow went live.</p>
+      <p>A tester's photo was ready 103 seconds after upload.</p>
     </div>
   </div>
   <div class="funnel">
@@ -160,25 +158,25 @@
     <div class="split"><div class="p">Photographer AED 20</div><div class="a">AED 5</div></div>
     <div class="cost">
       <div class="big">AED 0.03</div>
-      <div class="of">AI cost per photo, measured over 34 photos</div>
+      <div class="of">AI cost per photo, measured over 40 photos</div>
     </div>
   </div>
-  <p class="src">AED 25 and the 80% split are the app's demo pricing (src/lib/codes.ts); no money moves yet. AI cost from the /admin formula: Claude API list price over the 34 photos processed so far.</p>
+  <p class="src">AED 25 and the 80% split are the app's demo pricing (src/lib/codes.ts); no money moves yet. AI cost from the /admin formula: Claude API list price, 40 photos processed by 18 Dec.</p>
 </section>
 
 <!-- 5 · Team -->
 <section class="slide s5">
   <div class="mark">Moreeb Shots</div>
   <h1>Team Celestial</h1>
+  <p class="track">Tatweer Hackathon Edition 2, Al Dhafra. Track 2: Community.</p>
   <div class="people">
-    <div class="person"><img src="../team/sulaiman.png" alt="Sulaiman AbuQamar"><div class="name">Sulaiman AbuQamar</div><div class="role">Team lead, built the app</div></div>
-    <div class="person"><img src="../team/luna.png" alt="Luna El Mabsout"><div class="name">Luna El Mabsout</div><div class="role">User testing and outreach</div></div>
+    <div class="person"><img src="../team/sulaiman.png" alt="Sulaiman AbuQamar"><div><div class="name">Sulaiman AbuQamar</div><div class="role">Team lead, built the app</div></div></div>
+    <div class="person"><img src="../team/luna.png" alt="Luna El Mabsout"><div><div class="name">Luna El Mabsout</div><div class="role">User testing and outreach</div></div></div>
   </div>
   <div class="links">
     <p><span>Try it on a phone</span>moreeb-shots.abuqamar.dev</p>
     <p><span>Code, tests and video</span>github.com/sulaimanabuqamar/moreeb-shots</p>
   </div>
-  <p class="foot">Tatweer Hackathon Edition 2, Al Dhafra. Track 2: Community.</p>
 </section>
 
 </body>
