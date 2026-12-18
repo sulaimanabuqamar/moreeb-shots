@@ -161,7 +161,7 @@ export async function overview(all: boolean) {
   return {
     now: now[0], days, weeks, retention: retention[0], inactive, funnel: funnel[0], abandoned: abandoned[0], screens, buttons,
     uploads: uploads[0], overnight: overnight[0], overnightByUser, payments: payments[0], versions, nets, loads: loads[0], api,
-    errorKinds, sessionStats: sessionStats[0], price: PRICE,
+    errorKinds, sessionStats: sessionStats[0], price: PRICE, requests: await requestStats(all),
   };
 }
 
@@ -205,6 +205,35 @@ export async function consentLog(all: boolean) {
     `with ${EV}
      select e.at, e.user_id, u.name, e.role, e.name as event, e.details from ev e left join beta_users u on u.id = e.user_id
      where e.name in ('signed_up', 'consent_changed', 'code_created') order by e.at desc limit 1000`,
+    [all],
+  )) as Row[];
+}
+
+/** Photographer requests made from the car: how many, how fast a photographer accepted, how fast they were done. */
+export async function requestStats(all: boolean) {
+  return ((await sql.query(
+    `select count(*)::int as requests,
+       count(*) filter (where accepted_at is not null)::int as accepted,
+       count(*) filter (where done_at is not null)::int as done,
+       count(*) filter (where status = 'waiting')::int as waiting_now,
+       count(*) filter (where status = 'waiting' and created_at < now() - interval '5 minutes')::int as waiting_over_5_min,
+       round(percentile_cont(0.5) within group (order by extract(epoch from accepted_at - created_at)))::int as median_seconds_to_accept,
+       round(percentile_cont(0.5) within group (order by extract(epoch from done_at - created_at)))::int as median_seconds_to_done
+     from ms_requests where $1 or not internal`,
+    [all],
+  )) as Row[])[0];
+}
+
+/** Every request with its times. The photographer's display name is treated as personal (dropped from no-names CSVs). */
+export async function requestsList(all: boolean) {
+  return (await sql.query(
+    `select created_at, code, colour, model, status, accepted_name as photographer_name,
+       round(extract(epoch from accepted_at - created_at))::int as seconds_to_accept,
+       round(extract(epoch from shooting_at - created_at))::int as seconds_to_shooting,
+       round(extract(epoch from uploading_at - created_at))::int as seconds_to_upload,
+       round(extract(epoch from done_at - created_at))::int as seconds_to_done,
+       photos, accepted_at, done_at, internal
+     from ms_requests where $1 or not internal order by created_at desc limit 500`,
     [all],
   )) as Row[];
 }

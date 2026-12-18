@@ -1,9 +1,9 @@
 import { isAdmin } from "@/lib/admin";
 import { errorsList, feedbackList, timeline, usersList } from "@/lib/adminQueries";
-import { consentLog, overview, sessions } from "@/lib/adminStats";
+import { consentLog, overview, requestsList, sessions } from "@/lib/adminStats";
 import { ensureSchema } from "@/lib/db";
 
-const PERSONAL = new Set(["name", "email"]);
+const PERSONAL = new Set(["name", "email", "photographer_name"]);
 
 function cell(v: unknown) {
   if (v == null) return "";
@@ -19,7 +19,7 @@ function toCsv(rows: Record<string, unknown>[], anon: boolean) {
   return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\r\n") + "\r\n";
 }
 
-// table = users | errors | feedback | timeline (with id) | sessions | consent | overview-<section>. anon=1 removes names and emails.
+// table = users | errors | feedback | timeline (with id) | sessions | consent | requests | overview-<section>. anon=1 removes names and emails.
 export async function GET(req: Request) {
   if (!(await isAdmin())) return new Response("Password required.", { status: 401 });
   const q = new URL(req.url).searchParams;
@@ -33,6 +33,7 @@ export async function GET(req: Request) {
   else if (table === "timeline") rows = (await timeline(String(q.get("id") ?? ""))).items;
   else if (table === "sessions") rows = await sessions(all);
   else if (table === "consent") rows = await consentLog(all);
+  else if (table === "requests") rows = await requestsList(all);
   else if (table.startsWith("overview-")) {
     // One section of the overview, e.g. overview-days, overview-api, overview-screens.
     const o = (await overview(all)) as Record<string, unknown>;

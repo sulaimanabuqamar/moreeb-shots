@@ -1,6 +1,7 @@
 import { CODE_RE, PHOTO_ID_RE, PID_RE, photoPath } from "@/lib/codes";
 import { exists, json, putOnce } from "@/lib/store";
 import { markPending } from "@/lib/pending";
+import { photoArrived } from "@/lib/requests";
 
 // Called after both files of a photo are in the store. Leaves a content-free counter marker
 // so stats can count uploads even after unsold photos are deleted.
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
   ]);
   if (!p || !f) return json({ error: "Photo files not found." }, 404);
   await putOnce(`uploads/${code}/${id}__${pid}.json`, {});
+  await photoArrived(code); // counts it on the driver's photographer request, if there is one
   await markPending(); // the erase job picks it up within a few minutes
   return json({ ok: true });
 }

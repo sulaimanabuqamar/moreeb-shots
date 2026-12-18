@@ -1,8 +1,9 @@
 "use client";
 import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { track } from "@/lib/beta";
+import { isInternal, track, uid } from "@/lib/beta";
 
 function rememberCode(code: string) {
   try {
@@ -22,6 +23,31 @@ function GetCode() {
   const [code, setCode] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [big, setBig] = useState(false);
+  const [colour, setColour] = useState("");
+  const [model, setModel] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState("");
+  const router = useRouter();
+
+  async function requestPhotographer() {
+    if (!code) return;
+    setAsking(true);
+    setAskError("");
+    try {
+      const r = await fetch("/api/request", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "create", code, colour, model, uid: uid(), internal: isInternal() }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Couldn't send the request. Please try again.");
+      track("request_created", { code });
+      router.push(`/driver/request?code=${code}`);
+    } catch (e) {
+      setAskError((e as Error).message);
+      setAsking(false);
+    }
+  }
 
   useEffect(() => {
     document.body.style.overflow = big ? "hidden" : "";
@@ -73,18 +99,48 @@ function GetCode() {
         )}
         <p className="display text-[54px] leading-none whitespace-nowrap">{code}</p>
         <p className="mt-5 text-[17px] leading-relaxed">
-          This is your code. Show it to the photographer before you drive, and
-          keep it: it&apos;s the only way to find your photos.
+          This is your code. Keep it: it&apos;s the only way to find your photos.
         </p>
-        <div className="mt-8 grid gap-3">
-          <button className="btn" onClick={() => (setBig(true), track("code_full_screen", { code }))}>
-            Full screen for the windscreen
+        <h2 className="mt-9 text-[19px] font-bold">Ask for a photographer</h2>
+        <p className="mt-1 text-[15px] leading-snug text-stone">
+          Stay in your car. A photographer at the booth by the dune accepts, and you see each step here. Photographers
+          on duty see your car&apos;s colour and model. Only the one who accepts sees your plate, to find your car.
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="colour" className="block text-[15px] text-stone">
+              Colour
+            </label>
+            <input id="colour" className="input mt-2" placeholder="White" autoComplete="off"
+              value={colour} onChange={(e) => setColour(e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor="model" className="block text-[15px] text-stone">
+              Model
+            </label>
+            <input id="model" className="input mt-2" placeholder="Land Cruiser" autoComplete="off"
+              value={model} onChange={(e) => setModel(e.target.value)} />
+          </div>
+        </div>
+        {askError && <p className="mt-3 text-[15px] text-alert">{askError}</p>}
+        <div className="mt-5 grid gap-3">
+          <button className="btn" disabled={!colour.trim() || !model.trim() || asking} onClick={requestPhotographer}>
+            {asking ? "Sending your request" : "Request a photographer"}
           </button>
-          <Link href={`/photographer?code=${code}`} className="btn-outline">
-            Take the photos myself
-          </Link>
+          <button className="btn-outline" onClick={() => (setBig(true), track("code_full_screen", { code }))}>
+            Show the code full screen
+          </button>
           <Link href={`/c/${code}`} className="btn-outline">
             See my photos
+          </Link>
+        </div>
+        <div className="mt-10 border-t border-line pt-5">
+          <p className="text-[15px] font-semibold">Test mode</p>
+          <p className="mt-1 text-[15px] leading-snug text-stone">
+            For trying the app alone, with no photographer: you take the photos yourself on this phone.
+          </p>
+          <Link href={`/photographer?code=${code}`} className="link mt-2 inline-block text-[15px] font-semibold">
+            Test mode: take the photos myself
           </Link>
         </div>
       </div>

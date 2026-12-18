@@ -1,6 +1,6 @@
 import { ingestJobs, isAdmin } from "@/lib/admin";
 import { errorsList, feedbackList, timeline, usersList } from "@/lib/adminQueries";
-import { consentLog, overview, sessions, userUse } from "@/lib/adminStats";
+import { consentLog, overview, requestsList, sessions, userUse } from "@/lib/adminStats";
 import { ensureSchema } from "@/lib/db";
 import { json } from "@/lib/store";
 
@@ -24,6 +24,8 @@ export async function GET(req: Request) {
       return json(await overview(all));
     case "sessions":
       return json({ rows: await sessions(all) });
+    case "requests":
+      return json({ rows: await requestsList(all) });
     case "consent":
       return json({ rows: await consentLog(all) });
     default:

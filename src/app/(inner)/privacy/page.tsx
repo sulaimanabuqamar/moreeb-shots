@@ -19,8 +19,17 @@ const sections: [string, string[]][] = [
   [
     "Your number plate",
     [
-      "When you get a code we ask for your plate number. It is used for one thing: to recognise your car in the photos. It is never used to find photos, and it is deleted automatically after 3 days.",
+      "When you get a code we ask for your plate number. It is used to recognise your car in the photos and, if you ask for a photographer from your car, to let the photographer who accepts find your car. It is never used to find photos, and it is deleted automatically after 3 days.",
       "Your photos are found by your code only.",
+    ],
+  ],
+  [
+    "Asking for a photographer from your car",
+    [
+      "You can ask for a photographer without leaving your car. For that we ask your car's colour and model, so a photographer can spot it.",
+      "Photographers on duty see the colour, the model and your code. Only the photographer who accepts your request also sees your plate, so he can find your car among the others. No photographer ever sees your name or email.",
+      "The photographer who accepts tells us the name you will see, for example their first name. We keep that name with their photographer code, and show it only to the driver whose request they accepted.",
+      "We record when you asked, when a photographer accepted, when they started shooting and when they finished. The request, with its colour and model, is deleted after 3 days.",
     ],
   ],
   [

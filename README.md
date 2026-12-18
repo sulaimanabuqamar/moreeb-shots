@@ -20,6 +20,7 @@ Team Celestial · Sulaiman AbuQamar and Luna El Mabsout
 |---|---|
 | Live app | https://moreeb-shots.abuqamar.dev (open it on a phone). Testers follow [the one-page guide](docs/tester-guide-driver.png). |
 | Demo video | [docs/demo.mp4](docs/demo.mp4), 2 min 3 s, the live app used by one person on one phone. How it was made: [docs/demo-video.md](docs/demo-video.md). |
+| Final video | [docs/demo-final.mp4](docs/demo-final.mp4), 1 min 13 s, narrated by the team: the story of one climb, then the request-a-photographer flow as two people, and drone shots. Credits: [docs/credits.md](docs/credits.md). |
 | Testing proof | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv): one row per tester outside the team, with no names, emails or plates. Rebuilt from the live database with `npm run proof`. |
 | What exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
@@ -51,7 +52,7 @@ The visitor takes home a "My climb" story card; a local young person takes home 
 
 - **Consent before capture.** No claim code → the photographer's page refuses the upload.
 - **No blur, by the owner's decision (9 Dec 2026).** The photos are for the driver, so faces and cars appear as taken. The driver agrees for themselves and everyone in their car before the photographer may upload. Earlier versions blurred faces and car windows on the phone; that was removed.
-- **Plates.** The driver's plate is stored only to recognise their car in the photos, in its own record that the store deletes after 3 days. Photos are found by claim code only, never by plate.
+- **Plates.** The driver's plate is stored to recognise their car in the photos and, when the driver asks for a photographer from the car, shown to the one photographer who accepts so they can find the car. It sits in its own record that the store deletes after 3 days. Photos are found by claim code only, never by plate.
 - **No names.** The consent record is the code and a timestamp. Photographers are anonymous codes (`P-XXXXXX`, code + timestamp only); an upload is refused unless both the photographer code and the claim code exist.
 - **EXIF/GPS removed.** Every photo is re-encoded through a canvas.
 - **Private storage.** Vercel Blob store with `private` access; every image is streamed through the API.

@@ -10,6 +10,17 @@
 
 The team (Sulaiman AbuQamar) made every product decision: what to build, consent rules, the price split, what to keep and delete. Many of them are quoted with their date in the commit messages.
 
+## To make the final video (docs/demo-final.mp4)
+
+| Tool | What it did |
+|---|---|
+| **Pavo AI** (model Agnes Video 2.5 Flash, free tier) | Generated the story scenes: the dunes, the driver in his car, the photographer at the booth, the shoot and the two men on the dune top. Fictional people and places. |
+| **Canva AI** (free draft) | Generated the drone scene. Fictional person and place. |
+| **whisper.cpp** (model small.en, MIT) | Found when each phrase is spoken in the team's voice recording, so the subtitles change with the voice. |
+| **Claude** (the build chat above) | Recorded the app, cut the video and laid the subtitles over it. |
+
+The voice-over was recorded by the team. The music is "Arabian Cinematic - Middle Eastern Trip" by Sonican, from Pixabay. Credits: [credits.md](credits.md).
+
 ## Inside the product
 
 | Tool | Where it runs | What it does |
