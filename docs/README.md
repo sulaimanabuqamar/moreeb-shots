@@ -6,4 +6,4 @@
 - [what-exists.md](what-exists.md) — what already exists and how Moreeb Shots differs
 - [ai-tools.md](ai-tools.md) — AI used to build it and inside it
 - [tester-guide-driver.png](tester-guide-driver.png) — the one-page guide testers follow
-- [pitch-deck.md](pitch-deck.md) — the deck (due 19 Dec, not in yet)
+- [deck.pdf](deck.pdf) — the 5-slide pitch deck, built from [deck/deck.html](deck/deck.html) by `node docs/deck/render.mjs`

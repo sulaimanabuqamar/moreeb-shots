@@ -24,7 +24,7 @@ Team Celestial · Sulaiman AbuQamar and Luna El Mabsout
 | Testing proof | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv): one row per tester outside the team, with no names, emails or plates. Rebuilt from the live database with `npm run proof`. |
 | What exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
-| Pitch deck | Due 19 Dec; not in the repo yet ([docs/pitch-deck.md](docs/pitch-deck.md)). |
+| Pitch deck | [docs/deck.pdf](docs/deck.pdf), 5 slides. Built from [docs/deck/deck.html](docs/deck/deck.html) with `node docs/deck/render.mjs`. |
 | How to run | [Run it](#run-it), below. |
 
 Young Al Dhafra photographers shoot visitors' cars climbing the dunes at Tal Moreeb (Liwa).
