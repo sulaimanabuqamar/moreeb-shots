@@ -13,3 +13,10 @@ The final video: 1 min 13 s, 1080x1920, with sound. It ends on a title card (wit
 | Subtitle timing | whisper.cpp (model small.en) found when each phrase is spoken in the recording | MIT |
 
 Payments in the video are simulated. No money moves.
+
+## The deck
+
+| Part | Source | Licence / terms |
+|---|---|---|
+| Slide 1 photo of Tal Moreeb from the air (docs/deck/img/moreeb-dune.jpg) | "Moreeb dunes.jpg" by Zamir at en.wikipedia, Wikimedia Commons, 8 Apr 2010 | Public domain |
+| Slide 2 photo of a car on the dunes (docs/deck/img/liwa.jpg) | Liwa Desert Safari Abu Dhabi on Unsplash | Unsplash License |
