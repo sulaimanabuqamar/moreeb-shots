@@ -33,7 +33,7 @@ export async function errorsList(withInternal: boolean) {
 
 export async function feedbackList(withInternal: boolean) {
   return (await sql.query(
-    `select f.id, f.at, f.kind, f.role, f.who, f.from_dhafra, f.rating, f.went_wrong, f.would_add, f.screen, f.app_version, f.user_id, u.name, u.email, f.recent, f.internal
+    `select f.id, f.at, f.kind, f.role, f.who, f.from_dhafra, f.come_back, f.rating, f.went_wrong, f.would_add, f.screen, f.app_version, f.user_id, u.name, u.email, f.recent, f.internal
      from beta_feedback f left join beta_users u on u.id = f.user_id
      where $1 or not (f.internal or coalesce(u.internal, false))
      order by f.at desc limit 1000`,

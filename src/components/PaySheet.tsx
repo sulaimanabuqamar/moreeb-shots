@@ -3,9 +3,9 @@
 // No money moves. The server only unlocks the photo after Stripe confirms the test payment.
 import { loadStripe, type Stripe, type StripeElements } from "@stripe/stripe-js";
 import { useEffect, useRef, useState } from "react";
-import { track } from "@/lib/beta";
+import { track, uid } from "@/lib/beta";
 
-type Props = { code: string; id: string; price: number; share: number; pk: string; onPaid: () => void; onClose: () => void };
+type Props = { code: string; id: string; price: number; share: number; pk: string; onPaid: (inAlbum: boolean) => void; onClose: () => void };
 
 const post = (body: object) =>
   fetch("/api/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(
@@ -41,10 +41,10 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
         redirect: "if_required",
       });
       if (r.error) throw new Error(r.error.message || "The payment didn't go through.");
-      const done = await post({ action: "done", pi: r.paymentIntent.id });
+      const done = await post({ action: "done", pi: r.paymentIntent.id, uid: uid() });
       if (!done.ok) throw new Error(done.error || "The payment didn't go through.");
       track("buy_paid", { code, photo: id, test: true, priceAED: price });
-      onPaid();
+      onPaid(!!done.inAlbum);
       return true;
     } catch (e) {
       const m = (e as Error).message;

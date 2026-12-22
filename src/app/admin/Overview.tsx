@@ -93,6 +93,7 @@ export default function Overview({ o, csv }: { o: Record<string, unknown>; csv: 
   const ss = (o.sessionStats ?? {}) as Row;
   const price = (o.price ?? {}) as Row;
   const rq = (o.requests ?? {}) as Row;
+  const rt = (o.returning ?? {}) as Row;
   const days = (o.days ?? []) as Row[];
   const maxDay = Math.max(1, ...days.map((d) => n(d.active)));
   const screens = (o.screens ?? []) as Row[];
@@ -151,6 +152,21 @@ export default function Overview({ o, csv }: { o: Record<string, unknown>; csv: 
         </div>
         <p className="mt-4 font-semibold">Inactive for a day or more</p>
         <Table rows={(o.inactive ?? []) as Row[]} pii={["name"]} cols={[["name", "Name"], ["roles", "Role"], ["last_active", "Last active", (v) => t(v)], ["days_inactive", "Days since"]]} />
+      </Section>
+
+      <Section title="Would they come back outside the festival?" csv={sec("comeBack")}>
+        <p className="mb-2 text-stone">Feedback question: &quot;Would you come back to Tal Moreeb outside the festival to get photos like this?&quot; Latest answer per person.</p>
+        <Table rows={(o.comeBack ?? []) as Row[]} cols={[["answer", "Answer", (v) => str(v).replace(/^./, (c) => c.toUpperCase())], ["people", "People"]]} />
+        <p className="mt-4 font-semibold">Albums, booked climbs and share links</p>
+        <Table
+          rows={[
+            { what: "People keeping an album", n: rt.albums },
+            { what: "Photos in albums / climbs in albums", n: `${str(rt.album_photos)} / ${str(rt.album_climbs)}` },
+            { what: "Climbs booked ahead (on a weekend) / accepted by a photographer", n: `${str(rt.booked)} (${str(rt.booked_weekend)}) / ${str(rt.booked_accepted)}` },
+            { what: "Share links made / times opened", n: `${str(rt.share_links)} / ${str(rt.share_views)}` },
+          ]}
+          cols={[["what", "What"], ["n", "Count"]]}
+        />
       </Section>
 
       <Section title="Sessions">

@@ -63,6 +63,15 @@ function Driver() {
         </Link>
       </p>
 
+      <div className="mt-10 grid grid-cols-2 gap-2">
+        <Link href="/album" className="btn-outline" onClick={() => track("album_opened", { from: "driver" })}>
+          My album
+        </Link>
+        <Link href="/book" className="btn-outline" onClick={() => track("book_opened", { from: "driver" })}>
+          Book a climb
+        </Link>
+      </div>
+
       {recent.length > 0 && (
         <div className="mt-12">
           <p className="text-sm text-stone">Codes on this phone</p>

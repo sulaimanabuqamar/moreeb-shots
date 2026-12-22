@@ -48,6 +48,16 @@ export async function GET(req: Request) {
     }
   }
 
+  // Smaller copy for the album's grid (?w=600). Bought photos only, so the watermark question doesn't arise.
+  const w = Math.min(1200, Math.max(0, Number(sp.get("w")) || 0));
+  if (w >= 200 && kind === "full") {
+    const buf = await readBytes(file.pathname);
+    if (buf) {
+      const out = await sharp(buf).resize({ width: w, withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+      return new Response(new Uint8Array(out), { headers });
+    }
+  }
+
   const r = await get(file.pathname, { access: "private" });
   if (!r || !("stream" in r) || !r.stream) return new Response("Not found", { status: 404 });
   return new Response(r.stream as ReadableStream, { headers });

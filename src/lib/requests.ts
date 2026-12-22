@@ -2,6 +2,7 @@
 // (colour, model, code) and the first to accept gets it. Only that photographer can then read the plate, to find the car.
 import { ensureSchema, sql } from "./db";
 import { readJson } from "./store";
+import { bookingsForPhotographer } from "./bookings";
 
 export type Status = "waiting" | "accepted" | "shooting" | "uploading" | "done";
 export const NAME_RE = /^[\p{L}][\p{L} .'-]{0,29}$/u;
@@ -75,7 +76,8 @@ export async function photographerView(pid: string) {
      from ms_sales where pid = $1`,
     [pid],
   )) as Record<string, unknown>[])[0];
-  return { duty, mine, open, sales: { count: Number(s?.n ?? 0), earned: Number(s?.earned ?? 0), last: s?.last ?? null } };
+  const bookings = await bookingsForPhotographer(pid, !!duty?.on_duty);
+  return { duty, mine, open, bookings, sales: { count: Number(s?.n ?? 0), earned: Number(s?.earned ?? 0), last: s?.last ?? null } };
 }
 
 /** The plate of a driver this photographer has accepted and not finished. Nobody else gets it. */

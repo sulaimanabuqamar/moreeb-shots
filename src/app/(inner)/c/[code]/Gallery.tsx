@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { makeClimbCard } from "@/lib/card";
 import { PHOTOGRAPHER_SHARE, PROCESSING_MINUTES, normalizeCode } from "@/lib/codes";
-import { track } from "@/lib/beta";
+import { track, uid } from "@/lib/beta";
+import { shareLink } from "@/lib/shareLink";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import PaySheet from "@/components/PaySheet";
 
@@ -31,6 +32,10 @@ export default function Gallery({ code: raw }: { code: string }) {
   const [askFeedback, setAskFeedback] = useState(false);
   // Stripe test checkout, when its test keys are set on the server; otherwise the old demo purchase.
   const [pay, setPay] = useState<{ enabled: boolean; pk: string | null } | null>(null);
+  // The album (bought photos kept across visits, once the driver agrees) and the share-link message.
+  const [album, setAlbum] = useState<{ consent: boolean } | null>(null);
+  const [albumBusy, setAlbumBusy] = useState(false);
+  const [shareMsg, setShareMsg] = useState<{ id: string; text: string } | null>(null);
 
   const load = useCallback(async () => {
     if (!code) return setG({ exists: false });
@@ -58,13 +63,48 @@ export default function Gallery({ code: raw }: { code: string }) {
     // Back from a payment step that left the page: let the server check it with Stripe.
     const pi = new URLSearchParams(window.location.search).get("payment_intent");
     if (pi)
-      fetch("/api/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "done", pi }) })
+      fetch("/api/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "done", pi, uid: uid() }) })
         .catch(() => {})
         .finally(() => {
           window.history.replaceState(null, "", window.location.pathname);
           load();
         });
   }, [load]);
+
+  useEffect(() => {
+    fetch(`/api/album?uid=${uid()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setAlbum({ consent: !!j?.consent }))
+      .catch(() => setAlbum({ consent: false }));
+  }, []);
+
+  async function keepAlbum() {
+    setAlbumBusy(true);
+    let codes: string[] = [];
+    try {
+      codes = JSON.parse(localStorage.getItem("ms_codes") || "[]");
+    } catch {}
+    const r = await fetch("/api/album", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "consent", uid: uid(), codes: [code, ...codes] }),
+    }).catch(() => null);
+    setAlbumBusy(false);
+    if (r?.ok) {
+      setAlbum({ consent: true });
+      track("album_consent", { code, checked: true });
+    } else setError("Couldn't start your album. Please try again.");
+  }
+
+  async function share(p: P) {
+    setShareMsg(null);
+    try {
+      const m = await shareLink(code, p.id);
+      if (m) setShareMsg({ id: p.id, text: m });
+    } catch (e) {
+      setShareMsg({ id: p.id, text: (e as Error).message });
+    }
+  }
 
   useEffect(() => {
     load();
@@ -104,7 +144,7 @@ export default function Gallery({ code: raw }: { code: string }) {
     const r = await fetch("/api/buy", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ code, id: buying.id }),
+      body: JSON.stringify({ code, id: buying.id, uid: uid() }),
     }).catch(() => null);
     if (!r?.ok) track("buy_failed", { code, photo: buying.id, status: r?.status ?? 0, demo: true });
     setBusy(false);
@@ -130,7 +170,7 @@ export default function Gallery({ code: raw }: { code: string }) {
     }
   }
 
-  async function share() {
+  async function shareCard() {
     if (!card) return;
     const file = new File([card.blob], "my-climb-tal-moreeb.jpg", { type: "image/jpeg" });
     if (navigator.canShare?.({ files: [file] })) {
@@ -218,6 +258,10 @@ export default function Gallery({ code: raw }: { code: string }) {
                   <a className="btn-outline" href={`${src(p, "full")}&dl=1`} onClick={() => track("photo_downloaded", { code, photo: p.id })}>
                     Download photo
                   </a>
+                  <button className="btn-outline" onClick={() => share(p)}>
+                    Share a link
+                  </button>
+                  {shareMsg?.id === p.id && <p className="text-center text-[15px] text-stone">{shareMsg.text}</p>}
                   {(["face", "plate"] as PartName[])
                     .filter((part) => p.canShow?.[part])
                     .map((part) =>
@@ -256,6 +300,32 @@ export default function Gallery({ code: raw }: { code: string }) {
           ))}
         </div>
       )}
+      {photos.some((p) => p.sold) && album && (
+        <section className="mt-12 border-t border-line pt-6">
+          {album.consent ? (
+            <>
+              <h2 className="text-[19px] font-bold">In your album</h2>
+              <p className="mt-2 text-[16px] leading-relaxed">Every photo you buy stays in your album, with the date of each climb.</p>
+              <Link href="/album" className="btn-outline mt-4">
+                Open my album
+              </Link>
+            </>
+          ) : (
+            <>
+              <h2 className="text-[19px] font-bold">Keep them in an album</h2>
+              <p className="mt-2 text-[16px] leading-relaxed">
+                Your bought photos stay together across visits, with the date of each climb. You can remove them any time.
+              </p>
+              <button className="btn mt-4" disabled={albumBusy} onClick={keepAlbum}>
+                {albumBusy ? "Saving" : "Keep my photos in an album"}
+              </button>
+            </>
+          )}
+          <Link href="/book" className="btn-outline mt-3" onClick={() => track("book_opened", { from: "gallery" })}>
+            Book your next climb
+          </Link>
+        </section>
+      )}
       {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
 
       {buying && pay?.enabled && pay.pk && (
@@ -266,7 +336,8 @@ export default function Gallery({ code: raw }: { code: string }) {
           share={price * PHOTOGRAPHER_SHARE}
           pk={pay.pk}
           onClose={() => (track("buy_cancelled", { code, photo: buying.id, test: true }), setBuying(null))}
-          onPaid={async () => {
+          onPaid={async (inAlbum) => {
+            if (inAlbum) track("album_added", { code, photo: buying.id });
             setBuying(null);
             setVersion((v) => v + 1);
             await load();
@@ -306,7 +377,7 @@ export default function Gallery({ code: raw }: { code: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={card.url} alt="My climb card" className="max-h-[72svh] rounded-xl" />
           <div className="grid w-full max-w-sm grid-cols-2 gap-3">
-            <button className="btn bg-warm text-char" onClick={share}>
+            <button className="btn bg-warm text-char" onClick={shareCard}>
               Share
             </button>
             <button

@@ -1,6 +1,7 @@
 import { setTtl } from "@vercel/blob";
 import { PHOTOGRAPHER_SHARE, PHOTO_ID_RE, PRICE_AED, UNSOLD_TTL_MS, normalizeCode } from "@/lib/codes";
-import { ensureSchema, sql } from "@/lib/db";
+import { UID_RE, ensureSchema, sql } from "@/lib/db";
+import { afterSale } from "@/lib/album";
 import { payTestMode, publishableKey, stripe } from "@/lib/pay";
 import { json, listAll, photosFor, putOnce } from "@/lib/store";
 
@@ -71,7 +72,9 @@ export async function POST(req: Request) {
        on conflict (pi) do nothing`,
       [pi.id, code, id, f.photo.pid, PRICE_AED, share],
     );
-    return json({ ok: true, code, id, shareAED: share });
+    // If the buyer keeps an album, the photo goes in (and is kept while it's there).
+    const inAlbum = await afterSale(UID_RE.test(String(b?.uid ?? "")) ? String(b.uid) : null, code, id).catch(() => false);
+    return json({ ok: true, code, id, shareAED: share, inAlbum });
   }
 
   return json({ error: "Unknown action." }, 400);

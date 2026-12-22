@@ -8,6 +8,7 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
   const [who, setWho] = useState<string | null>(null);
   const [fromDhafra, setFromDhafra] = useState<boolean | null>(null);
   const [rating, setRating] = useState<number | null>(null);
+  const [comeBack, setComeBack] = useState<"yes" | "maybe" | "no" | null>(null);
   const [wentWrong, setWentWrong] = useState("");
   const [wouldAdd, setWouldAdd] = useState("");
   const [busy, setBusy] = useState(false);
@@ -18,7 +19,7 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
     setBusy(true);
     setError("");
     try {
-      await sendFeedback("feedback", { who, fromDhafra, rating, wentWrong, wouldAdd });
+      await sendFeedback("feedback", { who, fromDhafra, rating, comeBack, wentWrong, wouldAdd });
       setSent(true);
       setTimeout(onClose, 1400);
     } catch (e) {
@@ -81,6 +82,20 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
                 </button>
               ))}
             </div>
+            <p className="mt-4 text-[15px] text-stone">Would you come back to Tal Moreeb outside the festival to get photos like this?</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {(["yes", "maybe", "no"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={comeBack === v}
+                  onClick={() => (setComeBack(v), track("tap", { label: `Come back: ${v}`, el: "button" }))}
+                  className={`min-h-12 rounded-2xl border px-3 py-2 text-center text-[15px] font-semibold ${comeBack === v ? "border-char bg-char text-warm" : "border-char/15"}`}
+                >
+                  {v === "yes" ? "Yes" : v === "maybe" ? "Maybe" : "No"}
+                </button>
+              ))}
+            </div>
             <label htmlFor="fb-wrong" className="mt-5 block text-[15px] text-stone">
               What went wrong?
             </label>
@@ -91,7 +106,7 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
             <textarea id="fb-add" className="textarea mt-2" value={wouldAdd} onChange={(e) => setWouldAdd(e.target.value)} />
             {error && <p className="mt-3 text-[15px] text-alert">{error}</p>}
             <div className="mt-6 grid gap-3">
-              <button className="btn" disabled={busy || (!who && fromDhafra === null && !rating && !wentWrong.trim() && !wouldAdd.trim())} onClick={send}>
+              <button className="btn" disabled={busy || (!who && fromDhafra === null && !rating && !comeBack && !wentWrong.trim() && !wouldAdd.trim())} onClick={send}>
                 {busy ? "Sending" : "Send"}
               </button>
               <button

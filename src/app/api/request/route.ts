@@ -2,6 +2,7 @@ import { CODE_RE, PID_RE, normalizeCode } from "@/lib/codes";
 import { UID_RE } from "@/lib/db";
 import { accept, advance, createRequest, getRequest, photographerView, plateFor, setDuty } from "@/lib/requests";
 import { choicesFor, exists, json } from "@/lib/store";
+import { acceptBooking } from "@/lib/bookings";
 
 // GET ?code=MS-XXXX  the driver's request and its progress
 // GET ?pid=P-XXXXXX  a photographer's duty status, their accepted requests and (on duty) the open ones
@@ -26,6 +27,7 @@ export async function GET(req: Request) {
 // POST { action: "create", code, colour, model, uid?, internal? }     driver, from the car
 // POST { action: "duty", pid, name, on }                              photographer on/off duty
 // POST { action: "accept" | "shooting" | "uploading" | "done", code, pid }  photographer
+// POST { action: "accept-booking", id, pid }                         photographer, a climb booked ahead
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
   const action = String(b?.action ?? "");
@@ -43,6 +45,10 @@ export async function POST(req: Request) {
     if (!(await exists(`photographers/${pid}.json`))) return json({ error: "Unknown photographer code." }, 401);
     const r = await setDuty(pid, b?.name, b?.on === true);
     return json(r, "error" in r ? 400 : 200);
+  }
+  if (action === "accept-booking") {
+    const r = await acceptBooking(b?.id, pid);
+    return json(r, "error" in r ? 400 : r.taken ? 409 : 200);
   }
   const code = String(b?.code ?? "");
   if (!CODE_RE.test(code)) return json({ error: "Bad request." }, 400);

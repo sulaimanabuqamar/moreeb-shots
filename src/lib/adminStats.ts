@@ -161,7 +161,8 @@ export async function overview(all: boolean) {
   return {
     now: now[0], days, weeks, retention: retention[0], inactive, funnel: funnel[0], abandoned: abandoned[0], screens, buttons,
     uploads: uploads[0], overnight: overnight[0], overnightByUser, payments: payments[0], versions, nets, loads: loads[0], api,
-    errorKinds, sessionStats: sessionStats[0], price: PRICE, requests: await requestStats(all),
+    errorKinds, sessionStats: sessionStats[0], price: PRICE, requests: await requestStats(all), comeBack: await comeBackStats(all),
+    returning: await returningStats(all),
   };
 }
 
@@ -236,4 +237,36 @@ export async function requestsList(all: boolean) {
      from ms_requests where $1 or not internal order by created_at desc limit 500`,
     [all],
   )) as Row[];
+}
+
+/** "Would you come back to Tal Moreeb outside the festival to get photos like this?" Yes / Maybe / No, latest answer per person. */
+export async function comeBackStats(all: boolean) {
+  return (await sql.query(
+    `with f as (
+       select distinct on (f.user_id) f.come_back from beta_feedback f left join beta_users u on u.id = f.user_id
+       where f.kind = 'feedback' and f.come_back is not null and ($1 or not (f.internal or coalesce(u.internal, false)))
+       order by f.user_id, f.at desc)
+     select a.answer, count(f.come_back)::int as people
+     from (values ('yes', 1), ('maybe', 2), ('no', 3)) as a(answer, o) left join f on f.come_back = a.answer
+     group by a.answer, a.o order by a.o`,
+    [all],
+  )) as Row[];
+}
+
+/** Coming back: albums kept, photos in albums, climbs booked ahead (and accepted), share links and their views. */
+export async function returningStats(all: boolean) {
+  const r = ((await sql.query(
+    `with us as (select id from beta_users where $1 or not internal)
+     select
+       (select count(*) from ms_album_consent c join us on us.id = c.user_id)::int as albums,
+       (select count(*) from ms_album a join us on us.id = a.user_id)::int as album_photos,
+       (select count(distinct (a.user_id, a.climb_on)) from ms_album a join us on us.id = a.user_id)::int as album_climbs,
+       (select count(*) from ms_bookings b join us on us.id = b.user_id where b.status <> 'cancelled')::int as booked,
+       (select count(*) from ms_bookings b join us on us.id = b.user_id where b.status = 'accepted')::int as booked_accepted,
+       (select count(*) from ms_bookings b join us on us.id = b.user_id where b.status <> 'cancelled' and extract(isodow from b.climb_on) in (6, 7))::int as booked_weekend,
+       (select count(*) from ms_shares s join us on us.id = s.user_id)::int as share_links,
+       (select coalesce(sum(s.views), 0) from ms_shares s join us on us.id = s.user_id)::int as share_views`,
+    [all],
+  )) as Row[])[0];
+  return r;
 }

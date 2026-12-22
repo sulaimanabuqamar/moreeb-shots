@@ -57,7 +57,32 @@ const sections: [string, string[]][] = [
       "Photos are stored privately. Before you buy, you only see a watermarked preview.",
       "Location data (GPS) is removed from every photo.",
       "Photos nobody buys are hidden 24 hours after they appear and then deleted automatically.",
-      "Photos you buy are kept for 7 days so you can download them, then deleted.",
+      "Photos you buy are kept for 7 days so you can download them, then deleted, unless you keep them in your album.",
+    ],
+  ],
+  [
+    "Your album",
+    [
+      "After you buy a photo you can choose to keep an album. Nothing goes in it until you tap \"Keep my photos in an album\".",
+      "Your album holds the photos you bought, each with the date of the climb, so they are there when you come back. It is tied to the account you signed up with on this phone.",
+      "Photos in your album are kept until you remove them. Remove one and it goes back to the 7-day rule.",
+      "Photos nobody buys are never added to an album: they keep the 24-hour rule.",
+    ],
+  ],
+  [
+    "Booking a climb ahead",
+    [
+      "You can book a climb for any day in the next 180 days, festival or not. We keep the day, the time of day and your car's colour and model.",
+      "Photographers on duty see those, never your name, email or plate. The photographer who accepts is shown to you by the name they chose.",
+      "You can cancel a booking any time.",
+    ],
+  ],
+  [
+    "Sharing a photo",
+    [
+      "\"Share a link\" makes a link to one photo you bought. The page shows the photo and a button to book a climb. It never shows your code, your name or your plate number in its text.",
+      "The photo itself is shown as it was taken, so anything visible in it, such as your plate, can be seen by whoever you send the link to.",
+      "We count how many times a link is opened, nothing about who opened it.",
     ],
   ],
   [

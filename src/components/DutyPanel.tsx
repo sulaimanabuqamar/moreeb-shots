@@ -1,8 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/beta";
+import { dayLabel } from "@/lib/days";
 
 export type Req = { code: string; colour: string; model: string; status?: string; created_at: string };
+type Booked = { id: number; climbOn: string; part: string; colour: string; model: string };
 type Sales = { count: number; earned: number; last: { code: string; share: number; at: string } | null };
 
 const ago = (iso: string) => {
@@ -25,6 +27,7 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
   const [loaded, setLoaded] = useState(false);
   const [plates, setPlates] = useState<Record<string, string>>({});
   const [sales, setSales] = useState<Sales | null>(null);
+  const [booked, setBooked] = useState<{ open: Booked[]; mine: Booked[] }>({ open: [], mine: [] });
   const named = useRef(false);
 
   const load = useCallback(async () => {
@@ -38,6 +41,7 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
       setOpen(j.open || []);
       setMine(j.mine || []);
       setSales(j.sales || null);
+      setBooked(j.bookings || { open: [], mine: [] });
       setLoaded(true);
     } catch {}
   }, [pid]);
@@ -81,6 +85,19 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
       setMsg(`Another photographer accepted ${code} first.`);
     } else if (r.error) setMsg(r.error);
     else track("request_accepted", { code });
+    load();
+  }
+
+  async function acceptBooking(id: number) {
+    setMsg("");
+    setBusy(`b${id}`);
+    const r = await post({ action: "accept-booking", pid, id });
+    setBusy(null);
+    if (r.status === 409) {
+      track("booking_taken", { id });
+      setMsg("Another photographer accepted that climb first.");
+    } else if (r.error) setMsg(r.error);
+    else track("booking_accepted", { id });
     load();
   }
 
@@ -163,6 +180,43 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
                   Upload photos
                 </button>
               </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {booked.mine.length > 0 && (
+        <div className="mt-6">
+          <h2 className="text-[19px] font-bold">Your booked climbs</h2>
+          {booked.mine.map((b) => (
+            <div key={b.id} className="mt-3 border-b border-line pb-3">
+              <p className="text-[17px] font-semibold">
+                {dayLabel(b.climbOn, false)}, {b.part.toLowerCase()}
+              </p>
+              <p className="text-[15px] text-stone">
+                {b.colour} {b.model}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {on && booked.open.length > 0 && (
+        <div className="mt-6">
+          <h2 className="text-[19px] font-bold">Climbs booked ahead</h2>
+          {booked.open.map((b) => (
+            <div key={b.id} className="mt-3 flex items-center justify-between gap-4 border-b border-line pb-3">
+              <div className="min-w-0">
+                <p className="text-[17px] font-semibold">
+                  {dayLabel(b.climbOn, false)}, {b.part.toLowerCase()}
+                </p>
+                <p className="text-[15px] text-stone">
+                  {b.colour} {b.model}
+                </p>
+              </div>
+              <button className="btn w-auto shrink-0 px-6" disabled={busy === `b${b.id}`} onClick={() => acceptBooking(b.id)}>
+                Accept
+              </button>
             </div>
           ))}
         </div>

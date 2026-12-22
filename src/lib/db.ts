@@ -66,6 +66,25 @@ const SCHEMA = [
     price_aed int not null, share_aed numeric not null, test boolean not null default true,
     at timestamptz not null default now())`,
   `create index if not exists ms_sales_pid_at on ms_sales (pid, at)`,
+  // Feedback, 22 Dec: "Would you come back to Tal Moreeb outside the festival to get photos like this?" yes / maybe / no.
+  `alter table beta_feedback add column if not exists come_back text`,
+  // The album: a driver's bought photos, kept together across visits once they agree (one tap, per account).
+  `create table if not exists ms_album_consent (user_id text primary key, at timestamptz not null default now())`,
+  `create table if not exists ms_album (
+    code text not null, photo text not null, user_id text not null, climb_on date not null,
+    added_at timestamptz not null default now(), primary key (code, photo))`,
+  `create index if not exists ms_album_user on ms_album (user_id, climb_on)`,
+  // Climbs booked ahead for a future date (any day of the year, not only during the festival).
+  `create table if not exists ms_bookings (
+    id bigserial primary key, user_id text not null, climb_on date not null, part text not null,
+    colour text not null, model text not null, status text not null default 'waiting',
+    accepted_pid text, accepted_name text, accepted_at timestamptz,
+    created_at timestamptz not null default now(), internal boolean not null default false)`,
+  `create index if not exists ms_bookings_on on ms_bookings (climb_on, status)`,
+  // Share links for bought photos: a random token, never the code, the plate or a name.
+  `create table if not exists ms_shares (
+    token text primary key, code text not null, photo text not null, user_id text,
+    created_at timestamptz not null default now(), views int not null default 0)`,
 ];
 
 let ready: Promise<void> | null = null;

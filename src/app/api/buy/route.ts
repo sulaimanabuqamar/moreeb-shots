@@ -1,6 +1,8 @@
 import { setTtl } from "@vercel/blob";
 import { PHOTOGRAPHER_SHARE, PHOTO_ID_RE, PRICE_AED, UNSOLD_TTL_MS, normalizeCode } from "@/lib/codes";
 import { payTestMode } from "@/lib/pay";
+import { afterSale } from "@/lib/album";
+import { UID_RE } from "@/lib/db";
 import { json, listAll, photosFor, putOnce } from "@/lib/store";
 
 // MOCK payment. No money moves and no card details are ever asked for.
@@ -27,5 +29,7 @@ export async function POST(req: Request) {
   // Bought photos (and the driver's own crops, if any) are kept 7 days from upload, then deleted.
   const all = (await listAll(`img/${code}/${id}/`)).map((b) => b.pathname);
   await setTtl(all, { ttlDays: 7 }).catch(() => {});
-  return json({ ok: true });
+  // If the buyer keeps an album, the photo goes in (and is kept while it's there).
+  const inAlbum = await afterSale(UID_RE.test(String(body?.uid ?? "")) ? String(body.uid) : null, code, id).catch(() => false);
+  return json({ ok: true, inAlbum });
 }

@@ -65,11 +65,12 @@ export const markSignedUp = () => ls.set("ms_signed", "1");
 /** /c/MS-7KQ2 -> /c/[code]; the code goes in the details instead. */
 export function screenName(path = typeof window !== "undefined" ? window.location.pathname : "/") {
   if (path.startsWith("/c/")) return "/c/[code]";
+  if (path.startsWith("/s/")) return "/s/[link]";
   return path.replace(/\/+$/, "") || "/";
 }
 
 export function roleFor(path = typeof window !== "undefined" ? window.location.pathname : "/"): Role | null {
-  if (path.startsWith("/driver") || path.startsWith("/c/")) return "driver";
+  if (path.startsWith("/driver") || path.startsWith("/c/") || path.startsWith("/album") || path.startsWith("/book")) return "driver";
   if (path.startsWith("/photographer") || path.startsWith("/ledger")) return "photographer";
   const r = ls.get("ms_role");
   return r === "driver" || r === "photographer" ? r : null;
@@ -150,7 +151,7 @@ export async function signUp(role: Role, name: string, email: string) {
   ls.set("ms_role", role);
 }
 
-export async function sendFeedback(kind: "feedback" | "problem", f: { rating?: number | null; wentWrong?: string; wouldAdd?: string; screen?: string; who?: string | null; fromDhafra?: boolean | null }) {
+export async function sendFeedback(kind: "feedback" | "problem", f: { rating?: number | null; wentWrong?: string; wouldAdd?: string; screen?: string; who?: string | null; fromDhafra?: boolean | null; comeBack?: "yes" | "maybe" | "no" | null }) {
   const g = origFetch ?? fetch;
   const r = await g("/api/beta/feedback", {
     method: "POST",
@@ -159,7 +160,7 @@ export async function sendFeedback(kind: "feedback" | "problem", f: { rating?: n
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || "Couldn't send. Please try again.");
-  track(kind === "problem" ? "problem_reported" : "feedback_sent", { rating: f.rating ?? null, who: f.who ?? null, fromDhafra: f.fromDhafra ?? null });
+  track(kind === "problem" ? "problem_reported" : "feedback_sent", { rating: f.rating ?? null, who: f.who ?? null, fromDhafra: f.fromDhafra ?? null, comeBack: f.comeBack ?? null });
 }
 
 /** Watch the app's own API calls: time and status of each, and an error for every failure. */
