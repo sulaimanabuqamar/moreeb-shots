@@ -48,15 +48,13 @@
   .s3 li { list-style: none; font-size: 30px; line-height: 1.35; padding: 22px 0; border-bottom: 1px solid var(--line); }
   .s3 .them li { color: var(--stone); }
 
-  /* 4 working product: the 60 s demo video (plays in deck.html; the PDF shows its poster) */
-  .s4 .text { top: 150px; width: 500px; }
-  .s4 h1 { font-size: 68px; }
-  .s4 .body { font-size: 32px; max-width: 24ch; }
-  .s4 .demo { position: absolute; right: 120px; top: 260px; width: 1100px; height: 619px; object-fit: cover; border-radius: 20px; background: var(--char); }
-  .s4 .qr { position: absolute; left: 120px; top: 640px; width: 480px; }
-  .s4 .qr img { display: block; width: 260px; height: 260px; }
-  .s4 .qr p { margin-top: 18px; font-size: 24px; font-weight: 700; }
-  .s4 .qr span { display: block; margin-top: 4px; font-size: 18px; font-weight: 400; color: var(--stone); white-space: nowrap; }
+  /* 4 the demo video, full screen and nothing else. In present mode it starts on its own and moves on when it ends.
+     In the PNG/PDF the poster (the video's first frame) shows with a small "Video" mark. */
+  .s4 { background: var(--char); }
+  .s4 .demo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; background: var(--char); }
+  .s4 .vmark { position: absolute; left: 48px; bottom: 44px; padding: 10px 18px 10px 44px; border-radius: 8px; background: rgba(0,0,0,.55); color: #fff; font-size: 24px; font-weight: 700; }
+  .s4 .vmark::before { content: ""; position: absolute; left: 18px; top: 50%; margin-top: -9px; border-left: 15px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+  .presenting .s4 .vmark { display: none; }
 
   /* 5 real users and results */
   .s5 .text { top: 170px; width: 1200px; }
@@ -64,6 +62,10 @@
   .s5 .grid .big { font-size: 112px; }
   .s5 .grid p { margin-top: 14px; font-size: 28px; line-height: 1.3; }
   .s5 .grid .cite { font-size: 20px; margin-top: 6px; }
+  .s5 .qr { position: absolute; right: 120px; top: 470px; width: 300px; }
+  .s5 .qr img { display: block; width: 300px; height: 300px; }
+  .s5 .qr p { margin-top: 20px; font-size: 26px; font-weight: 700; }
+  .s5 .qr span { display: block; margin-top: 6px; font-size: 18px; font-weight: 400; color: var(--stone); white-space: nowrap; }
 
   /* 6 improved since 19 December */
   .s6 .text { top: 150px; width: 1680px; }
@@ -150,16 +152,8 @@
 </section>
 
 <section class="slide s4">
-  <div class="mark">Moreeb Shots</div>
-  <div class="text">
-    <h1>Working product, shown</h1>
-    <p class="body">Every clip is a real run on the live app.</p>
-  </div>
-  <div class="qr">
-    <img src="img/qr-driver.svg" alt="QR code for moreeb-shots.abuqamar.dev/driver">
-    <p>Try it on your phone<span>moreeb-shots.abuqamar.dev/driver</span></p>
-  </div>
-  <video class="demo" src="video/moreeb-shots-demo.mp4" poster="img/after.jpg" preload="auto" muted playsinline></video>
+  <video class="demo" src="video/moreeb-shots-demo.mp4" poster="img/video-first-frame.jpg" preload="auto" playsinline></video>
+  <div class="vmark">Video</div>
 </section>
 
 <section class="slide s5">
@@ -174,7 +168,10 @@
     <div><p class="big">51</p><p>photos processed by the AI</p><p class="cite">/admin, 22 Dec</p></div>
     <div><p class="big">66</p><p>organisations contacted</p><p class="cite">outreach sheet, Sent column, 22 Dec</p></div>
   </div>
-  <div class="phone side-phone"><img src="img/screen-ready.png" alt="Driver's photos ready"></div>
+  <div class="qr">
+    <img src="img/qr-driver.svg" alt="QR code for moreeb-shots.abuqamar.dev/driver">
+    <p>Try it on your phone<span>moreeb-shots.abuqamar.dev/driver</span></p>
+  </div>
 </section>
 
 <section class="slide s6">
@@ -222,11 +219,12 @@
 <script>
   // Presenting: open present.html (or deck.html#present). One slide at a time, scaled to the screen.
   // Right arrow, space, Page Down or a clicker go forward; left arrow or Page Up go back; F for full screen.
-  // The video on slide 4 starts by itself and stops when you leave the slide.
+  // Slide 4 is the demo video: it starts by itself when you reach it, with sound, and moves to slide 5 when it ends.
   (function () {
     if (location.hash !== "#present") return;
+    document.body.classList.add("presenting");
     const slides = [...document.querySelectorAll(".slide")];
-    let i = 0;
+    let i = 0, shown = -1;
     document.documentElement.style.cssText = "background:#000;overflow:hidden;height:100%";
     document.body.style.cssText = "margin:0;background:#000;overflow:hidden;height:100%";
     function fit() {
@@ -235,12 +233,19 @@
       show();
     }
     function show() {
+      if (shown === i) { slides.forEach((s, n) => (s.style.visibility = n === i ? "visible" : "hidden")); return; }
+      shown = i;
       slides.forEach((s, n) => {
         s.style.visibility = n === i ? "visible" : "hidden";
         const v = s.querySelector("video");
-        if (v) n === i ? (v.currentTime = 0, v.play().catch(() => {})) : v.pause();
+        if (!v) return;
+        if (n === i) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
       });
     }
+    slides.forEach((s, n) => {
+      const v = s.querySelector("video");
+      if (v) v.addEventListener("ended", () => { if (i === n) { i = Math.min(slides.length - 1, n + 1); show(); } });
+    });
     addEventListener("keydown", (e) => {
       if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) i = Math.min(slides.length - 1, i + 1);
       else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) i = Math.max(0, i - 1);
