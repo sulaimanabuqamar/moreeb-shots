@@ -1,0 +1,396 @@
+[
+ {
+  "file": "test/r018.jpg",
+  "source": "raw/w018.jpg",
+  "kind": "two white SUVs, target far up the slope",
+  "vehicles": 2,
+  "target": 2,
+  "target_xy": [
+   0.6924,
+   0.2082
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Nissan Patrol",
+  "added_plates": [
+   {
+    "vehicle": 1,
+    "plate": "DUBAI K 90321",
+    "px_wide": 55
+   },
+   {
+    "vehicle": 2,
+    "plate": "DUBAI A 47213",
+    "px_wide": 45
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/r023.jpg",
+  "source": "raw/w023.jpg",
+  "kind": "far, steep dune",
+  "vehicles": 2,
+  "target": 1,
+  "target_xy": [
+   0.6006,
+   0.7815
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [
+   {
+    "vehicle": 1,
+    "plate": "DUBAI A 47213",
+    "px_wide": 14
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/r026.jpg",
+  "source": "raw/w026.jpg",
+  "kind": "far, by the water",
+  "vehicles": 2,
+  "target": 1,
+  "target_xy": [
+   0.2533,
+   0.369
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "Black and red",
+  "model": "Dune buggy",
+  "added_plates": [],
+  "set": "final"
+ },
+ {
+  "file": "test/r031.jpg",
+  "source": "raw/w031.jpg",
+  "kind": "four jeeps, beach",
+  "vehicles": 4,
+  "target": 1,
+  "target_xy": [
+   0.2139,
+   0.4588
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "Orange",
+  "model": "Jeep Wrangler",
+  "added_plates": [
+   {
+    "vehicle": 1,
+    "plate": "DUBAI A 47213",
+    "px_wide": 42
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/r063.jpg",
+  "source": "raw/w063.jpg",
+  "kind": "through a windscreen",
+  "vehicles": 5,
+  "target": 4,
+  "target_xy": [
+   0.7516,
+   0.5726
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "Silver",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [],
+  "set": "final"
+ },
+ {
+  "file": "test/r068.jpg",
+  "source": "raw/w068.jpg",
+  "kind": "sunset dust, same colour cars",
+  "vehicles": 5,
+  "target": 5,
+  "target_xy": [
+   0.6968,
+   0.7087
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [
+   {
+    "vehicle": 3,
+    "plate": "DUBAI K 90321",
+    "px_wide": 20
+   },
+   {
+    "vehicle": 4,
+    "plate": "DUBAI B 58402",
+    "px_wide": 24
+   },
+   {
+    "vehicle": 5,
+    "plate": "DUBAI A 47213",
+    "px_wide": 48
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/r071.jpg",
+  "source": "raw/w071.jpg",
+  "kind": "three same colour, no plate on target",
+  "vehicles": 3,
+  "target": 3,
+  "target_xy": [
+   0.7097,
+   0.5093
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [
+   {
+    "vehicle": 2,
+    "plate": "DUBAI K 90321",
+    "px_wide": 12
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/r072.jpg",
+  "source": "raw/w072.jpg",
+  "kind": "sunset, same colour",
+  "vehicles": 3,
+  "target": 1,
+  "target_xy": [
+   0.5229,
+   0.5725
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [
+   {
+    "vehicle": 1,
+    "plate": "DUBAI A 47213",
+    "px_wide": 12
+   },
+   {
+    "vehicle": 2,
+    "plate": "DUBAI K 90321",
+    "px_wide": 18
+   },
+   {
+    "vehicle": 3,
+    "plate": "DUBAI B 58402",
+    "px_wide": 13
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/r073.jpg",
+  "source": "raw/w073.jpg",
+  "kind": "three same colour, from above the slope",
+  "vehicles": 3,
+  "target": 3,
+  "target_xy": [
+   0.7643,
+   0.6535
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [
+   {
+    "vehicle": 1,
+    "plate": "DUBAI K 90321",
+    "px_wide": 16
+   },
+   {
+    "vehicle": 2,
+    "plate": "DUBAI B 58402",
+    "px_wide": 24
+   },
+   {
+    "vehicle": 3,
+    "plate": "DUBAI A 47213",
+    "px_wide": 30
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/r074.jpg",
+  "source": "raw/w074.jpg",
+  "kind": "three same colour, close",
+  "vehicles": 3,
+  "target": 2,
+  "target_xy": [
+   0.6352,
+   0.6016
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [
+   {
+    "vehicle": 1,
+    "plate": "DUBAI K 90321",
+    "px_wide": 51
+   },
+   {
+    "vehicle": 2,
+    "plate": "DUBAI A 47213",
+    "px_wide": 24
+   },
+   {
+    "vehicle": 3,
+    "plate": "DUBAI B 58402",
+    "px_wide": 18
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/c02.jpg",
+  "source": "composite: background raw/w065.jpg, cars from raw/w065.jpg (mirrored)",
+  "kind": "composite, two identical cars, plates",
+  "vehicles": 2,
+  "target": "background car",
+  "target_xy": [
+   0.6177,
+   0.4945
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [
+   {
+    "vehicle": "background",
+    "plate": "DUBAI A 47213",
+    "px_wide": 18
+   },
+   {
+    "vehicle": "insert 1",
+    "plate": "DUBAI K 90321",
+    "px_wide": 14
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/c04.jpg",
+  "source": "composite: background raw/w052.jpg, cars from raw/w049.jpg",
+  "kind": "composite, small far car next to a truck",
+  "vehicles": 2,
+  "target": "insert 1",
+  "target_xy": [
+   0.2198,
+   0.6197
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [],
+  "set": "final"
+ },
+ {
+  "file": "test/c06.jpg",
+  "source": "composite: background raw/w000.jpg, cars from raw/w048.jpg",
+  "kind": "composite, plates on both",
+  "vehicles": 2,
+  "target": "background car",
+  "target_xy": [
+   0.4939,
+   0.3297
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "Teal",
+  "model": "Mercedes truck",
+  "added_plates": [
+   {
+    "vehicle": "background",
+    "plate": "DUBAI A 47213",
+    "px_wide": 106
+   },
+   {
+    "vehicle": "insert 1",
+    "plate": "DUBAI K 90321",
+    "px_wide": 34
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/c08.jpg",
+  "source": "composite: background raw/w054.jpg, cars from raw/w014.jpg",
+  "kind": "composite, van with plate and a far SUV",
+  "vehicles": 2,
+  "target": "background car",
+  "target_xy": [
+   0.4221,
+   0.5789
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "Silver",
+  "model": "Mercedes van",
+  "added_plates": [
+   {
+    "vehicle": "background",
+    "plate": "DUBAI A 47213",
+    "px_wide": 49
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/c11.jpg",
+  "source": "composite: background raw/w013.jpg, cars from raw/w054.jpg",
+  "kind": "composite, rally car with plate and a far van",
+  "vehicles": 2,
+  "target": "background car",
+  "target_xy": [
+   0.5182,
+   0.4562
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "Blue",
+  "model": "Volkswagen Touareg",
+  "added_plates": [
+   {
+    "vehicle": "background",
+    "plate": "DUBAI A 47213",
+    "px_wide": 89
+   },
+   {
+    "vehicle": "insert 1",
+    "plate": "DUBAI K 90321",
+    "px_wide": 14
+   }
+  ],
+  "set": "final"
+ },
+ {
+  "file": "test/c15.jpg",
+  "source": "composite: background raw/w058.jpg, cars from raw/w065.jpg (mirrored), raw/w014.jpg",
+  "kind": "composite, three white SUVs, no plates",
+  "vehicles": 3,
+  "target": "background car",
+  "target_xy": [
+   0.4923,
+   0.411
+  ],
+  "plate": "DUBAI A 47213",
+  "colour": "White",
+  "model": "Toyota Land Cruiser",
+  "added_plates": [
+   {
+    "vehicle": "insert 1",
+    "plate": "DUBAI K 90321",
+    "px_wide": 11
+   }
+  ],
+  "set": "final"
+ }
+]

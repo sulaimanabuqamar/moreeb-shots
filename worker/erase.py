@@ -311,8 +311,8 @@ def by_description(img, vs, colour, model, key):
     Two cars that could both fit = the photo is held: never show the driver someone else's car."""
     a = ask([
         {"type": "text", "text": "A photo taken on a desert dune. Every vehicle is outlined in yellow and numbered:"},
-        jpeg_block(numbered(img, vs)),
-        *closeups(img, vs, side=512),
+        jpeg_block(numbered(img, vs, 1024)),
+        *closeups(img, vs, side=384),
         {"type": "text", "text": (
             f'The customer says their car is: colour "{colour}", model "{model}".\n'
             "For each numbered vehicle, decide whether it could be that car. A vehicle could fit if its colour could be "

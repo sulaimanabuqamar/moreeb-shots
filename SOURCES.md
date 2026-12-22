@@ -110,3 +110,7 @@ Contributed By Grady Gaston Early |
 | raw/w101.jpg | [Liwa كيه - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Liwa_%D9%83%D9%8A%D9%87_-_panoramio.jpg) | CC BY 3.0 | greeeen2008 |
 | raw/w102.jpg | [Tropic of Cancer in the UAE.jpg](https://commons.wikimedia.org/wiki/File:Tropic_of_Cancer_in_the_UAE.jpg) | CC BY-SA 4.0 | Srk60 |
 | raw/w103.jpg | [صحرای ربع الخالی.jpg](https://commons.wikimedia.org/wiki/File:%D8%B5%D8%AD%D8%B1%D8%A7%DB%8C_%D8%B1%D8%A8%D8%B9_%D8%A7%D9%84%D8%AE%D8%A7%D9%84%DB%8C.jpg) | CC BY-SA 4.0 | <a href="//commons.wikimedia.org/w/index.php?title=User:%D8% |
+
+## Test set (test/, cases.json)
+
+r*.jpg are the raw photos above with every visible number plate covered by a made-up plate (listed per photo in cases.json, "added_plates"). c*.jpg are composites: a background photo with one or two cars cut from other photos above pasted in (sources in cases.json), again with made-up plates. The driver's made-up plate is DUBAI A 47213 in every case. 16 cases are "dev" and 16 are "final" (kept unseen until the final before-and-after run).
