@@ -263,36 +263,53 @@ def by_look(img, vs, refs, key):
     return pick(a, len(vs))
 
 
-def plate_crops(img, vs):
-    """Each vehicle's number plate cut out by the plate detector, enlarged and sharpened, so Claude reads it from a big,
-    clear cut-out instead of a few pixels in the whole photo. Returns [(vehicle index, [PIL images])]."""
+def plate_crops(img, vs, variants=False):
+    """Each vehicle's number plate cut out by the plate detector, enlarged and sharpened, so it is read from a big,
+    clear cut-out instead of a few pixels in the whole photo. A plate is given to the smallest vehicle box that holds
+    its centre, so a car detected twice, or a car behind another, does not get a second copy of the same plate.
+    Returns [(vehicle index, [PIL images])]; with variants, each plate comes as [sharpened, plain] pairs."""
     W, H = img.size
+    found = []  # (x0, y0, x1, y1) in pixels, from every vehicle's search
+    for v in vs:
+        for b in plates_on(img, v["box"]) or []:
+            box = (b[0] * W, b[1] * H, b[2] * W, b[3] * H)
+            if all(iou(box, f) < 0.5 for f in found):
+                found.append(box)
+    owner = {}
+    for box in found:
+        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        holders = [i for i, v in enumerate(vs) if v["box"][0] <= cx <= v["box"][2] and v["box"][1] <= cy <= v["box"][3]]
+        if holders:
+            i = min(holders, key=lambda k: (vs[k]["box"][2] - vs[k]["box"][0]) * (vs[k]["box"][3] - vs[k]["box"][1]))
+            owner.setdefault(i, []).append(box)
     out = []
-    for i, v in enumerate(vs):
-        boxes = plates_on(img, v["box"]) or []
-        bx0, by0, bx1, by1 = v["box"]
+    for i in sorted(owner):
         crops = []
-        for b in boxes:
-            x0, y0, x1, y1 = b[0] * W, b[1] * H, b[2] * W, b[3] * H
-            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-            if not (bx0 <= cx <= bx1 and by0 <= cy <= by1):
-                continue  # a plate seen through the box but belonging to another car
+        for x0, y0, x1, y1 in owner[i][:2]:
             pw, ph = x1 - x0, y1 - y0
             c = img.crop((max(0, int(x0 - pw * 0.25)), max(0, int(y0 - ph * 0.5)), min(W, int(x1 + pw * 0.25)), min(H, int(y1 + ph * 0.5))))
             s = min(6.0, 640 / max(1, c.width))
             if s > 1:
                 c = c.resize((round(c.width * s), round(c.height * s)), Image.LANCZOS)
-            c = ImageOps.autocontrast(c, cutoff=1).filter(ImageFilter.UnsharpMask(radius=2, percent=160, threshold=2))
-            crops.append(c)
-        if crops:
-            out.append((i, crops[:2]))
+            sharp = ImageOps.autocontrast(c, cutoff=1).filter(ImageFilter.UnsharpMask(radius=2, percent=160, threshold=2))
+            crops.append([sharp, c] if variants else sharp)
+        out.append((i, crops))
     return out
+
+
+def iou(a, b):
+    ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / u if u > 0 else 0.0
 
 
 # ---------- number plates read on the runner (no AI service, no cost) ----------
 # fast-plate-ocr (MIT), a small ONNX model trained on plates from many countries, reads each plate cut-out.
 OCR_MODEL = os.environ.get("OCR_MODEL", "cct-s-v2-global-model")
 OCR_MIN = float(os.environ.get("OCR_MIN", "0.6"))
+OCR_EXACT = float(os.environ.get("OCR_EXACT", "0.5"))  # a read of the whole plate, code and digits, may be a little less sure
 OCR_NET = None
 
 
@@ -324,20 +341,26 @@ def reads_of(img, vs):
     if not net:
         return {}
     out = {}
-    for i, crops in plate_crops(img, vs):
-        for c in crops:
-            g = np.ascontiguousarray(np.asarray(c.convert("RGB")))
-            if getattr(getattr(net, "config", None), "image_color_mode", "rgb") == "grayscale":
-                g = np.asarray(c.convert("L"))[:, :, None]
-            try:
-                pr = net.run(g, return_confidence=True)[0]
-            except Exception as e:
-                log(f"  plate read failed: {e}")
-                continue
-            text = re.sub(r"[^A-Z0-9]", "", str(getattr(pr, "plate", "")).upper())
-            probs = getattr(pr, "char_probs", None)
-            conf = float(np.min(probs[: len(text)])) if probs is not None and len(text) else 0.0
-            out.setdefault(i, []).append((text, round(conf, 3)))
+    for i, plates in plate_crops(img, vs, variants=True):
+        for pair in plates:
+            best = None
+            for c in pair:  # the sharpened cut-out and the plain one; the surer read wins
+                if getattr(getattr(net, "config", None), "image_color_mode", "rgb") == "grayscale":
+                    g = np.asarray(c.convert("L"))[:, :, None]
+                else:
+                    g = np.ascontiguousarray(np.asarray(c.convert("RGB")))
+                try:
+                    pr = net.run(g, return_confidence=True)[0]
+                except Exception as e:
+                    log(f"  plate read failed: {e}")
+                    continue
+                text = re.sub(r"[^A-Z0-9]", "", str(getattr(pr, "plate", "")).upper())
+                probs = getattr(pr, "char_probs", None)
+                conf = float(np.min(probs[: len(text)])) if probs is not None and len(text) else 0.0
+                if best is None or conf > best[1]:
+                    best = (text, round(conf, 3))
+            if best:
+                out.setdefault(i, []).append(best)
     return out
 
 
@@ -353,7 +376,8 @@ def by_plate_read(img, vs, plate):
         for text, conf in rs:
             d = "".join(re.findall(r"\d", text))
             letters = re.sub(r"\d", "", text)
-            if digits in d and len(d) <= len(digits) + 1 and conf >= OCR_MIN and (not code or not letters or code in letters):
+            exact = bool(code) and text == code + digits  # every character of the driver's plate, in order
+            if digits in d and len(d) <= len(digits) + 1 and (conf >= OCR_MIN or (exact and conf >= OCR_EXACT)) and (not code or not letters or code in letters):
                 hits.add(i)
     log(f"  plate read: {{{', '.join(f'{i + 1}: {rs}' for i, rs in reads.items())}}} -> {'car ' + str(next(iter(hits)) + 1) if len(hits) == 1 else 'no decision'}")
     return (next(iter(hits)) if len(hits) == 1 else None), reads
