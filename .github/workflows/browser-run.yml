@@ -1,0 +1,38 @@
+# Runs one browser script against the live site on a GitHub runner (keeps heavy browser work off the team's laptops).
+# By hand only: Actions > Browser run > Run workflow, e.g. script "scripts/stage-check.mjs", or "scripts/record-demo.mjs out".
+name: Browser run
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Script to run, e.g. scripts/stage-check.mjs"
+        required: true
+      args:
+        description: "Arguments (an output folder is uploaded if the script writes to out/)"
+        required: false
+        default: "out"
+      browsers:
+        description: "Playwright browsers to install"
+        required: false
+        default: "chromium webkit"
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ inputs.browsers }}
+      - run: mkdir -p out && node ${{ inputs.script }} ${{ inputs.args }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out
+          path: out
+          retention-days: 3
