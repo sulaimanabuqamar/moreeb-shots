@@ -2,6 +2,7 @@
 // Writes work/manifest.json: one entry per claim code, with the driver's plate and the photos.
 import { get, list } from "@vercel/blob";
 import { mkdir, writeFile } from "node:fs/promises";
+import { createHmac } from "node:crypto";
 
 const WORK = process.env.WORK_DIR || "work";
 const ONLY = process.env.ONLY_CODE || ""; // optional: process one claim code (for a demo run)
@@ -58,6 +59,24 @@ for (const [code, list_] of byCode) {
   }
   const plate = JSON.parse((await bytes(`plates/${code}.json`))?.toString("utf8") || "{}").plate || "";
   manifest.push({ code, plate, removeOthers: rec.removeOthers !== false, photos: items });
+}
+// The colour and model each driver typed (asked from the app, which keeps them in its database). Used only when the
+// plate can't be read and exactly one car in the photo fits the description. Missing = that step is skipped.
+const SITE = process.env.SITE || "https://moreeb-shots.abuqamar.dev";
+if (manifest.length && process.env.BLOB_READ_WRITE_TOKEN) {
+  try {
+    const token = createHmac("sha256", process.env.BLOB_READ_WRITE_TOKEN).update("moreeb-worker-v1").digest("hex");
+    const r = await fetch(`${SITE}/api/worker/cars`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token, codes: manifest.map((m) => m.code) }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const cars = r.ok ? (await r.json()).cars || {} : {};
+    for (const m of manifest) if (cars[m.code]) Object.assign(m, { colour: cars[m.code].colour, model: cars[m.code].model });
+  } catch (e) {
+    console.log(`pull: no car descriptions (${e.message})`);
+  }
 }
 // Drone shots: uploaded without a code, to be filed by plate. Needs today's plates (each deletes itself after 3 days).
 const UNSORTED = /^unsorted\/(P-[A-Z0-9]{6})\/([a-z0-9]{10})\/full\.jpg$/;
