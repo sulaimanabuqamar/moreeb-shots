@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Moreeb Shots, Team Celestial, Tatweer Hackathon Edition 2</title>
+<title>Moreeb Shots, Team Celestial, Tatweer Hackathon Edition 2 final</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
-  /* The app's own look: white page, desert palette (src/app/globals.css), Archivo. One idea per slide. */
+  /* The app's own look: white page, desert palette (src/app/globals.css), Archivo.
+     One slide per line of the demo-day rubric (organisers' email, 22 Dec 2026). */
   :root { --white: #ffffff; --sand: #dcc7a4; --sand-soft: #f0e7d8; --char: #262320; --stone: #6f6860; --line: #e4dacb; }
   @page { size: 1920px 1080px; margin: 0; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -14,189 +15,210 @@
   .slide { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--white); break-after: page; }
   .slide:last-child { break-after: auto; }
   h1 { font-weight: 800; font-variation-settings: "wdth" 125; font-size: 80px; line-height: 1; letter-spacing: -0.02em; }
-  .body { margin-top: 44px; font-size: 36px; line-height: 1.38; max-width: 26ch; }
+  .body { margin-top: 40px; font-size: 36px; line-height: 1.38; max-width: 30ch; }
   .mark { position: absolute; top: 64px; right: 96px; font-weight: 800; font-variation-settings: "wdth" 125; font-size: 26px; }
-  .src { position: absolute; left: 120px; bottom: 52px; font-size: 18px; line-height: 1.45; color: var(--stone); max-width: 1600px; }
-  .text { position: absolute; left: 120px; top: 170px; width: 860px; }
-  .s5 h1, .s7 h1 { font-size: 72px; }
+  .text { position: absolute; left: 120px; top: 170px; width: 900px; }
   .big { font-weight: 800; font-variation-settings: "wdth" 125; line-height: 0.9; letter-spacing: -0.02em; }
-  .note { margin-top: 20px; font-size: 28px; color: var(--stone); }
+  .cite { margin-top: 14px; font-size: 22px; color: var(--stone); }
   .phone { position: relative; flex: none; width: 300px; height: 660px; padding: 44px 10px 10px; background: #1b1918; border-radius: 52px; }
   .phone::before { content: ""; position: absolute; inset: 10px; border-radius: 42px; background: var(--white); }
   .phone img { position: relative; display: block; width: 280px; height: 606px; border-radius: 0 0 42px 42px; }
   .phone::after { content: ""; position: absolute; top: 20px; left: 50%; width: 76px; height: 22px; margin-left: -38px; border-radius: 11px; background: #000; }
   .side-phone { position: absolute; right: 120px; top: 210px; }
 
-  /* 1 · the problem */
-  .s1 .photo { position: absolute; top: 0; right: 0; width: 900px; height: 1080px; object-fit: cover; object-position: 38% 50%; }
+  /* 1 the solution */
+  .s1 .photo { position: absolute; top: 0; right: 0; width: 840px; height: 1080px; object-fit: cover; object-position: 38% 50%; }
   .s1 .mark { right: auto; left: 120px; }
-  .s1 .text { top: 200px; width: 880px; }
-  .s1 h1 { font-size: 64px; }
-  .s1 .src { max-width: 760px; }
+  .s1 .text { top: 300px; width: 900px; }
+  .s1 .body { font-size: 42px; max-width: 26ch; }
 
-  /* 2 · asking from the car */
-  .s2 .phones { position: absolute; top: 210px; right: 120px; display: flex; gap: 28px; }
-  .s2 .text { width: 720px; top: 240px; }
-  .s2 h1 { font-size: 54px; }
+  /* 2 the problem */
+  .s2 .text { top: 170px; width: 820px; }
+  .s2 .nums { position: absolute; left: 1020px; top: 250px; width: 800px; }
+  .s2 .nums .big { font-size: 132px; white-space: nowrap; }
+  .s2 .nums .what { margin-top: 18px; font-size: 32px; line-height: 1.3; }
+  .s2 .nums .two { margin-top: 90px; }
+  .s2 .nums .two .big { font-size: 80px; }
 
-  /* 3 · AI erases the other cars */
+  /* 3 why ours */
   .s3 .text { width: 1680px; top: 150px; }
-  .s3 h1 { font-size: 68px; max-width: 28ch; }
-  .s3 .body { max-width: 56ch; margin-top: 32px; }
-  .s3 .pair { position: absolute; left: 120px; right: 120px; top: 420px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
-  .s3 .pair img { display: block; width: 100%; height: 480px; object-fit: cover; border-radius: 20px; }
-  .s3 .pair figcaption { margin-top: 12px; font-size: 24px; color: var(--stone); }
+  .s3 .cols { position: absolute; left: 120px; right: 120px; top: 440px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 96px; }
+  .s3 h2 { font-size: 30px; font-weight: 700; padding-bottom: 18px; border-bottom: 3px solid var(--char); }
+  .s3 .cols div:first-child h2 { border-color: var(--line); color: var(--stone); }
+  .s3 li { list-style: none; font-size: 30px; line-height: 1.35; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .s3 .them li { color: var(--stone); }
 
-  /* 4 · proof */
-  .s4 .text { top: 230px; }
-  .s4 .funnel { position: absolute; left: 1040px; top: 222px; width: 760px; }
-  .s4 .row { display: grid; grid-template-columns: 96px 1fr; align-items: center; column-gap: 24px; }
-  .s4 .row + .row { margin-top: 64px; }
-  .s4 .n { font-weight: 800; font-variation-settings: "wdth" 125; font-size: 72px; line-height: 1; text-align: right; }
-  .s4 .bar { height: 22px; background: var(--sand); border-radius: 11px; }
-  .s4 .row:last-child .bar { background: var(--char); }
-  .s4 .label { grid-column: 2; margin-top: 12px; font-size: 25px; color: var(--stone); }
+  /* 4 working product */
+  .s4 .text { top: 150px; width: 1100px; }
+  .s4 .pair { position: absolute; left: 120px; top: 470px; display: grid; grid-template-columns: 560px 560px; column-gap: 32px; }
+  .s4 .pair img { display: block; width: 560px; height: 400px; object-fit: cover; border-radius: 18px; }
+  .s4 .pair figcaption { margin-top: 12px; font-size: 24px; color: var(--stone); }
+  .s4 .qr { position: absolute; right: 150px; top: 330px; width: 400px; text-align: center; }
+  .s4 .qr img { display: block; width: 400px; height: 400px; }
+  .s4 .qr p { margin-top: 26px; font-size: 30px; font-weight: 700; }
+  .s4 .qr span { display: block; margin-top: 6px; font-size: 22px; font-weight: 400; color: var(--stone); }
 
-  /* 5 · the photographer's share */
-  .s5 .text { top: 200px; width: 1100px; }
-  .s5 .money { position: absolute; left: 120px; top: 590px; width: 740px; }
-  .s5 .money .big { font-size: 150px; white-space: nowrap; }
-  .s5 .split { display: flex; height: 72px; margin-top: 56px; border-radius: 14px; overflow: hidden; }
-  .s5 .split div { display: flex; align-items: center; padding: 0 24px; font-size: 25px; font-weight: 600; }
-  .s5 .split .p { flex: 20; background: var(--char); color: var(--white); }
-  .s5 .split .a { flex: 5; background: var(--sand-soft); color: var(--char); }
+  /* 5 real users and results */
+  .s5 .text { top: 170px; width: 1200px; }
+  .s5 .grid { position: absolute; left: 120px; top: 470px; width: 1180px; display: grid; grid-template-columns: 1fr 1fr; row-gap: 64px; column-gap: 60px; }
+  .s5 .grid .big { font-size: 112px; }
+  .s5 .grid p { margin-top: 14px; font-size: 28px; line-height: 1.3; }
+  .s5 .grid .cite { font-size: 20px; margin-top: 6px; }
 
-  /* 6 · drone pilots */
-  .s6 .text { width: 1340px; top: 380px; }
-  .s6 h1 { font-size: 96px; }
-  .s6 .body { max-width: 36ch; margin-top: 56px; }
+  /* 6 improved since 19 December */
+  .s6 .text { top: 150px; width: 1680px; }
+  .s6 table { position: absolute; left: 120px; right: 120px; top: 330px; width: 1680px; border-collapse: collapse; }
+  .s6 td { font-size: 29px; line-height: 1.3; padding: 22px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .s6 td:first-child { width: 760px; font-weight: 700; padding-right: 48px; }
+  .s6 td:last-child { color: var(--char); }
+  .s6 tr:first-child td { border-top: 3px solid var(--char); }
 
-  /* 7 · it keeps running */
-  .s7 .text { top: 380px; }
-  .s7 .body { max-width: 34ch; }
-  .s7 .cost { position: absolute; left: 1060px; top: 420px; width: 740px; }
-  .s7 .cost .big { font-size: 140px; white-space: nowrap; }
+  /* 7 how it runs and who pays */
+  .s7 .text { top: 170px; width: 1150px; }
+  .s7 .money { position: absolute; left: 120px; top: 560px; width: 1100px; }
+  .s7 .money .big { font-size: 140px; white-space: nowrap; }
+  .s7 .split { display: flex; height: 72px; margin-top: 40px; border-radius: 14px; overflow: hidden; width: 740px; }
+  .s7 .split div { display: flex; align-items: center; padding: 0 24px; font-size: 25px; font-weight: 600; }
+  .s7 .split .p { flex: 20; background: var(--char); color: var(--white); }
+  .s7 .split .a { flex: 5; background: var(--sand-soft); color: var(--char); }
+  .s7 .cost { margin-top: 56px; font-size: 32px; line-height: 1.35; max-width: 34ch; }
+  .s7 .cost b { font-weight: 800; }
 
-  /* 8 · team */
-  .s8 h1 { position: absolute; left: 120px; top: 150px; font-size: 112px; }
-  .s8 .track { position: absolute; left: 120px; top: 290px; font-size: 30px; color: var(--stone); }
-  .s8 .people { position: absolute; left: 120px; right: 120px; top: 380px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 80px; }
-  .s8 .person { display: flex; align-items: center; gap: 44px; }
-  .s8 .person img { display: block; width: 300px; height: 300px; border-radius: 50%; object-fit: cover; background: var(--sand-soft); flex: none; }
-  .s8 .name { font-weight: 800; font-variation-settings: "wdth" 110; font-size: 40px; line-height: 1.05; white-space: nowrap; }
-  .s8 .role { margin-top: 14px; font-size: 30px; color: var(--stone); }
-  .s8 .links { position: absolute; left: 120px; right: 120px; top: 760px; display: grid; grid-template-columns: 200px 1fr 1fr; column-gap: 48px; align-items: center; padding-top: 40px; border-top: 2px solid var(--line); }
-  .s8 .links .qr { display: block; width: 200px; height: 200px; }
-  .s8 .links p { font-size: 32px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
-  .s8 .links span { display: block; font-size: 25px; font-weight: 400; color: var(--stone); margin-bottom: 10px; }
+  /* 8 next steps */
+  .s8 .text { top: 170px; width: 1680px; }
+  .s8 .steps { position: absolute; left: 120px; right: 120px; top: 390px; }
+  .s8 .step { display: grid; grid-template-columns: 420px 1fr; column-gap: 60px; padding: 34px 0; border-top: 1px solid var(--line); }
+  .s8 .step:first-child { border-top: 3px solid var(--char); }
+  .s8 .when { font-size: 34px; font-weight: 800; font-variation-settings: "wdth" 125; }
+  .s8 .what { font-size: 32px; line-height: 1.35; }
+  .s8 .links { position: absolute; left: 120px; bottom: 70px; font-size: 26px; color: var(--stone); }
 </style>
 </head>
 <body>
 
-<!-- 1 · The problem -->
 <section class="slide s1">
   <div class="mark">Moreeb Shots</div>
-  <img class="photo" src="img/liwa.jpg" alt="A 4x4 climbing a dune in Liwa">
   <div class="text">
-    <h1>A climb with no photo<br>to take home</h1>
-    <p class="body">Liwa drew more than 700,000 visitors in 23 days last winter. We found no service there that sells drivers a photo of their climb.</p>
+    <h1>The solution</h1>
+    <p class="body">Drivers at Tal Moreeb book a young local photographer from their car. AI keeps their car in every photo and erases the rest.</p>
   </div>
+  <img class="photo" src="img/liwa.jpg" alt="Cars on the dunes at Liwa">
 </section>
 
-<!-- 2 · How it works: asking from the car -->
 <section class="slide s2">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>A photographer,<br>booked from the car</h1>
-    <p class="body">A young local on duty accepts, and only then sees the plate to find the car.</p>
+    <h1>The problem in Al&nbsp;Dhafra</h1>
+    <p class="body">Drivers who climb Tal Moreeb leave with no photo of their own car. We found no service there selling one.</p>
   </div>
-  <div class="phones">
-    <div class="phone"><img src="img/screen-request.png" alt="Driver asks for a photographer"></div>
-    <div class="phone"><img src="img/screen-plate.png" alt="Photographer accepts and sees the plate"></div>
-    <div class="phone"><img src="img/screen-ready.png" alt="Driver follows each step"></div>
+  <div class="nums">
+    <p class="big">700,000+</p>
+    <p class="what">visitors in 23 days at last year's Liwa festival</p>
+    <p class="cite">Abu Dhabi Media Office, Liwa 2026 highlights</p>
+    <div class="two">
+      <p class="big">11 Dec to 2 Jan</p>
+      <p class="what">this season's festival, running now</p>
+      <p class="cite">Khaleej Times, festival announcement</p>
+    </div>
   </div>
 </section>
 
-<!-- 3 · How it works: AI erases the other cars -->
 <section class="slide s3">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>Other cars, erased by AI</h1>
-    <p class="body">The driver's car is found by plate, or by look when the plate can't be read. Photos are ready in about two minutes.</p>
+    <h1>Why ours answers it</h1>
+    <p class="body" style="max-width:60ch">Others find your photo by a number or ask you to erase by hand. Ours books the shot and cleans it for you.</p>
   </div>
-  <div class="pair">
-    <figure><img src="img/before.jpg" alt="Photo as shot, two cars"><figcaption>As shot</figcaption></figure>
-    <figure><img src="img/after.png" alt="Photo the driver gets, other car erased"><figcaption>What the driver gets</figcaption></figure>
+  <div class="cols">
+    <div class="them">
+      <h2>What exists</h2>
+      <ul>
+        <li>FindMyShots and 9pic: event photographers shoot, you search by bib or car number</li>
+        <li>Magic Eraser: you erase other cars yourself, photo by photo</li>
+        <li>At Tal Moreeb we found no service selling drivers their climb</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Moreeb Shots</h2>
+      <ul>
+        <li>Booked from the car, and the driver agrees before any photo is taken</li>
+        <li>AI finds the car by its plate and erases every other car</li>
+        <li>A young local photographer keeps AED 20 of AED 25</li>
+      </ul>
+    </div>
   </div>
 </section>
 
-<!-- 4 · Proof -->
 <section class="slide s4">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>8 testers outside the team</h1>
-    <p class="body">All 5 who rated Moreeb Shots gave it 5 out of 5. One tester's photo was ready 103 seconds after upload.</p>
+    <h1>Working product, shown</h1>
+    <p class="body" style="max-width:44ch">Live on stage: a DJI Neo shoots two RC cars, and the app erases the car that isn't ours.</p>
   </div>
-  <div class="funnel">
-    <div class="row"><div class="n">8</div><div class="bar" style="width:100%"></div><div class="label">signed up</div></div>
-    <div class="row"><div class="n">5</div><div class="bar" style="width:62.5%"></div><div class="label">uploaded photos as the photographer</div></div>
-    <div class="row"><div class="n">3</div><div class="bar" style="width:37.5%"></div><div class="label">got their own photo back, processed</div></div>
-    <div class="row"><div class="n">1</div><div class="bar" style="width:12.5%"></div><div class="label">bought and downloaded</div></div>
+  <div class="pair">
+    <figure><img src="img/before.jpg" alt="Two cars on the dune, as taken"><figcaption>As taken</figcaption></figure>
+    <figure><img src="img/after.jpg" alt="Only the driver's car left"><figcaption>What the driver gets</figcaption></figure>
+  </div>
+  <div class="qr">
+    <img src="img/qr-driver.svg" alt="QR code for moreeb-shots.abuqamar.dev/driver">
+    <p>Try it on your phone<span>moreeb-shots.abuqamar.dev/driver</span></p>
   </div>
 </section>
 
-<!-- 5 · Who in Al Dhafra gains -->
 <section class="slide s5">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>AED 20 to a young local photographer</h1>
-    <p class="body">Photographers wait on duty at the foot of the dune and take requests on their phone.</p>
+    <h1>Real users and results</h1>
+    <p class="body" style="max-width:44ch">Tested on the live site by people outside the team, and measured by the app itself.</p>
   </div>
-  <div class="money">
-    <div class="big">AED 20</div>
-    <div class="note">of every AED 25 photo, in the app's demo pricing</div>
-    <div class="split"><div class="p">Photographer AED 20</div><div class="a">AED 5</div></div>
+  <div class="grid">
+    <div><p class="big">9</p><p>testers outside the team</p><p class="cite">npm run proof, 22 Dec</p></div>
+    <div><p class="big">5 of 5</p><p>from all 5 testers who rated it</p><p class="cite">npm run proof, 22 Dec</p></div>
+    <div><p class="big">51</p><p>photos processed by the AI</p><p class="cite">/admin, 22 Dec</p></div>
+    <div><p class="big">0</p><p>testers who hit an error</p><p class="cite">npm run proof, 22 Dec</p></div>
   </div>
-  <div class="phone side-phone"><img src="img/screen-duty.png" alt="Photographer on duty, waiting for requests"></div>
+  <div class="phone side-phone"><img src="img/screen-ready.png" alt="Driver's photos ready"></div>
 </section>
 
-<!-- 6 · Who in Al Dhafra gains: drone pilots -->
 <section class="slide s6">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>Drone pilots earn too</h1>
-    <p class="body">They upload a whole flight with no codes. AI reads the plates and files each shot under every matching driver.</p>
+    <h1>Improved since 19 December</h1>
   </div>
-  <div class="phone side-phone"><img src="img/screen-drone.png" alt="Drone shots picked, ready to upload"></div>
+  <table>
+    <tr><td>Faster photo processing</td><td>4 drone-size photos ready in 86 s, down from 123 s</td></tr>
+    <tr><td>Two-car photos no longer dropped</td><td>2 of 2 photos shown in 38 s, where the same upload showed 1 of 2 that morning</td></tr>
+    <tr><td>Full 12 MP drone photos</td><td>4 photos at 4000 × 3000 uploaded in 16 s</td></tr>
+    <tr><td>Apple Pay checkout, Stripe test mode</td><td>Built and deployed on 22 Dec; the photographer's screen shows each sale</td></tr>
+    <tr><td>Plates for the stage cars</td><td>A 47 and K 90, letters 3.5 cm tall, on front, back and roof</td></tr>
+  </table>
 </section>
 
-<!-- 7 · How it keeps running -->
 <section class="slide s7">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>3 fils of AI per photo</h1>
-    <p class="body">Cheap enough to keep running after the festival. Measured over the 40 photos processed by 18 Dec.</p>
+    <h1>How it runs and who pays</h1>
+    <p class="body" style="max-width:40ch">The driver pays per photo. Photographers wait at a booth at the foot of the dune.</p>
   </div>
-  <div class="cost">
-    <div class="big">AED 0.03</div>
-    <div class="note">AI cost per photo</div>
+  <div class="money">
+    <p class="big">AED 25</p>
+    <div class="split"><div class="p">Photographer AED 20</div><div class="a">AED 5</div></div>
+    <p class="cost"><b>AED 0.035</b> of AI per photo, measured over 51 photos on 22 Dec</p>
   </div>
+  <div class="phone side-phone"><img src="img/screen-duty.png" alt="Photographer on duty, taking requests"></div>
 </section>
 
-<!-- 8 · Team -->
 <section class="slide s8">
   <div class="mark">Moreeb Shots</div>
-  <h1>Team Celestial</h1>
-  <p class="track">Tatweer Hackathon Edition 2, Al Dhafra. Track 2: Community.</p>
-  <div class="people">
-    <div class="person"><img src="../team/sulaiman.png" alt="Sulaiman AbuQamar"><div><div class="name">Sulaiman AbuQamar</div><div class="role">Team lead, built the app</div></div></div>
-    <div class="person"><img src="../team/luna.png" alt="Luna El Mabsout"><div><div class="name">Luna El Mabsout</div><div class="role">User testing and outreach</div></div></div>
+  <div class="text">
+    <h1>Next steps in Al Dhafra</h1>
   </div>
-  <div class="links">
-    <img class="qr" src="img/qr.svg" alt="QR code for moreeb-shots.abuqamar.dev">
-    <p><span>Try it on a phone</span>moreeb-shots.abuqamar.dev</p>
-    <p><span>Code, tests and video</span>github.com/sulaimanabuqamar/moreeb-shots</p>
+  <div class="steps">
+    <div class="step"><p class="when">This festival</p><p class="what">Ask the Liwa Village partnerships desk for a trial booth at the foot of Tal Moreeb, before 2 January</p></div>
+    <div class="step"><p class="when">Local photographers</p><p class="what">Recruit young photographers and drone pilots from Al Dhafra, starting with HCT Madinat Zayed</p></div>
+    <div class="step"><p class="when">Next season</p><p class="what">Real payments, the app in Arabic, and the other dune events across Al Dhafra</p></div>
   </div>
+  <p class="links">Team Celestial, Track 2: Community. moreeb-shots.abuqamar.dev</p>
 </section>
 
 </body>

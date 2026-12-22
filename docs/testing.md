@@ -1,6 +1,6 @@
 # Testing with real people
 
-Generated 18 Dec 2026, 11:04 (UAE time) by `npm run proof` from the live beta database.
+Generated 22 Dec 2026, 15:10 (UAE time) by `npm run proof` from the live beta database.
 Only people outside the team are counted: phones the team opened with `?t=internal` are left out.
 No names, emails, number plates or codes appear here. "Steps reached" follows the driver's path; "used photographer side" says whether the tester also uploaded photos. Free text is shown as the tester wrote it, with emails, long numbers and anything that looks like a plate removed.
 
@@ -10,16 +10,16 @@ How a test works: one person on one phone gets a code with their plate, switches
 
 | | |
 |---|---|
-| Testers outside the team | 8 |
-| Who they are | I drive the dunes: 1; Other: 3; not answered: 3; I visit Liwa or Tal Moreeb: 1 |
-| From Al Dhafra | 1 yes, 4 no, 3 not answered |
-| Reached "Signed up" | 8 of 8 |
-| Reached "Got a code" | 3 of 8 |
-| Reached "Photos uploaded" | 3 of 8 |
-| Reached "Photo processed" | 3 of 8 |
-| Reached "Saw their photos" | 1 of 8 |
-| Reached "Bought (demo)" | 1 of 8 |
-| Reached "Downloaded" | 1 of 8 |
+| Testers outside the team | 9 |
+| Who they are | I drive the dunes: 1; Other: 3; not answered: 4; I visit Liwa or Tal Moreeb: 1 |
+| From Al Dhafra | 1 yes, 4 no, 4 not answered |
+| Reached "Signed up" | 9 of 9 |
+| Reached "Got a code" | 3 of 9 |
+| Reached "Photos uploaded" | 3 of 9 |
+| Reached "Photo processed" | 3 of 9 |
+| Reached "Saw their photos" | 1 of 9 |
+| Reached "Bought (demo)" | 1 of 9 |
+| Reached "Downloaded" | 1 of 9 |
 | Upload to photo on screen | median 103 s, fastest 103 s, slowest 103 s (1 testers) |
 | Average rating | 5.0 of 5 (5 ratings) |
 | Testers who hit an error | 0 |
@@ -36,6 +36,7 @@ How a test works: one person on one phone gets a code with their plate, switches
 | Tester 6 | I visit Liwa or Tal Moreeb | No | 2026-12-15 | Yes | 1 of 7: Signed up |  |  | No | 5 |  |  | 0 |
 | Tester 7 | not answered | not answered | 2026-12-15 | No | 1 of 7: Signed up |  |  | No |  |  |  | 0 |
 | Tester 8 | not answered | not answered | 2026-12-16 | No | 1 of 7: Signed up |  |  | No |  |  |  | 0 |
+| Tester 9 | not answered | not answered | 2026-12-21 | No | 1 of 7: Signed up |  |  | No |  |  |  | 0 |
 
 The same table is in [testing-anonymous.csv](testing-anonymous.csv).
 
