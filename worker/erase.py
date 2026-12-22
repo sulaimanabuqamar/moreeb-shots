@@ -1,0 +1,559 @@
+"""Overnight job, step 2 of 3.
+
+For every photo waiting for a claim code:
+  1. find every vehicle and its outline (Mask R-CNN, torchvision, open source),
+  2. ask Claude which numbered vehicle is the customer's car: first by the number plate the driver gave,
+     then, for angles where the plate can't be read, by comparing with the shots where it could,
+  3. erase every other vehicle with LaMa (open source) and fill in the sand.
+     If the plate can't be read: again from large, sharp cut-outs of each plate; then by look; then by the colour and
+     model the driver typed, but only when exactly one car could fit.
+A photo where the customer's car can't be picked with confidence is held back, never shown.
+
+Reads  WORK/manifest.json (from pull.mjs)
+Writes WORK/out/<code>/<id>__<pid>.jpg and WORK/results.json (for push.mjs)
+"""
+import base64
+import io
+import json
+import os
+import re
+import sys
+
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+import torchvision
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from torchvision.models.detection import MaskRCNN_ResNet50_FPN_V2_Weights, maskrcnn_resnet50_fpn_v2
+
+WORK = os.environ.get("WORK_DIR", "work")
+LAMA = os.environ.get("LAMA_MODEL", "models/big-lama.pt")
+MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
+VEHICLES = {3: "car", 4: "motorcycle", 6: "bus", 8: "truck"}  # COCO labels
+MIN_SCORE = 0.5
+MAX_REFS = 3
+# LaMa runs on each erased region shrunk to at most this many pixels on its long side (CPU time grows with area:
+# 1024 took ~17 s per photo on the GitHub runner, 22 Dec). The fill is scaled back up and pasted inside the mask only.
+LAMA_MAX = int(os.environ.get("LAMA_MAX", "1024"))
+# Claude calls per photo (tokens and time), reported to /admin so the cost per photo can be shown.
+USAGE = {}
+USAGE_LOCK = threading.Lock()
+# Claude questions for different photos are asked at the same time (stage demo: 3-5 photos in one pass).
+PARALLEL = int(os.environ.get("CLAUDE_PARALLEL", "6"))
+# Number plates, for "Hide my plate" on shared photos: open-image-models (MIT), YOLOv9 plate detector, ONNX.
+PLATE_MODEL = os.environ.get("PLATE_MODEL", "yolo-v9-t-640-license-plate-end2end")
+PLATE_CONF = float(os.environ.get("PLATE_CONF", "0.3"))
+
+torch.set_grad_enabled(False)
+torch.set_num_threads(max(1, os.cpu_count() or 1))
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# ---------- vehicles ----------
+def iou(a, b):
+    x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0, x1 - x0) * max(0, y1 - y0)
+    ua = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / ua if ua > 0 else 0
+
+
+DET = None
+
+
+def vehicles(img):
+    """Every vehicle in the photo: box, outline mask, score. Numbered left to right."""
+    global DET
+    if DET is None:
+        DET = maskrcnn_resnet50_fpn_v2(weights=MaskRCNN_ResNet50_FPN_V2_Weights.DEFAULT).eval()
+    out = DET([torchvision.transforms.functional.to_tensor(img)])[0]
+    found = []
+    for b, l, s, m in zip(out["boxes"], out["labels"], out["scores"], out["masks"]):
+        if int(l) in VEHICLES and float(s) >= MIN_SCORE:
+            found.append({"box": [float(v) for v in b], "mask": (m[0] > 0.5).numpy(), "score": float(s)})
+    keep = []  # the same vehicle can come back as both "car" and "truck"
+    for v in sorted(found, key=lambda v: -v["score"]):
+        if all(iou(v["box"], k["box"]) < 0.7 for k in keep):
+            keep.append(v)
+    keep.sort(key=lambda v: (v["box"][0] + v["box"][2]) / 2)
+    return keep
+
+
+def numbered(img, vs, max_side=1568):
+    """A copy for Claude with every vehicle outlined and numbered 1, 2, 3..."""
+    s = min(1.0, max_side / max(img.size))
+    im = img.resize((round(img.width * s), round(img.height * s))) if s < 1 else img.copy()
+    d = ImageDraw.Draw(im)
+    lw = max(3, round(max(im.size) / 300))
+    fs = max(22, round(max(im.size) / 28))
+    try:
+        font = ImageFont.load_default(size=fs)
+    except TypeError:
+        font = ImageFont.load_default()
+    for i, v in enumerate(vs, 1):
+        x0, y0, x1, y1 = [c * s for c in v["box"]]
+        d.rectangle([x0, y0, x1, y1], outline=(255, 214, 0), width=lw)
+        tx, ty = x0 + lw, max(0, y0 - fs - 2 * lw)
+        d.rectangle([tx, ty, tx + fs * 1.2, ty + fs * 1.3], fill=(255, 214, 0))
+        d.text((tx + fs * 0.25, ty + fs * 0.1), str(i), fill=(0, 0, 0), font=font)
+    return im
+
+
+def crop(img, v, pad=0.08):
+    x0, y0, x1, y1 = v["box"]
+    w, h = x1 - x0, y1 - y0
+    return img.crop((max(0, x0 - w * pad), max(0, y0 - h * pad), min(img.width, x1 + w * pad), min(img.height, y1 + h * pad)))
+
+
+# ---------- number plates (for blurring the plate on a shared copy; the driver's own photo is never changed) ----------
+PLATE_NET = None
+
+
+def plate_net():
+    global PLATE_NET
+    if PLATE_NET is None:
+        try:
+            import warnings
+            warnings.filterwarnings("ignore")
+            from open_image_models import LicensePlateDetector
+            PLATE_NET = LicensePlateDetector(detection_model=PLATE_MODEL)
+        except Exception as e:  # no detector: the photo is marked "plates unknown", never guessed
+            log(f"plate detector unavailable: {e}")
+            PLATE_NET = False
+    return PLATE_NET
+
+
+def plates_on(img, box=None):
+    """Number plates on one car (its box, a little wider) or on the whole photo.
+    Returns boxes as fractions of the photo [x0, y0, x1, y1], [] if none, None if the detector isn't available.
+    Looking at the car alone, enlarged to the detector's size, finds plates too small to see in the whole photo."""
+    net = plate_net()
+    if not net:
+        return None
+    W, H = img.size
+    if box is None:
+        x0, y0, x1, y1 = 0, 0, W, H
+    else:
+        bx0, by0, bx1, by1 = box
+        px, py = (bx1 - bx0) * 0.08, (by1 - by0) * 0.08
+        x0, y0, x1, y1 = max(0, int(bx0 - px)), max(0, int(by0 - py)), min(W, int(bx1 + px)), min(H, int(by1 + py))
+    bgr = np.ascontiguousarray(np.asarray(img.crop((x0, y0, x1, y1)))[:, :, ::-1])
+    found = []
+    for r in net.predict(bgr):
+        if r.confidence < PLATE_CONF:
+            continue
+        b = r.bounding_box
+        found.append([round((x0 + b.x1) / W, 4), round((y0 + b.y1) / H, 4), round((x0 + b.x2) / W, 4), round((y0 + b.y2) / H, 4)])
+    return found
+
+
+# ---------- Claude ----------
+CLIENT = None
+
+
+def jpeg_block(im, max_side=1568):
+    s = min(1.0, max_side / max(im.size))
+    if s < 1:
+        im = im.resize((round(im.width * s), round(im.height * s)))
+    buf = io.BytesIO()
+    im.convert("RGB").save(buf, "JPEG", quality=85)
+    return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}}
+
+
+CLIENT_LOCK = threading.Lock()
+
+
+def ask(content, key):
+    global CLIENT
+    with CLIENT_LOCK:
+        if CLIENT is None:
+            from anthropic import Anthropic
+
+            CLIENT = Anthropic()
+    t0 = time.time()
+    r = CLIENT.messages.create(model=MODEL, max_tokens=400, messages=[{"role": "user", "content": content}])
+    with USAGE_LOCK:
+        u = USAGE.setdefault(key, {"model": MODEL, "calls": 0, "input_tokens": 0, "output_tokens": 0, "ms": 0})
+        u["calls"] += 1
+        u["input_tokens"] += getattr(r.usage, "input_tokens", 0) or 0
+        u["output_tokens"] += getattr(r.usage, "output_tokens", 0) or 0
+        u["ms"] += int((time.time() - t0) * 1000)
+    text = "".join(getattr(b, "text", "") for b in r.content)
+    if not re.search(r"\{.*\}", text, re.S):
+        log(f"  claude gave no JSON ({len(text)} chars)")
+    m = re.search(r"\{.*\}", text, re.S)
+    try:
+        return json.loads(m.group(0)) if m else {}
+    except json.JSONDecodeError:
+        return {}
+
+
+def pick(answer, n):
+    c = answer.get("car")
+    try:
+        c = int(c)
+    except (TypeError, ValueError):
+        return None
+    return c - 1 if 1 <= c <= n else None
+
+
+def closeups(img, vs, side=768):
+    """Each numbered vehicle on its own, enlarged, so a small plate is readable."""
+    out = []
+    for i, v in enumerate(vs, 1):
+        c = crop(img, v, pad=0.05)
+        s = side / max(c.size)
+        if s > 1:
+            c = c.resize((round(c.width * s), round(c.height * s)), Image.LANCZOS)
+        out += [{"type": "text", "text": f"Vehicle {i}, close up:"}, jpeg_block(c, side)]
+    return out
+
+
+def by_plate(img, vs, plate, key):
+    a = ask([
+        {"type": "text", "text": "A photo taken on a desert dune. Every vehicle is outlined in yellow and numbered:"},
+        jpeg_block(numbered(img, vs)),
+        *closeups(img, vs),
+        {"type": "text", "text": (
+            f'The customer\'s number plate is "{plate}". UAE plates show a letter or number code and up to 5 digits; '
+            "the emirate name is small and may be unreadable.\n"
+            "Read the plate on each numbered vehicle as well as you can. Which vehicle carries the customer's plate? "
+            "Choose it if the code and digits you can read match the customer's plate and no other vehicle's plate "
+            "matches as well. If no plate can be read well enough to tell, answer null.\n"
+            'Reply with JSON only: {"car": <number or null>, "confidence": "high" | "medium" | "low"}'
+        )},
+    ], key)
+    log(f"  claude by plate: car={a.get('car')} confidence={a.get('confidence')}")
+    if a.get("confidence") == "low":
+        return None
+    return pick(a, len(vs))
+
+
+def by_look(img, vs, refs, key):
+    content = [{"type": "text", "text": "Reference photos of the customer's car:"}]
+    content += [jpeg_block(r, 768) for r in refs]
+    content += [
+        {"type": "text", "text": "New photo. Every vehicle is outlined in yellow and numbered:"},
+        jpeg_block(numbered(img, vs)),
+        *closeups(img, vs),
+        {"type": "text", "text": (
+            "Which numbered vehicle in the new photo is the same vehicle as in the reference photos? Compare model, "
+            "colour, roof rack, stickers, wheels and any damage. If none matches, or two vehicles look the same and "
+            "you can't tell them apart, answer null.\n"
+            'Reply with JSON only: {"car": <number or null>, "confidence": "high" | "medium" | "low"}'
+        )},
+    ]
+    a = ask(content, key)
+    log(f"  claude by look: car={a.get('car')} confidence={a.get('confidence')}")
+    if a.get("confidence") == "low":
+        return None
+    return pick(a, len(vs))
+
+
+def plate_crops(img, vs):
+    """Each vehicle's number plate cut out by the plate detector, enlarged and sharpened, so Claude reads it from a big,
+    clear cut-out instead of a few pixels in the whole photo. Returns [(vehicle index, [PIL images])]."""
+    W, H = img.size
+    out = []
+    for i, v in enumerate(vs):
+        boxes = plates_on(img, v["box"]) or []
+        bx0, by0, bx1, by1 = v["box"]
+        crops = []
+        for b in boxes:
+            x0, y0, x1, y1 = b[0] * W, b[1] * H, b[2] * W, b[3] * H
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if not (bx0 <= cx <= bx1 and by0 <= cy <= by1):
+                continue  # a plate seen through the box but belonging to another car
+            pw, ph = x1 - x0, y1 - y0
+            c = img.crop((max(0, int(x0 - pw * 0.25)), max(0, int(y0 - ph * 0.5)), min(W, int(x1 + pw * 0.25)), min(H, int(y1 + ph * 0.5))))
+            s = min(6.0, 640 / max(1, c.width))
+            if s > 1:
+                c = c.resize((round(c.width * s), round(c.height * s)), Image.LANCZOS)
+            c = ImageOps.autocontrast(c, cutoff=1).filter(ImageFilter.UnsharpMask(radius=2, percent=160, threshold=2))
+            crops.append(c)
+        if crops:
+            out.append((i, crops[:2]))
+    return out
+
+
+def by_plate_closeup(img, vs, plate, key):
+    """Second try at the plate: only the plates, cut out large and sharp. No call when no plate was found at all."""
+    pc = plate_crops(img, vs)
+    if not pc:
+        return None
+    content = [{"type": "text", "text": "Number plates cut out of a photo of cars on a desert dune, enlarged:"}]
+    for i, crops in pc:
+        content.append({"type": "text", "text": f"Plate on vehicle {i + 1}:"})
+        content += [jpeg_block(c, 640) for c in crops]
+    content.append({"type": "text", "text": (
+        f'The customer\'s number plate is "{plate}". UAE plates show a letter or number code and up to 5 digits; '
+        "the emirate name is small and may be unreadable.\n"
+        "Read each plate. Which vehicle carries the customer's plate? Choose it only if the code and digits you can read "
+        "match the customer's plate and no other plate matches as well. If you can't tell, answer null.\n"
+        'Reply with JSON only: {"car": <vehicle number or null>, "confidence": "high" | "medium" | "low"}'
+    )})
+    a = ask(content, key)
+    log(f"  claude plate close-up: car={a.get('car')} confidence={a.get('confidence')} ({len(pc)} plates cut out)")
+    if a.get("confidence") not in ("high", "medium"):
+        return None
+    k = pick(a, len(vs))
+    return k if k is not None and any(i == k for i, _ in pc) else None
+
+
+def by_description(img, vs, colour, model, key):
+    """Last try: the colour and model the driver typed. Kept only when exactly one vehicle could be that car.
+    Two cars that could both fit = the photo is held: never show the driver someone else's car."""
+    a = ask([
+        {"type": "text", "text": "A photo taken on a desert dune. Every vehicle is outlined in yellow and numbered:"},
+        jpeg_block(numbered(img, vs)),
+        *closeups(img, vs, side=512),
+        {"type": "text", "text": (
+            f'The customer says their car is: colour "{colour}", model "{model}".\n'
+            "For each numbered vehicle, decide whether it could be that car. A vehicle could fit if its colour could be "
+            "described that way (in this light) and its make, model or body shape could be that model. Be generous: "
+            "list every vehicle that could possibly fit, even if you are unsure.\n"
+            'Reply with JSON only: {"could_fit": [<vehicle numbers>], "confidence": "high" | "medium" | "low"}'
+        )},
+    ], key)
+    fits = a.get("could_fit") or []
+    try:
+        fits = sorted({int(x) for x in fits})
+    except (TypeError, ValueError):
+        fits = []
+    log(f"  claude by description: could fit {fits} confidence={a.get('confidence')}")
+    if len(fits) != 1 or a.get("confidence") != "high":
+        return None
+    return pick({"car": fits[0]}, len(vs))
+
+
+# ---------- LaMa ----------
+LAMA_NET = None
+
+
+def dilate(mask, k):
+    t = torch.from_numpy(mask.astype(np.float32))[None, None]
+    return F.max_pool2d(t, 2 * k + 1, stride=1, padding=k)[0, 0].numpy() > 0
+
+
+def lama(img, mask):
+    """LaMa on one region: img PIL RGB, mask bool array of the same size. Returns PIL RGB."""
+    global LAMA_NET
+    if LAMA_NET is None:
+        LAMA_NET = torch.jit.load(LAMA, map_location="cpu").eval()
+    a = np.asarray(img).astype(np.float32) / 255.0
+    h, w = mask.shape
+    ph, pw = (8 - h % 8) % 8, (8 - w % 8) % 8
+    a = np.pad(a, ((0, ph), (0, pw), (0, 0)), mode="symmetric")
+    m = np.pad(mask.astype(np.float32), ((0, ph), (0, pw)), mode="symmetric")
+    t = torch.from_numpy(a).permute(2, 0, 1)[None]
+    tm = torch.from_numpy(m)[None, None]
+    out = LAMA_NET(t, tm)[0].permute(1, 2, 0).numpy()[:h, :w]
+    return Image.fromarray(np.clip(out * 255, 0, 255).astype(np.uint8))
+
+
+def erase(img, vs, keep):
+    """Erase every vehicle except vs[keep]. Each one is filled in from its own neighbourhood."""
+    W, H = img.size
+    k = max(10, round(max(W, H) * 0.015))
+    keep_mask = vs[keep]["mask"]
+    out = img.copy()
+    for i, v in enumerate(vs):
+        if i == keep:
+            continue
+        # The car's own outline, grown a little, plus its shadow on the sand (cast below and behind it).
+        shadow = np.zeros_like(v["mask"])
+        vh = int(v["box"][3] - v["box"][1])
+        for dy in range(0, max(1, int(vh * 0.25)), max(1, vh // 40)):
+            shadow[dy:] |= v["mask"][: v["mask"].shape[0] - dy]
+        m = dilate(v["mask"] | shadow, k) & ~keep_mask  # never paint over the customer's car
+        ys, xs = np.nonzero(m)
+        if len(xs) == 0:
+            continue
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        mw, mh = x1 - x0, y1 - y0
+        pad = round(max(mw, mh) * 0.75)
+        cx0, cy0, cx1, cy1 = max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad)
+        region = out.crop((cx0, cy0, cx1, cy1))
+        rmask = m[cy0:cy1, cx0:cx1]
+        s = min(1.0, LAMA_MAX / max(region.size))
+        if s < 1:
+            small = region.resize((round(region.width * s), round(region.height * s)), Image.LANCZOS)
+            smask = np.asarray(Image.fromarray(rmask.astype(np.uint8) * 255).resize(small.size, Image.NEAREST)) > 0
+            filled = lama(small, smask).resize(region.size, Image.LANCZOS)
+        else:
+            filled = lama(region, rmask)
+        soft = Image.fromarray(rmask.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(2))
+        region.paste(filled, (0, 0), soft)
+        out.paste(region, (cx0, cy0))
+    return out
+
+
+# ---------- one claim code ----------
+def process(entry):
+    code, plate, results = entry["code"], (entry.get("plate") or "").strip(), []
+    if entry.get("removeOthers") is False:  # the driver chose to keep other cars: nothing to erase
+        return [{"code": code, "id": p["id"], "pid": p["pid"], "src": p["file"], "vehicles": None, "status": "ready", "erased": 0, "how": "driver kept other cars",
+                 "plates": plates_on(ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB"))} for p in entry["photos"]]
+    items = []
+    for p in entry["photos"]:
+        img = ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB")
+        vs = vehicles(img)
+        items.append({**p, "img": img, "vs": vs, "keep": None, "how": None})
+        log(f"{code} {p['id']}: {len(vs)} vehicles")
+
+    have_claude = bool(os.environ.get("ANTHROPIC_API_KEY"))
+    # Pass 1: by plate (every photo's question at the same time).
+    for it in items:
+        if len(it["vs"]) == 1:
+            it["keep"], it["how"] = 0, "only vehicle"
+    ask_plate = [it for it in items if len(it["vs"]) > 1 and plate and have_claude]
+    with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
+        picks = list(ex.map(lambda it: by_plate(it["img"], it["vs"], plate, (code, it["id"])), ask_plate))
+    for it, k in zip(ask_plate, picks):
+        if k is not None:
+            it["keep"], it["how"] = k, "plate"
+    # Pass 1b: the plate again, from large sharp cut-outs of each plate (only where pass 1 couldn't tell).
+    ask_close = [it for it in ask_plate if it["keep"] is None]
+    with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
+        picks = list(ex.map(lambda it: by_plate_closeup(it["img"], it["vs"], plate, (code, it["id"])), ask_close))
+    for it, k in zip(ask_close, picks):
+        if k is not None:
+            it["keep"], it["how"] = k, "plate close-up"
+    # Learn the car from the shots where the plate matched (or, if none, from shots with only one vehicle).
+    refs = [crop(it["img"], it["vs"][it["keep"]]) for it in items if it["how"] in ("plate", "plate close-up")]
+    if not refs:
+        refs = [crop(it["img"], it["vs"][it["keep"]]) for it in items if it["how"] == "only vehicle"]
+    refs = sorted(refs, key=lambda r: -r.width * r.height)[:MAX_REFS]
+    # Pass 2: by look, for angles where the plate couldn't be read (again all at once).
+    ask_look = [it for it in items if it["keep"] is None and len(it["vs"]) > 1 and refs and have_claude]
+    with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
+        picks = list(ex.map(lambda it: by_look(it["img"], it["vs"], refs, (code, it["id"])), ask_look))
+    for it, k in zip(ask_look, picks):
+        if k is not None:
+            it["keep"], it["how"] = k, "look"
+    # Pass 3: the colour and model the driver typed, only when exactly one vehicle could be that car.
+    colour, model = (entry.get("colour") or "").strip(), (entry.get("model") or "").strip()
+    ask_desc = [it for it in items if it["keep"] is None and len(it["vs"]) > 1 and colour and model and have_claude]
+    with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
+        picks = list(ex.map(lambda it: by_description(it["img"], it["vs"], colour, model, (code, it["id"])), ask_desc))
+    for it, k in zip(ask_desc, picks):
+        if k is not None:
+            it["keep"], it["how"] = k, "colour and model"
+
+    os.makedirs(f"{WORK}/out/{code}", exist_ok=True)
+    for it in items:
+        base = {"code": code, "id": it["id"], "pid": it["pid"], "src": it["file"], "vehicles": len(it["vs"]), "claude": USAGE.get((code, it["id"]))}
+        if not it["vs"]:
+            results.append({**base, "status": "ready", "erased": 0, "how": "no vehicles", "plates": plates_on(it["img"])})
+            continue
+        if it["keep"] is None:
+            if not have_claude:  # no API key yet: leave the photo waiting for a later run, don't hold it back
+                results.append({**base, "status": "waiting", "erased": 0, "how": "no Claude key"})
+                continue
+            results.append({**base, "status": "held", "erased": 0, "how": "customer's car not identified"})
+            continue
+        n = len(it["vs"]) - 1
+        img = erase(it["img"], it["vs"], it["keep"]) if n else it["img"]
+        out = f"{WORK}/out/{code}/{it['id']}__{it['pid']}.jpg"
+        img.save(out, "JPEG", quality=88)
+        pl = plates_on(img, it["vs"][it["keep"]]["box"])
+        results.append({**base, "status": "ready", "erased": n, "how": it["how"], "file": out, "plates": pl})
+        log(f"{code} {it['id']}: kept {it['keep'] + 1} ({it['how']}), erased {n}, plates found {'?' if pl is None else len(pl)}")
+    return results
+
+
+# ---------- drone shots: file each one under the driver whose plate it shows ----------
+def norm(p):
+    return re.sub(r"[^A-Z0-9]", "", str(p or "").upper())
+
+
+def by_plates(img, vs, plates, key):
+    """Which numbered vehicle carries which of tonight's customers' plates. Returns {vehicle index: plate entry}."""
+    listed = "\n".join(f"- {p['plate']}" for p in plates)
+    a = ask([
+        {"type": "text", "text": "A drone photo taken over desert dunes. Every vehicle is outlined in yellow and numbered:"},
+        jpeg_block(numbered(img, vs)),
+        *closeups(img, vs),
+        {"type": "text", "text": (
+            "These are the number plates of today's customers:\n" + listed + "\n"
+            "UAE plates show a letter or number code and up to 5 digits; the emirate name is small and may be unreadable.\n"
+            "For each numbered vehicle whose plate you can read, say which listed plate it is, if any. Only match when "
+            "the code and digits you read match that listed plate. Leave out vehicles whose plate you can't read.\n"
+            'Reply with JSON only: {"matches": [{"car": <number>, "plate": "<plate exactly as listed>", '
+            '"confidence": "high" | "medium" | "low"}]}'
+        )},
+    ], key)
+    by = {norm(p["plate"]): p for p in plates}
+    found = {}
+    for m in a.get("matches") or []:
+        if not isinstance(m, dict) or m.get("confidence") == "low":
+            continue
+        i, p = pick(m, len(vs)), by.get(norm(m.get("plate")))
+        if i is not None and p is not None:
+            found[i] = p
+    log(f"  claude drone: {len(found)} of {len(vs)} vehicles matched a customer's plate")
+    return found
+
+
+def new_id():
+    return "".join(np.random.choice(list("abcdefghijklmnopqrstuvwxyz0123456789"), 10))
+
+
+def process_drone(photos, plates):
+    results = []
+    have_claude = bool(os.environ.get("ANTHROPIC_API_KEY"))
+    for p in photos:
+        base = {"unsorted": p["path"], "pid": p["pid"], "src": p["file"]}
+        if not have_claude:
+            results.append({**base, "status": "waiting", "how": "no Claude key"})
+            continue
+        img = ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB")
+        vs = vehicles(img)
+        found = by_plates(img, vs, plates, ("drone", p["id"])) if vs and plates else {}
+        base["claude"] = USAGE.get(("drone", p["id"]))
+        base["vehicles"] = len(vs)
+        if not found:
+            results.append({**base, "status": "discard", "how": "no customer's plate in this photo"})
+            log(f"drone {p['id']}: {len(vs)} vehicles, no match: deleted")
+            continue
+        for i, pl in found.items():
+            erase_others = pl["removeOthers"] and len(vs) > 1
+            out_img = erase(img, vs, i) if erase_others else img
+            nid = new_id()
+            os.makedirs(f"{WORK}/out/{pl['code']}", exist_ok=True)
+            out = f"{WORK}/out/{pl['code']}/{nid}__{p['pid']}.jpg"
+            out_img.save(out, "JPEG", quality=88)
+            results.append({**base, "code": pl["code"], "id": nid, "status": "ready", "filed": True,
+                            "claude": base["claude"] if i == next(iter(found)) else None,
+                            "erased": len(vs) - 1 if erase_others else 0, "how": "drone, plate", "file": out,
+                            "plates": plates_on(out_img, vs[i]["box"])})
+            log(f"drone {p['id']}: filed under {pl['code']}, erased {len(vs) - 1 if erase_others else 0}")
+    return results
+
+
+def main():
+    manifest = json.load(open(f"{WORK}/manifest.json"))
+    results = []
+    for entry in manifest:
+        try:
+            results += process(entry)
+        except Exception as e:  # one bad code must not stop the night's run
+            log(f"{entry['code']}: failed: {e}")
+    if os.path.exists(f"{WORK}/drone.json"):
+        d = json.load(open(f"{WORK}/drone.json"))
+        try:
+            results += process_drone(d["photos"], d["plates"])
+        except Exception as e:
+            log(f"drone shots: failed: {e}")
+    json.dump(results, open(f"{WORK}/results.json", "w"), indent=2)
+    log(f"erase: " + ", ".join(f"{sum(r['status'] == k for r in results)} {k}" for k in ("ready", "held", "waiting", "discard")))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
