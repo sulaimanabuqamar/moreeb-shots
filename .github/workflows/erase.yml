@@ -2,7 +2,7 @@
 # Each watcher queues the next one as it starts (workflow_dispatch with the job's own token, which GitHub lets start a new run),
 # so the next one waits in the queue and takes over the moment this one ends. The hourly schedule is a backup if the chain breaks.
 # To stop the chain: Actions tab > Erase other cars > Disable workflow (or gh workflow disable erase.yml).
-# The watcher asks the app every 20 s whether photos are waiting, and only then touches the photo store.
+# The watcher asks the app every 5 s whether photos are waiting, and only then touches the photo store.
 # By hand ("Run workflow"): leave the code empty to start a watcher now, or give one claim code to process it once.
 name: Erase other cars
 on:
@@ -65,6 +65,8 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           POLL_MINUTES: ${{ inputs.minutes || '85' }}
+          POLL_SECONDS: "5" # stage demo: start a pass within 5 s of an upload
+          LAMA_MAX: "640" # LaMa on a smaller region: about 2x faster per erased car
       - name: Report a failed run to /admin
         if: failure()
         run: node worker/report-failure.mjs

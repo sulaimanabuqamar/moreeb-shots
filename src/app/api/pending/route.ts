@@ -2,11 +2,14 @@ import { ensureSchema, sql } from "@/lib/db";
 import { workerTokenMatches } from "@/lib/pending";
 import { json } from "@/lib/store";
 
-// The erase job asks every 20 s whether photos are waiting. Answers from the database only (no photo-store call).
+// The erase job asks every few seconds whether photos are waiting. Answers from the database only (no photo-store call).
+// quiet = seconds since the last photo arrived, so the job can wait for the rest of a batch before it starts.
 export async function GET() {
   await ensureSchema();
-  const [r] = (await sql.query(`select pending_since from beta_pending where id = 1`)) as { pending_since: Date | null }[];
-  return json({ pending: !!r?.pending_since });
+  const [r] = (await sql.query(
+    `select pending_since, extract(epoch from now() - last_upload)::float as quiet from beta_pending where id = 1`,
+  )) as { pending_since: Date | null; quiet: number | null }[];
+  return json({ pending: !!r?.pending_since, quiet: r?.quiet == null ? null : Math.max(0, Math.round(r.quiet)) });
 }
 
 // After a run, the job clears the flag (unless a new photo arrived while it ran) and records how long it took.

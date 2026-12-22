@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The erase job's watcher. Every 20 s it asks the app whether photos are waiting (the app answers from its
+# The erase job's watcher. Every POLL_SECONDS (5 in the workflow, 20 by default) it asks the app whether photos are waiting (the app answers from its
 # database, so the photo store is not touched). When they are, it runs one pass: pull -> erase -> push.
 # Runs for POLL_MINUTES, then exits. As it starts it queues the next watcher, which waits behind this one
 # (same concurrency group, never cancelled) and takes over when this one ends. The hourly schedule is the backup.
@@ -16,8 +16,17 @@ END=$(( $(date +%s) + ${POLL_MINUTES:-85} * 60 ))
 # Proof for the app that this is the erase job: an HMAC of the photo store token both sides already hold.
 TOKEN=$(node -e 'process.stdout.write(require("crypto").createHmac("sha256", process.env.BLOB_READ_WRITE_TOKEN).update("moreeb-worker-v1").digest("hex"))')
 FAILS=0
+WAITED=0
 while [ "$(date +%s)" -lt "$END" ]; do
-  if curl -fsS --max-time 10 "$SITE/api/pending" | grep -q '"pending":true'; then
+  R=$(curl -fsS --max-time 10 "$SITE/api/pending" || true)
+  if echo "$R" | grep -q '"pending":true'; then
+    # A phone uploads a batch one photo at a time. Wait until no photo has arrived for QUIET_SECONDS (at most 40 s),
+    # so the whole batch goes through one pass: shots where the plate can't be read learn the car from the others.
+    Q=$(echo "$R" | sed -n 's/.*"quiet":\([0-9][0-9]*\).*/\1/p')
+    if [ -n "$Q" ] && [ "$Q" -lt "${QUIET_SECONDS:-8}" ] && [ "$WAITED" -lt 40 ]; then
+      WAITED=$((WAITED + 2)); sleep 2; continue
+    fi
+    WAITED=0
     START=$(date -u +%Y-%m-%dT%H:%M:%SZ)
     T0=$(date +%s)
     echo "photos waiting at $START: running a pass"

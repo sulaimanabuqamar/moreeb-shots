@@ -17,7 +17,9 @@ import os
 import re
 import sys
 
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import torch
@@ -32,9 +34,14 @@ MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
 VEHICLES = {3: "car", 4: "motorcycle", 6: "bus", 8: "truck"}  # COCO labels
 MIN_SCORE = 0.5
 MAX_REFS = 3
+# LaMa runs on each erased region shrunk to at most this many pixels on its long side (CPU time grows with area:
+# 1024 took ~17 s per photo on the GitHub runner, 22 Dec). The fill is scaled back up and pasted inside the mask only.
+LAMA_MAX = int(os.environ.get("LAMA_MAX", "1024"))
 # Claude calls per photo (tokens and time), reported to /admin so the cost per photo can be shown.
-CUR = {"key": None}
 USAGE = {}
+USAGE_LOCK = threading.Lock()
+# Claude questions for different photos are asked at the same time (stage demo: 3-5 photos in one pass).
+PARALLEL = int(os.environ.get("CLAUDE_PARALLEL", "6"))
 
 torch.set_grad_enabled(False)
 torch.set_num_threads(max(1, os.cpu_count() or 1))
@@ -112,19 +119,24 @@ def jpeg_block(im, max_side=1568):
     return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}}
 
 
-def ask(content):
-    global CLIENT
-    if CLIENT is None:
-        from anthropic import Anthropic
+CLIENT_LOCK = threading.Lock()
 
-        CLIENT = Anthropic()
+
+def ask(content, key):
+    global CLIENT
+    with CLIENT_LOCK:
+        if CLIENT is None:
+            from anthropic import Anthropic
+
+            CLIENT = Anthropic()
     t0 = time.time()
     r = CLIENT.messages.create(model=MODEL, max_tokens=400, messages=[{"role": "user", "content": content}])
-    u = USAGE.setdefault(CUR["key"], {"model": MODEL, "calls": 0, "input_tokens": 0, "output_tokens": 0, "ms": 0})
-    u["calls"] += 1
-    u["input_tokens"] += getattr(r.usage, "input_tokens", 0) or 0
-    u["output_tokens"] += getattr(r.usage, "output_tokens", 0) or 0
-    u["ms"] += int((time.time() - t0) * 1000)
+    with USAGE_LOCK:
+        u = USAGE.setdefault(key, {"model": MODEL, "calls": 0, "input_tokens": 0, "output_tokens": 0, "ms": 0})
+        u["calls"] += 1
+        u["input_tokens"] += getattr(r.usage, "input_tokens", 0) or 0
+        u["output_tokens"] += getattr(r.usage, "output_tokens", 0) or 0
+        u["ms"] += int((time.time() - t0) * 1000)
     text = "".join(getattr(b, "text", "") for b in r.content)
     if not re.search(r"\{.*\}", text, re.S):
         log(f"  claude gave no JSON ({len(text)} chars)")
@@ -156,7 +168,7 @@ def closeups(img, vs):
     return out
 
 
-def by_plate(img, vs, plate):
+def by_plate(img, vs, plate, key):
     a = ask([
         {"type": "text", "text": "A photo taken on a desert dune. Every vehicle is outlined in yellow and numbered:"},
         jpeg_block(numbered(img, vs)),
@@ -169,14 +181,14 @@ def by_plate(img, vs, plate):
             "matches as well. If no plate can be read well enough to tell, answer null.\n"
             'Reply with JSON only: {"car": <number or null>, "confidence": "high" | "medium" | "low"}'
         )},
-    ])
+    ], key)
     log(f"  claude by plate: car={a.get('car')} confidence={a.get('confidence')}")
     if a.get("confidence") == "low":
         return None
     return pick(a, len(vs))
 
 
-def by_look(img, vs, refs):
+def by_look(img, vs, refs, key):
     content = [{"type": "text", "text": "Reference photos of the customer's car:"}]
     content += [jpeg_block(r, 768) for r in refs]
     content += [
@@ -190,7 +202,7 @@ def by_look(img, vs, refs):
             'Reply with JSON only: {"car": <number or null>, "confidence": "high" | "medium" | "low"}'
         )},
     ]
-    a = ask(content)
+    a = ask(content, key)
     log(f"  claude by look: car={a.get('car')} confidence={a.get('confidence')}")
     if a.get("confidence") == "low":
         return None
@@ -246,7 +258,7 @@ def erase(img, vs, keep):
         cx0, cy0, cx1, cy1 = max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad)
         region = out.crop((cx0, cy0, cx1, cy1))
         rmask = m[cy0:cy1, cx0:cx1]
-        s = min(1.0, 1024 / max(region.size))
+        s = min(1.0, LAMA_MAX / max(region.size))
         if s < 1:
             small = region.resize((round(region.width * s), round(region.height * s)), Image.LANCZOS)
             smask = np.asarray(Image.fromarray(rmask.astype(np.uint8) * 255).resize(small.size, Image.NEAREST)) > 0
@@ -272,27 +284,28 @@ def process(entry):
         log(f"{code} {p['id']}: {len(vs)} vehicles")
 
     have_claude = bool(os.environ.get("ANTHROPIC_API_KEY"))
-    # Pass 1: by plate.
+    # Pass 1: by plate (every photo's question at the same time).
     for it in items:
         if len(it["vs"]) == 1:
             it["keep"], it["how"] = 0, "only vehicle"
-        elif len(it["vs"]) > 1 and plate and have_claude:
-            CUR["key"] = (code, it["id"])
-            k = by_plate(it["img"], it["vs"], plate)
-            if k is not None:
-                it["keep"], it["how"] = k, "plate"
+    ask_plate = [it for it in items if len(it["vs"]) > 1 and plate and have_claude]
+    with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
+        picks = list(ex.map(lambda it: by_plate(it["img"], it["vs"], plate, (code, it["id"])), ask_plate))
+    for it, k in zip(ask_plate, picks):
+        if k is not None:
+            it["keep"], it["how"] = k, "plate"
     # Learn the car from the shots where the plate matched (or, if none, from shots with only one vehicle).
     refs = [crop(it["img"], it["vs"][it["keep"]]) for it in items if it["how"] == "plate"]
     if not refs:
         refs = [crop(it["img"], it["vs"][it["keep"]]) for it in items if it["how"] == "only vehicle"]
     refs = sorted(refs, key=lambda r: -r.width * r.height)[:MAX_REFS]
-    # Pass 2: by look, for angles where the plate couldn't be read.
-    for it in items:
-        if it["keep"] is None and len(it["vs"]) > 1 and refs and have_claude:
-            CUR["key"] = (code, it["id"])
-            k = by_look(it["img"], it["vs"], refs)
-            if k is not None:
-                it["keep"], it["how"] = k, "look"
+    # Pass 2: by look, for angles where the plate couldn't be read (again all at once).
+    ask_look = [it for it in items if it["keep"] is None and len(it["vs"]) > 1 and refs and have_claude]
+    with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
+        picks = list(ex.map(lambda it: by_look(it["img"], it["vs"], refs, (code, it["id"])), ask_look))
+    for it, k in zip(ask_look, picks):
+        if k is not None:
+            it["keep"], it["how"] = k, "look"
 
     os.makedirs(f"{WORK}/out/{code}", exist_ok=True)
     for it in items:
@@ -320,7 +333,7 @@ def norm(p):
     return re.sub(r"[^A-Z0-9]", "", str(p or "").upper())
 
 
-def by_plates(img, vs, plates):
+def by_plates(img, vs, plates, key):
     """Which numbered vehicle carries which of tonight's customers' plates. Returns {vehicle index: plate entry}."""
     listed = "\n".join(f"- {p['plate']}" for p in plates)
     a = ask([
@@ -335,7 +348,7 @@ def by_plates(img, vs, plates):
             'Reply with JSON only: {"matches": [{"car": <number>, "plate": "<plate exactly as listed>", '
             '"confidence": "high" | "medium" | "low"}]}'
         )},
-    ])
+    ], key)
     by = {norm(p["plate"]): p for p in plates}
     found = {}
     for m in a.get("matches") or []:
@@ -362,8 +375,7 @@ def process_drone(photos, plates):
             continue
         img = ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB")
         vs = vehicles(img)
-        CUR["key"] = ("drone", p["id"])
-        found = by_plates(img, vs, plates) if vs and plates else {}
+        found = by_plates(img, vs, plates, ("drone", p["id"])) if vs and plates else {}
         base["claude"] = USAGE.get(("drone", p["id"]))
         base["vehicles"] = len(vs)
         if not found:
