@@ -88,12 +88,11 @@
   .s7 .cost b { font-weight: 800; }
 
   /* 8 next steps */
-  .s8 .text { top: 170px; width: 1680px; }
-  .s8 .steps { position: absolute; left: 120px; right: 120px; top: 390px; }
-  .s8 .step { display: grid; grid-template-columns: 420px 1fr; column-gap: 60px; padding: 34px 0; border-top: 1px solid var(--line); }
-  .s8 .step:first-child { border-top: 3px solid var(--char); }
-  .s8 .when { font-size: 34px; font-weight: 800; font-variation-settings: "wdth" 125; }
-  .s8 .what { font-size: 32px; line-height: 1.35; }
+  /* 8 come back all year: the album and the booking screen, full iPhone screens */
+  .s8 .text { top: 330px; width: 960px; }
+  .s8 .body { max-width: 40ch; }
+  .s8 .cite { margin-top: 30px; max-width: 40ch; line-height: 1.35; }
+  .s8 .phones { position: absolute; right: 120px; top: 190px; display: flex; gap: 64px; }
   .s8 .links { position: absolute; left: 120px; bottom: 70px; font-size: 26px; color: var(--stone); }
 </style>
 </head>
@@ -198,12 +197,13 @@
 <section class="slide s8">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>Next steps in Al Dhafra</h1>
+    <h1>Come back all year</h1>
+    <p class="body">The festival lasts about three weeks,<br>but the dune is there all year.</p>
+    <p class="cite">Festival: 23 days last season (Abu Dhabi Media Office); 11 Dec to 2 Jan this season (Khaleej Times)</p>
   </div>
-  <div class="steps">
-    <div class="step"><p class="when">This festival</p><p class="what">Ask the Liwa Village partnerships desk for a trial booth at the foot of Tal Moreeb, before 2 January</p></div>
-    <div class="step"><p class="when">Local photographers</p><p class="what">Recruit young photographers and drone pilots from Al Dhafra, starting with HCT Madinat Zayed</p></div>
-    <div class="step"><p class="when">Next season</p><p class="what">Real payments, the app in Arabic, and the other dune events across Al Dhafra</p></div>
+  <div class="phones">
+    <div class="phone"><img src="img/screen-album.png" alt="The driver's album, with each climb's date and the next climb booked"></div>
+    <div class="phone"><img src="img/screen-book.png" alt="Booking the next climb, weekends first"></div>
   </div>
   <p class="links">Sulaiman AbuQamar and Luna El Mabsout, Team Celestial. moreeb-shots.abuqamar.dev</p>
 </section>
