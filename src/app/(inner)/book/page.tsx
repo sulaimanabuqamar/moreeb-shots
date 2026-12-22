@@ -95,15 +95,18 @@ function Book() {
           ))}
           <label htmlFor="other-day" className="ios-row">
             <span className="ios-field-label">Another day</span>
-            <input
-              id="other-day"
-              type="date"
-              className="ios-input"
-              min={addDays(dubaiToday(), 1)}
-              max={addDays(dubaiToday(), 180)}
-              value={other}
-              onChange={(e) => setOther(e.target.value)}
-            />
+            <span className="ios-date-wrap">
+              <input
+                id="other-day"
+                type="date"
+                className={other ? "ios-input" : "ios-input ios-date-empty"}
+                min={addDays(dubaiToday(), 1)}
+                max={addDays(dubaiToday(), 180)}
+                value={other}
+                onChange={(e) => setOther(e.target.value)}
+              />
+              {!other && <span className="ios-date-hint">Pick a date</span>}
+            </span>
           </label>
         </Section>
 
