@@ -1,5 +1,6 @@
 import { PRICE_AED, UNSOLD_TTL_MS, normalizeCode } from "@/lib/codes";
 import { choicesFor, json, listAll, photosFor, putOnce, readJson, soldFor } from "@/lib/store";
+import { shownNow } from "@/lib/expiry";
 
 // Visitor: everything for one claim code. Previews only; full files need a (demo) purchase.
 export async function GET(req: Request) {
@@ -12,7 +13,7 @@ export async function GET(req: Request) {
   const now = Date.now();
   const visible = await Promise.all(
     photos
-      .filter((p) => sold.has(p.id) || (p.ready && now - p.uploadedAt.getTime() < UNSOLD_TTL_MS))
+      .filter((p) => shownNow(p, sold.has(p.id), now))
       .map(async (p) => {
         const isSold = sold.has(p.id);
         let canShow = { face: false, plate: false };

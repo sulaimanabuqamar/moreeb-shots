@@ -1,7 +1,8 @@
 import { get } from "@vercel/blob";
 import sharp from "sharp";
-import { PHOTO_ID_RE, UNSOLD_TTL_MS, normalizeCode, type Boxes, type Part } from "@/lib/codes";
+import { PHOTO_ID_RE, normalizeCode, type Boxes, type Part } from "@/lib/codes";
 import { listAll, readBytes, readJson } from "@/lib/store";
+import { expiredUnsold } from "@/lib/expiry";
 
 // Streams a photo out of the private store.
 // preview = blurred + watermarked; full = blurred, only after the (demo) purchase.
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
   const sold = (await listAll(`sold/${code}/${id}__`)).length > 0;
   if (!sold && !files.some((b) => b.pathname.endsWith("/ready.json"))) return new Response("Not ready yet", { status: 404 });
   if (kind === "full" && !sold) return new Response("Buy this photo first", { status: 402 });
-  if (!sold && Date.now() - new Date(file.uploadedAt).getTime() > UNSOLD_TTL_MS)
+  if (expiredUnsold(new Date(file.uploadedAt), sold, Date.now()))
     return new Response("Deleted after 24 h", { status: 410 });
 
   const headers: Record<string, string> = { "content-type": "image/jpeg", "cache-control": "private, no-store" };
