@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { makeClimbCard } from "@/lib/card";
+import { Page } from "@/components/ios";
 
 type Side = "driver" | "photographer";
 type Step = { side: Side; title: string; body: string; screen: React.ReactNode };
@@ -12,30 +13,30 @@ const PID = "P-4KQ7ZD";
 
 function Phone({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-[460px] w-full max-w-[300px] flex-col rounded-[32px] border border-line bg-warm p-5">
-      <p className="display text-[13px]">Moreeb Shots</p>
+    <div className="mx-auto flex min-h-[460px] w-full max-w-[300px] flex-col rounded-[36px] border-[6px] border-[var(--ms-fill2)] bg-[var(--ms-bg)] p-4">
+      <p className="t-foot text-center font-semibold">Moreeb Shots</p>
       <div className="mt-4 flex flex-1 flex-col">{children}</div>
     </div>
   );
 }
-const H = ({ children }: { children: React.ReactNode }) => <p className="display text-[22px] leading-none">{children}</p>;
+const H = ({ children }: { children: React.ReactNode }) => <p className="t-title2">{children}</p>;
 const Btn = ({ children, outline }: { children: React.ReactNode; outline?: boolean }) => (
   <div
-    className={`flex h-11 items-center justify-center rounded-xl text-[14px] font-semibold ${outline ? "border border-char/15" : "bg-char text-warm"}`}
+    className={`flex h-11 items-center justify-center rounded-xl text-[14px] ${outline ? "text-tint" : "bg-tint font-semibold text-[var(--ms-on-tint)]"}`}
   >
     {children}
   </div>
 );
 const Box = ({ on, children }: { on?: boolean; children: React.ReactNode }) => (
   <div className="flex items-start gap-2.5 text-[13px] leading-snug">
-    <span className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded border ${on ? "border-char bg-char text-warm" : "border-char/30"}`}>
+    <span className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border ${on ? "border-tint bg-tint text-white" : "border-char/30"}`}>
       {on && <span className="text-[10px] leading-none">✓</span>}
     </span>
     <span>{children}</span>
   </div>
 );
 const Field = ({ value }: { value: string }) => (
-  <div className="wide flex h-12 items-center justify-center rounded-xl border border-line bg-white text-lg font-bold tracking-[0.06em]">
+  <div className="mono-code flex h-11 items-center justify-center rounded-[10px] bg-cell text-lg">
     {value}
   </div>
 );
@@ -84,7 +85,7 @@ const STEPS: Step[] = [
         <div className="mt-1">
           <Field value="DUBAI A 12345" />
         </div>
-        <div className="mt-3 rounded-xl border border-line bg-white p-3">
+        <div className="mt-3 rounded-xl bg-cell p-3">
           <Box on>I agree to be photographed, for myself and everyone in my car. Photos are found only with my code.</Box>
         </div>
         <div className="mt-auto pt-4">
@@ -182,7 +183,7 @@ const STEPS: Step[] = [
       <Phone>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/demo/suv-preview.jpg" alt="Watermarked preview" className="rounded-xl opacity-60" />
-        <div className="mt-auto rounded-2xl border border-line bg-white p-4">
+        <div className="mt-auto rounded-2xl bg-cell p-4">
           <p className="display text-[18px]">Buy this photo</p>
           <p className="mt-2 text-[12px] leading-snug">
             AED 25 for the full photo without a watermark. AED 20 goes to the young Al Dhafra photographer who shot it.
@@ -261,56 +262,53 @@ export default function Demo() {
   }, []);
 
   return (
-    <div>
-      <p className="text-[15px] leading-snug text-stone">
-        This is a demo with sample photos. Nothing here is saved or counted.
-      </p>
-      <h1 className="display mt-6 text-[30px] leading-none">How it works</h1>
+    <Page title="How it works" back>
+      <p className="ios-intro t-sub mt-1 px-1 text-stone">This is a demo with sample photos. Nothing here is saved or counted.</p>
 
-      <div className="mt-5 grid grid-cols-3 rounded-xl border border-line p-1" role="tablist" aria-label="Whose view">
+      <div className="ios-seg mt-5" role="tablist" aria-label="Whose view">
         {VIEWS.map(([label, v]) => (
           <button
             key={v}
             role="tab"
             aria-selected={view === v}
+            aria-pressed={view === v}
             onClick={() => {
               setView(v);
               setI(0);
             }}
-            className={`h-10 rounded-lg text-[14px] font-semibold transition-colors ${view === v ? "bg-char text-warm" : "text-char"}`}
           >
             {label}
           </button>
         ))}
       </div>
 
-      <div key={`${view}-${i}`} className="page-in mt-6">
-        <p className="text-[14px] text-stone">
+      <div key={`${view}-${i}`} className="mt-6">
+        <p className="t-foot px-1 text-stone">
           Step {Math.min(i, steps.length - 1) + 1} of {steps.length}, {step.side === "driver" ? "driver" : "photographer"}
         </p>
-        <h2 className="mt-1 text-[20px] leading-snug font-bold">{step.title}</h2>
-        <p className="mt-2 text-[16px] leading-relaxed text-char/85">{step.body}</p>
+        <h2 className="t-title3 mt-1 px-1">{step.title}</h2>
+        <p className="t-sub mt-2 px-1 text-stone">{step.body}</p>
         <div className="mt-6">{step.screen}</div>
       </div>
 
-      {/* Pinned to the bottom of the screen so every step can be clicked through without scrolling. */}
+      {/* A toolbar pinned to the bottom, so every step can be clicked through without scrolling. */}
       <div className="h-28" aria-hidden="true" />
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-warm">
-        <div className="mx-auto grid max-w-md grid-cols-2 gap-3 px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <button className="btn-outline" disabled={i === 0} onClick={() => go(i - 1)}>
+      <div className="ios-toolbar">
+        <div className="mx-auto grid max-w-[640px] grid-cols-2 items-center gap-3 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <button className="ios-plain block" disabled={i === 0} onClick={() => go(i - 1)}>
             Previous step
           </button>
           {i < steps.length - 1 ? (
-            <button className="btn" onClick={() => go(i + 1)}>
+            <button className="ios-btn" onClick={() => go(i + 1)}>
               Next step
             </button>
           ) : (
-            <Link href="/" className="btn">
+            <Link href="/" className="ios-btn">
               Done
             </Link>
           )}
         </div>
       </div>
-    </div>
+    </Page>
   );
 }

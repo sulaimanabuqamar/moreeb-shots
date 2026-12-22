@@ -8,6 +8,7 @@ import { decodeToCanvas, exportPhoto, REVIEW_MAX } from "@/lib/imaging";
 import { reportError, track } from "@/lib/beta";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import DutyPanel, { type Req } from "@/components/DutyPanel";
+import { Alert, FieldRow, Icons, Page, Row, Section } from "@/components/ios";
 
 type Item = {
   id: string;
@@ -38,6 +39,7 @@ function Photographer() {
   const [askFeedback, setAskFeedback] = useState(false);
   const [req, setReq] = useState<Req | null>(null); // the driver request this upload is for, if any
   const [marking, setMarking] = useState(false);
+  const [switching, setSwitching] = useState(false);
 
   useEffect(() => {
     let saved = "";
@@ -231,81 +233,177 @@ function Photographer() {
   }
 
   // ---------- screens ----------
-  // First paint (before the saved code is read, a few ms): a static heading, never a blank page.
-  if (pid === null) return <h1 className="display text-[34px] leading-none">Photographer</h1>;
+  // First paint (before the saved code is read, a few ms): the title, never a blank page.
+  if (pid === null) return <Page title="Shoot" tabs="photographer">{null}</Page>;
 
   if (!pid)
     return (
-      <div>
-        <h1 className="display text-[34px] leading-none">Photographer</h1>
-        <form className="mt-8 grid gap-3" onSubmit={signIn}>
-          <label htmlFor="pid" className="text-[15px] text-stone">
-            Enter your photographer code
-          </label>
-          <input
-            id="pid"
-            className="field"
-            placeholder="P-4KQ7ZD"
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            value={pidInput}
-            onChange={(e) => {
-              setPidInput(e.target.value);
-              setPidError("");
-            }}
-          />
-          {pidError && <p className="text-[15px] text-alert">{pidError}</p>}
-          <button className="btn mt-1" disabled={!pidInput.trim()}>
+      <Page title="Photographer" back>
+        <form onSubmit={signIn}>
+          <Section footer={pidError ? <span className="text-alert">{pidError}</span> : "The code you got when you signed up as a photographer."}>
+            <FieldRow
+              label="Code"
+              id="pid"
+              code
+              placeholder="P-4KQ7ZD"
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              value={pidInput}
+              onChange={(e) => {
+                setPidInput(e.target.value);
+                setPidError("");
+              }}
+            />
+          </Section>
+          <button className="ios-btn mt-8" disabled={!pidInput.trim()}>
             Continue
           </button>
         </form>
-        <p className="mt-6 text-center text-[15px] text-stone">
-          I don&apos;t have one.{" "}
-          <Link href="/photographer/new" className="link font-semibold text-char">
-            Get a photographer code
-          </Link>
-        </p>
-      </div>
+        <Section>
+          <Row label="I don't have one" detail="Get a photographer code" href="/photographer/new" />
+        </Section>
+      </Page>
     );
 
   const allDone = items.length > 0 && items.every((i) => i.state === "done");
   const pending = items.filter((i) => i.state !== "done").length;
+  const full = items.length >= (drone ? MAX_DRONE : MAX_BATCH);
+
+  // Uploading for one driver (or drone shots): its own screen, back to the duty list with Change.
+  if (code || drone)
+    return (
+      <Page title={drone ? "Drone shots" : "Upload"} onBack={!uploading && !allDone ? nextCar : undefined} backLabel="Shoot" tabs="photographer">
+        <Section
+          footer={
+            drone
+              ? "Within minutes, each photo goes to the driver whose plate is in it. Photos with no matching plate are deleted."
+              : undefined
+          }
+        >
+          {drone ? (
+            <Row icon={Icons.camera} label="Drone shots" sub="Sorted by plate after upload" />
+          ) : (
+            <Row
+              icon={Icons.car}
+              label={req ? `${req.colour} ${req.model}` : <span className="mono-code">{code}</span>}
+              sub={<>The driver of <span className="mono-code">{code}</span> has agreed to be photographed.</>}
+            />
+          )}
+        </Section>
+
+        {!allDone && (
+          <Section>
+            <label className={`ios-row tinted cursor-pointer ${processing > 0 || full ? "pointer-events-none opacity-40" : ""}`}>
+              <span className="ios-row-main">{processing > 0 ? "Adding photos…" : items.length ? "Add more photos" : "Choose photos"}</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                disabled={processing > 0 || uploading || full}
+                onChange={(e) => {
+                  addFiles(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </Section>
+        )}
+        {codeMsg && <p className="t-foot mt-3 px-4 font-semibold text-alert">{codeMsg}</p>}
+
+        {items.length > 0 && (
+          <div className="mt-4 grid grid-cols-3 gap-[2px] overflow-hidden rounded-[10px]">
+            {items.map((it) => (
+              <figure key={it.id} className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={it.view} alt={drone ? "Drone shot" : `Photo for ${code}`} className="aspect-square w-full object-cover" />
+                <figcaption className="t-caption absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/45 px-2 py-1 text-white">
+                  <span>
+                    {it.state === "ready" && "Ready"}
+                    {it.state === "uploading" && "Uploading…"}
+                    {it.state === "done" && "Uploaded"}
+                    {it.state === "error" && "Failed"}
+                  </span>
+                  {it.state === "ready" && !uploading && (
+                    <button className="-m-2 p-2 font-semibold" onClick={() => remove(it.id)} aria-label="Remove this photo">
+                      Remove
+                    </button>
+                  )}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+
+        {items.length > 0 && !allDone && (
+          <button className="ios-btn mt-8" disabled={uploading || processing > 0} onClick={uploadAll}>
+            {uploading ? "Uploading…" : `Upload ${pending} ${pending === 1 ? "photo" : "photos"}`}
+          </button>
+        )}
+
+        {doneCount !== null && allDone && (
+          <>
+            <Section
+              footer={
+                drone
+                  ? `In about ${PROCESSING_MINUTES} minutes each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted.`
+                  : `The driver sees them with their code in about ${PROCESSING_MINUTES} minutes, once other cars are removed. Photos nobody buys are deleted after 24 hours.`
+              }
+            >
+              <Row
+                icon={<span className="flex size-6 items-center justify-center rounded-full bg-[var(--ms-green)] text-white">{"\u2713"}</span>}
+                label={<span className="font-semibold">{doneCount} {doneCount === 1 ? "photo" : "photos"} {drone ? "uploaded" : `sent to ${code}`}</span>}
+              />
+            </Section>
+            {req ? (
+              <button className="ios-btn mt-8" disabled={marking} onClick={markDone}>
+                {marking ? "Marking as done" : "Mark as done"}
+              </button>
+            ) : drone ? (
+              <button className="ios-btn mt-8" onClick={nextCar}>
+                Done
+              </button>
+            ) : (
+              <>
+                <Link href={`/c/${code}`} className="ios-btn mt-8">
+                  See the photos for {code}
+                </Link>
+                <button className="ios-plain block mt-1" onClick={nextCar}>
+                  Next car
+                </button>
+              </>
+            )}
+          </>
+        )}
+        {askFeedback && <FeedbackSheet title="How was uploading?" onClose={() => setAskFeedback(false)} />}
+      </Page>
+    );
 
   return (
-    <div>
-      <div className="flex items-baseline justify-between">
-        <h1 className="display text-[34px] leading-none">Shoot</h1>
-        <span className="wide text-sm font-bold">{pid}</span>
-      </div>
-      <p className="mt-2 flex gap-4 text-[15px] text-stone">
-        <Link href="/ledger" className="link">
-          My earnings
-        </Link>
-        <button onClick={signOut} className="link">
-          Switch code
-        </button>
+    <Page title="Shoot" tabs="photographer">
+      <p className="ios-intro t-sub mt-1 px-1 text-stone">
+        Photographer code <span className="mono-code text-char">{pid}</span>
       </p>
+      <DutyPanel
+        pid={pid}
+        onUpload={(r) => {
+          setReq(r);
+          setCodeInput(r.code);
+          setCode(r.code);
+          setCodeMsg("");
+        }}
+      />
 
-      {!code && !drone && (
-        <DutyPanel
-          pid={pid}
-          onUpload={(r) => {
-            setReq(r);
-            setCodeInput(r.code);
-            setCode(r.code);
-            setCodeMsg("");
-          }}
-        />
-      )}
-      {!code && !drone ? (
-        <form className="mt-8 grid gap-3" onSubmit={checkCode}>
-          <label htmlFor="claim" className="text-[15px] text-stone">
-            A driver at the booth? Type their code
-          </label>
-          <input
+      <form onSubmit={checkCode}>
+        <Section
+          header="A driver at the booth?"
+          footer={codeMsg ? <span className="font-semibold text-alert">{codeMsg}</span> : "Only photograph a car whose driver shows you a code."}
+        >
+          <FieldRow
+            label="Their code"
             id="claim"
-            className="field"
+            code
             placeholder="MS-7KQ2"
             autoCapitalize="characters"
             autoComplete="off"
@@ -316,117 +414,34 @@ function Photographer() {
               setCodeMsg("");
             }}
           />
-          {codeMsg && <p className="text-[15px] font-semibold text-alert">{codeMsg}</p>}
-          <button className="btn mt-1" disabled={!codeInput.trim()}>
-            Check code
+          <button className="ios-row tinted" disabled={!codeInput.trim()}>
+            <span className={codeInput.trim() ? "" : "text-[var(--ms-label3)]"}>Check code</span>
           </button>
-          <p className="mt-2 text-[15px] text-stone">Only photograph a car whose driver shows you a code.</p>
-          <button type="button" className="btn-outline mt-6" onClick={() => (setDrone(true), track("drone_mode"))}>
-            Upload drone shots
-          </button>
-          <p className="text-[15px] leading-snug text-stone">
-            For photos of many cars at once. Within minutes, each photo goes to the driver whose plate is in it. Photos with
-            no matching plate are deleted.
-          </p>
-        </form>
-      ) : (
-        <div className="mt-8 flex items-start justify-between gap-4 border-y border-line py-4">
-          <p className="text-[17px] leading-snug">
-            {drone ? (
-              <>Drone shots. Within minutes, each photo goes to the driver whose plate is in it.</>
-            ) : (
-              <>
-                {req ? `${req.colour} ${req.model}. ` : ""}The driver of <span className="wide font-bold">{code}</span> has agreed to be photographed.
-              </>
-            )}
-          </p>
-          {!uploading && !allDone && (
-            <button className="link text-[15px] text-stone" onClick={nextCar}>
-              Change
-            </button>
-          )}
-        </div>
-      )}
+        </Section>
+      </form>
 
-      {(code || drone) && !allDone && (
-        <label
-          className={`btn-outline mt-4 cursor-pointer ${processing > 0 || items.length >= (drone ? MAX_DRONE : MAX_BATCH) ? "pointer-events-none opacity-40" : ""}`}
-        >
-          {processing > 0 ? "Adding photos…" : items.length ? "Add more photos" : "Choose photos"}
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            className="sr-only"
-            disabled={processing > 0 || uploading || items.length >= (drone ? MAX_DRONE : MAX_BATCH)}
-            onChange={(e) => {
-              addFiles(e.target.files);
-              e.target.value = "";
-            }}
-          />
-        </label>
-      )}
+      <Section footer="For photos of many cars at once. Within minutes, each photo goes to the driver whose plate is in it. Photos with no matching plate are deleted.">
+        <Row icon={Icons.camera} label="Upload drone shots" chevron onClick={() => (setDrone(true), track("drone_mode"))} />
+      </Section>
 
-      {items.length > 0 && (
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          {items.map((it) => (
-            <figure key={it.id}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={it.view} alt={drone ? "Drone shot" : `Photo for ${code}`} className="aspect-square w-full rounded-xl object-cover" />
-              <figcaption className="mt-1.5 flex items-center justify-between text-sm text-stone">
-                <span>
-                  {it.state === "ready" && "Ready"}
-                  {it.state === "uploading" && "Uploading…"}
-                  {it.state === "done" && "Uploaded"}
-                  {it.state === "error" && <span className="text-alert">Failed</span>}
-                </span>
-                {it.state === "ready" && !uploading && (
-                  <button className="link" onClick={() => remove(it.id)}>
-                    Remove
-                  </button>
-                )}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
+      <Section>
+        <Row label="Privacy" href="/privacy" />
+        <Row label="Report a problem" href="/problem" />
+        <Row label="Switch code" tone="destructive" onClick={() => setSwitching(true)} />
+      </Section>
 
-      {items.length > 0 && !allDone && (
-        <button className="btn mt-8" disabled={uploading || processing > 0} onClick={uploadAll}>
-          {uploading ? "Uploading…" : `Upload ${pending} ${pending === 1 ? "photo" : "photos"}`}
-        </button>
-      )}
-
-      {doneCount !== null && allDone && (
-        <div className="mt-8">
-          <p className="display text-2xl">
-            {doneCount} {doneCount === 1 ? "photo" : "photos"} {drone ? "uploaded" : `sent to ${code}`}
-          </p>
-          <p className="mt-2 text-[15px] text-stone">
-            {drone
-              ? `In about ${PROCESSING_MINUTES} minutes each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted.`
-              : `The driver sees them with their code in about ${PROCESSING_MINUTES} minutes, once other cars are removed. Photos nobody buys are deleted after 24 hours.`}
-          </p>
-          {req ? (
-            <button className="btn mt-6" disabled={marking} onClick={markDone}>
-              {marking ? "Marking as done" : "Mark as done"}
-            </button>
-          ) : (
-            <>
-              {!drone && (
-                <Link href={`/c/${code}`} className="btn mt-6">
-                  See the photos for {code}
-                </Link>
-              )}
-              <button className={drone ? "btn mt-6" : "btn-outline mt-3"} onClick={nextCar}>
-                {drone ? "Done" : "Next car"}
-              </button>
-            </>
-          )}
-        </div>
+      {switching && (
+        <Alert
+          title="Switch photographer code?"
+          message={`You can sign back in with ${pid}. Keep it: your sales are tracked under it.`}
+          actions={[
+            { label: "Cancel", style: "cancel", onPress: () => setSwitching(false) },
+            { label: "Switch", style: "destructive", onPress: () => (setSwitching(false), signOut()) },
+          ]}
+        />
       )}
       {askFeedback && <FeedbackSheet title="How was uploading?" onClose={() => setAskFeedback(false)} />}
-    </div>
+    </Page>
   );
 }
 

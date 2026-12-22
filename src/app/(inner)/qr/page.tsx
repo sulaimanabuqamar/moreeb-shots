@@ -15,8 +15,8 @@ export default function QrSign() {
     }).then(setSrc);
   }, []);
   return (
-    <div className="text-center">
-      <h1 className="display text-[36px] leading-none">Photos of your climb?</h1>
+    <div className="mx-auto min-h-svh max-w-md bg-cell px-6 pt-16 pb-10 text-center">
+      <h1 className="t-large">Photos of your climb?</h1>
       <p className="mt-4 text-[17px]">Scan before you drive.</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {src && <img src={src} alt="QR code: get a code" className="mx-auto mt-8 w-full max-w-72" />}
@@ -25,7 +25,7 @@ export default function QrSign() {
         امسح الرمز قبل الصعود
       </p>
       <p className="mt-2 text-[15px] text-stone">Get a code before you drive. Your photos are found with it, and only with it.</p>
-      <button className="btn-outline mt-8 print:hidden" onClick={() => window.print()}>
+      <button className="ios-plain block mt-8 print:hidden" onClick={() => window.print()}>
         Print this sign
       </button>
     </div>

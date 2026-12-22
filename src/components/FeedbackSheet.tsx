@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { sendFeedback, track } from "@/lib/beta";
 import { WHO } from "@/lib/who";
+import { Row, Section, Segmented, Sheet } from "@/components/ios";
 
 // Asked once: a driver after their photos first show, a photographer after their first upload.
 export default function FeedbackSheet({ onClose, title }: { onClose: () => void; title: string }) {
@@ -29,100 +30,66 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
     }
   }
 
+  const skip = () => {
+    track("feedback_skipped");
+    onClose();
+  };
+
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-char/45">
-      <div className="sheet-in max-h-[92svh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-warm px-6 pt-7 pb-[max(1.75rem,env(safe-area-inset-bottom))]" data-beta-private>
-        {sent ? (
-          <p className="display py-10 text-center text-[26px]">Thank you</p>
-        ) : (
-          <>
-            <h2 className="display text-[26px] leading-tight">{title}</h2>
-            <p className="mt-4 text-[15px] text-stone">Who are you?</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {WHO.map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  aria-pressed={who === w}
-                  onClick={() => (setWho(w), track("tap", { label: `Who: ${w}`, el: "button" }))}
-                  className={`min-h-12 rounded-2xl border px-3 py-2 text-left text-[15px] font-semibold ${who === w ? "border-char bg-char text-warm" : "border-char/15"}`}
-                >
-                  {w}
-                </button>
-              ))}
+    <Sheet title={sent ? "" : title} onClose={sent ? undefined : skip} closeLabel="Not now" privateData>
+      {sent ? (
+        <p className="t-title2 py-12 text-center">Thank you</p>
+      ) : (
+        <>
+          <Section header="Who are you?">
+            {WHO.map((w) => (
+              <Row key={w} label={w} pressed={who === w} checked={who === w} onClick={() => (setWho(w), track("tap", { label: `Who: ${w}`, el: "button" }))} />
+            ))}
+          </Section>
+          <Section header="Are you from Al Dhafra?">
+            <div className="ios-seg-row">
+              <Segmented
+                label="Are you from Al Dhafra?"
+                options={[[true, "Yes"], [false, "No"]]}
+                value={fromDhafra}
+                onChange={(v) => (setFromDhafra(v), track("tap", { label: `From Al Dhafra: ${v ? "Yes" : "No"}`, el: "button" }))}
+              />
             </div>
-            <p className="mt-4 text-[15px] text-stone">Are you from Al Dhafra?</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {([true, false] as const).map((v) => (
-                <button
-                  key={String(v)}
-                  type="button"
-                  aria-pressed={fromDhafra === v}
-                  onClick={() => (setFromDhafra(v), track("tap", { label: `From Al Dhafra: ${v ? "Yes" : "No"}`, el: "button" }))}
-                  className={`min-h-12 rounded-2xl border px-3 py-2 text-center text-[15px] font-semibold ${fromDhafra === v ? "border-char bg-char text-warm" : "border-char/15"}`}
-                >
-                  {v ? "Yes" : "No"}
-                </button>
-              ))}
+          </Section>
+          <Section header="How was it, from 1 to 5?">
+            <div className="ios-seg-row">
+              <div className="ios-seg" role="group" aria-label="Rating">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" aria-label={`Rating ${n}`} aria-pressed={rating === n} onClick={() => (setRating(n), track("tap", { label: `Rating ${n}`, el: "button" }))}>
+                    {n}
+                  </button>
+                ))}
+              </div>
             </div>
-            <p className="mt-4 text-[15px] text-stone">How was it, from 1 to 5?</p>
-            <div className="mt-2 grid grid-cols-5 gap-2">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-label={`Rating ${n}`}
-                  onClick={() => {
-                    setRating(n);
-                    track("tap", { label: `Rating ${n}`, el: "button" });
-                  }}
-                  className={`h-14 rounded-2xl border text-[19px] font-bold ${rating === n ? "border-char bg-char text-warm" : "border-char/15"}`}
-                >
-                  {n}
-                </button>
-              ))}
+          </Section>
+          <Section header="Would you come back to Tal Moreeb outside the festival to get photos like this?">
+            <div className="ios-seg-row">
+              <Segmented
+                label="Would you come back"
+                options={[["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]]}
+                value={comeBack}
+                onChange={(v) => (setComeBack(v as "yes" | "maybe" | "no"), track("tap", { label: `Come back: ${v}`, el: "button" }))}
+              />
             </div>
-            <p className="mt-4 text-[15px] text-stone">Would you come back to Tal Moreeb outside the festival to get photos like this?</p>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {(["yes", "maybe", "no"] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={comeBack === v}
-                  onClick={() => (setComeBack(v), track("tap", { label: `Come back: ${v}`, el: "button" }))}
-                  className={`min-h-12 rounded-2xl border px-3 py-2 text-center text-[15px] font-semibold ${comeBack === v ? "border-char bg-char text-warm" : "border-char/15"}`}
-                >
-                  {v === "yes" ? "Yes" : v === "maybe" ? "Maybe" : "No"}
-                </button>
-              ))}
-            </div>
-            <label htmlFor="fb-wrong" className="mt-5 block text-[15px] text-stone">
-              What went wrong?
-            </label>
-            <textarea id="fb-wrong" className="textarea mt-2" value={wentWrong} onChange={(e) => setWentWrong(e.target.value)} />
-            <label htmlFor="fb-add" className="mt-4 block text-[15px] text-stone">
-              What would you add?
-            </label>
-            <textarea id="fb-add" className="textarea mt-2" value={wouldAdd} onChange={(e) => setWouldAdd(e.target.value)} />
-            {error && <p className="mt-3 text-[15px] text-alert">{error}</p>}
-            <div className="mt-6 grid gap-3">
-              <button className="btn" disabled={busy || (!who && fromDhafra === null && !rating && !comeBack && !wentWrong.trim() && !wouldAdd.trim())} onClick={send}>
-                {busy ? "Sending" : "Send"}
-              </button>
-              <button
-                className="btn-outline"
-                onClick={() => {
-                  track("feedback_skipped");
-                  onClose();
-                }}
-              >
-                Not now
-              </button>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+          </Section>
+          <Section header={<label htmlFor="fb-wrong">What went wrong?</label>}>
+            <textarea id="fb-wrong" className="ios-textarea" placeholder="Optional" value={wentWrong} onChange={(e) => setWentWrong(e.target.value)} />
+          </Section>
+          <Section header={<label htmlFor="fb-add">What would you add?</label>}>
+            <textarea id="fb-add" className="ios-textarea" placeholder="Optional" value={wouldAdd} onChange={(e) => setWouldAdd(e.target.value)} />
+          </Section>
+          {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
+          <button className="ios-btn mt-8" disabled={busy || (!who && fromDhafra === null && !rating && !comeBack && !wentWrong.trim() && !wouldAdd.trim())} onClick={send}>
+            {busy ? "Sending" : "Send"}
+          </button>
+        </>
+      )}
+    </Sheet>
   );
 }
 

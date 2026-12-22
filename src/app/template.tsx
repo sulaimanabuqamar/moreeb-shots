@@ -1,4 +1,4 @@
-// Re-mounts on every navigation, giving each screen the same short entrance.
+// Screens change without a fade: iOS moves between screens, it doesn't dissolve them.
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <div className="page-in">{children}</div>;
+  return <>{children}</>;
 }

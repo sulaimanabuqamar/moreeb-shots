@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { screenName, sendFeedback } from "@/lib/beta";
+import { Page, Section } from "@/components/ios";
 
 export default function Problem() {
   const [text, setText] = useState("");
@@ -33,29 +34,28 @@ export default function Problem() {
 
   if (sent)
     return (
-      <div>
-        <h1 className="display text-[34px] leading-none">Thanks, we got it</h1>
-        <p className="mt-5 text-[17px] leading-relaxed">We&apos;ll look at what happened before the next test.</p>
-        <Link href="/" className="btn mt-8">
+      <Page title="Thanks, we got it" back>
+        <p className="ios-intro t-body mt-2 px-1">We&apos;ll look at what happened before the next test.</p>
+        <Link href="/" className="ios-btn mt-6">
           Back to the start
         </Link>
-      </div>
+      </Page>
     );
 
   return (
-    <form onSubmit={send} data-beta-private>
-      <h1 className="display text-[34px] leading-none">Report a problem</h1>
-      <label htmlFor="problem" className="mt-8 block text-[15px] text-stone">
-        What went wrong?
-      </label>
-      <textarea id="problem" className="textarea mt-2 min-h-40" value={text} onChange={(e) => setText(e.target.value)} />
-      <p className="mt-2 px-1 text-sm leading-snug text-stone">
-        We also send the last few things you tapped, so we can see where it happened. Please don&apos;t write your plate here.
-      </p>
-      {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
-      <button className="btn mt-6" disabled={busy || !text.trim()}>
-        {busy ? "Sending" : "Send"}
-      </button>
-    </form>
+    <Page title="Report a problem" back>
+      <form onSubmit={send} data-beta-private>
+        <Section
+          header={<label htmlFor="problem">What went wrong?</label>}
+          footer="We also send the last few things you tapped, so we can see where it happened. Please don't write your plate here."
+        >
+          <textarea id="problem" className="ios-textarea min-h-40" value={text} onChange={(e) => setText(e.target.value)} />
+        </Section>
+        {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
+        <button className="ios-btn mt-8" disabled={busy || !text.trim()}>
+          {busy ? "Sending" : "Send"}
+        </button>
+      </form>
+    </Page>
   );
 }

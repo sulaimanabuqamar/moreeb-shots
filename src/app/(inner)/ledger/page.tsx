@@ -3,6 +3,7 @@ import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PID_RE } from "@/lib/codes";
+import { Page, Row, Section } from "@/components/ios";
 
 type L = {
   pid: string;
@@ -35,69 +36,47 @@ function Ledger() {
     return () => clearInterval(t);
   }, [pid]);
 
-  if (pid === null) return null;
+  if (pid === null) return <Page title="Earnings" tabs="photographer">{null}</Page>;
   if (!pid)
     return (
-      <div>
-        <h1 className="display text-[34px] leading-none">My earnings</h1>
-        <p className="mt-5 text-[17px]">Enter your photographer code first.</p>
-        <Link href="/photographer" className="btn mt-8">
+      <Page title="Earnings" tabs="photographer">
+        <p className="ios-intro t-body mt-2 px-1">Enter your photographer code first.</p>
+        <Link href="/photographer" className="ios-btn mt-6">
           Go to photographer
         </Link>
-      </div>
+      </Page>
     );
 
   return (
-    <div>
-      <div className="flex items-baseline justify-between">
-        <h1 className="display text-[34px] leading-none">My earnings</h1>
-        <span className="wide text-sm font-bold">{pid}</span>
-      </div>
-      {!l ? null : (
+    <Page title="Earnings" tabs="photographer">
+      <p className="ios-intro t-sub mt-1 px-1 text-stone">
+        Photographer code <span className="mono-code text-char">{pid}</span>
+      </p>
+      {l && (
         <>
-          <p className="display mt-8 text-[56px] leading-none">AED {l.earnedAED}</p>
-          <p className="mt-3 text-[15px] text-stone">
-            These are demo figures. You keep {Math.round(l.share * 100)}% of AED {l.priceAED} for every photo sold.
-          </p>
-          <dl className="mt-8 grid grid-cols-3 border-y border-line py-5 text-center">
-            <Stat n={l.photosUploaded} label="Uploaded" />
-            <Stat n={l.photosSold} label="Sold" />
-            <Stat
-              n={`${l.photosUploaded ? Math.round((100 * l.photosSold) / l.photosUploaded) : 0}%`}
-              label="Sell rate"
-            />
-          </dl>
-          <h2 className="mt-10 text-[19px] font-bold">Sales</h2>
-          {l.sales.length === 0 ? (
-            <p className="mt-2 text-[16px] text-stone">You haven&apos;t sold a photo yet.</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-line">
-              {l.sales.map((s, i) => (
-                <li key={i} className="flex justify-between py-3 text-[16px]">
-                  <span className="wide font-bold">{s.code}</span>
-                  <span className="text-stone">
-                    {new Date(s.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
-                  </span>
-                  <span>+AED {l.priceAED * l.share}</span>
-                </li>
+          <Section footer={`These are demo figures. You keep ${Math.round(l.share * 100)}% of AED ${l.priceAED} for every photo sold.`}>
+            <div className="ios-row block py-4">
+              <p className="t-foot text-stone">Earned</p>
+              <p className="t-large mt-0.5">AED {l.earnedAED}</p>
+            </div>
+            <Row label="Uploaded" detail={l.photosUploaded} />
+            <Row label="Sold" detail={l.photosSold} />
+            <Row label="Sell rate" detail={`${l.photosUploaded ? Math.round((100 * l.photosSold) / l.photosUploaded) : 0}%`} />
+          </Section>
+          <Section header="Sales" footer={l.sales.length === 0 ? "You haven't sold a photo yet." : undefined}>
+            {l.sales.length > 0 &&
+              l.sales.map((s, i) => (
+                <Row
+                  key={i}
+                  label={<span className="mono-code">{s.code}</span>}
+                  sub={new Date(s.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+                  detail={`+AED ${l.priceAED * l.share}`}
+                />
               ))}
-            </ul>
-          )}
-          <Link href="/photographer" className="btn-outline mt-10">
-            Back to shooting
-          </Link>
+          </Section>
         </>
       )}
-    </div>
-  );
-}
-
-function Stat({ n, label }: { n: number | string; label: string }) {
-  return (
-    <div>
-      <dd className="display text-[28px] leading-none">{n}</dd>
-      <dt className="mt-1.5 text-sm text-stone">{label}</dt>
-    </div>
+    </Page>
   );
 }
 

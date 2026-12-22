@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { track } from "@/lib/beta";
 import { shareLink } from "@/lib/shareLink";
+import { Row, Section, Sheet, Switch } from "@/components/ios";
 
 export default function ShareSheet({ code, id, onClose }: { code: string; id: string; onClose: () => void }) {
   const [found, setFound] = useState<boolean | null>(null);
@@ -32,46 +33,29 @@ export default function ShareSheet({ code, id, onClose }: { code: string; id: st
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-char/45" onClick={busy ? undefined : onClose}>
-      <div
-        className="sheet-in w-full max-w-md rounded-t-3xl bg-warm px-6 pt-7 pb-[max(1.75rem,env(safe-area-inset-bottom))]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 className="display text-[26px] leading-tight">Share this photo</h2>
-        <p className="mt-3 text-[16px] leading-relaxed">The link shows the photo and a button to book a climb. It never shows your name or code.</p>
-        {found === null && <p className="mt-5 text-[15px] text-stone">Looking for your number plate…</p>}
-        {found === true && (
-          <div className="mt-5 flex items-center justify-between gap-4 border-y border-line py-4">
-            <div>
-              <p className="text-[17px] font-semibold">Hide my plate</p>
-              <p className="text-[15px] text-stone">
-                {hide ? "Your plate is blurred in the shared copy. Your own download stays sharp." : "The shared copy shows your plate."}
-              </p>
-            </div>
-            <button
-              role="switch"
-              aria-checked={hide}
-              aria-label="Hide my plate"
-              onClick={() => (setHide(!hide), track("tap", { label: `Hide my plate: ${!hide ? "on" : "off"}`, el: "switch" }))}
-              className={`relative h-9 w-16 shrink-0 rounded-full transition-colors duration-150 ${hide ? "bg-char" : "bg-line"}`}
-            >
-              <span className={`absolute top-1 size-7 rounded-full bg-white transition-[left] duration-150 ${hide ? "left-8" : "left-1"}`} />
-            </button>
-          </div>
-        )}
-        {found === false && (
-          <p className="mt-5 border-y border-line py-4 text-[16px] leading-relaxed">
-            We couldn&apos;t find a number plate in this photo, so nothing is blurred. The shared copy is the photo as you bought it.
-          </p>
-        )}
-        <button className="btn mt-6" disabled={busy || found === null} onClick={go}>
-          {busy ? "Making the link…" : "Share link"}
-        </button>
-        {msg && <p className="mt-3 text-center text-[15px] text-stone">{msg}</p>}
-        <button className="btn-outline mt-3" disabled={busy} onClick={onClose}>
-          Close
-        </button>
-      </div>
-    </div>
+    <Sheet title="Share this photo" onClose={onClose} locked={busy}>
+      <p className="t-foot mt-1 px-4 text-center text-stone">The link shows the photo and a button to book a climb. It never shows your name or code.</p>
+      {found === null && <p className="t-foot mt-6 text-center text-stone">Looking for your number plate…</p>}
+      {found === true && (
+        <Section footer={hide ? "Your plate is blurred in the shared copy. Your own download stays sharp." : "The shared copy shows your plate."}>
+          <Row label="Hide my plate">
+            <Switch
+              label="Hide my plate"
+              on={hide}
+              onChange={(v) => (setHide(v), track("tap", { label: `Hide my plate: ${v ? "on" : "off"}`, el: "switch" }))}
+            />
+          </Row>
+        </Section>
+      )}
+      {found === false && (
+        <Section footer="We couldn't find a number plate in this photo, so nothing is blurred. The shared copy is the photo as you bought it.">
+          <Row label="Hide my plate" detail="No plate found" />
+        </Section>
+      )}
+      <button className="ios-btn mt-8" disabled={busy || found === null} onClick={go}>
+        {busy ? "Making the link…" : "Share link"}
+      </button>
+      {msg && <p className="t-foot mt-3 text-center text-stone">{msg}</p>}
+    </Sheet>
   );
 }

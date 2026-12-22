@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { track, uid } from "@/lib/beta";
 import { dayLabel } from "@/lib/days";
 import ShareSheet from "@/components/ShareSheet";
+import { ActionSheet, Icons, Page, Row, Section } from "@/components/ios";
 
 type Photo = { code: string; id: string; climbOn: string };
 type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null };
@@ -16,6 +17,7 @@ function Album() {
   const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState<{ code: string; id: string } | null>(null);
   const [error, setError] = useState("");
+  const [more, setMore] = useState<Photo | null>(null);
 
   const load = useCallback(async () => {
     const r = await fetch(`/api/album?uid=${uid()}`, { cache: "no-store" });
@@ -62,86 +64,95 @@ function Album() {
   }
 
 
-  if (error) return <p className="text-[17px] text-alert">{error}</p>;
-  if (!a) return <h1 className="display text-[34px] leading-none">Your album</h1>;
+  if (error)
+    return (
+      <Page title="Album" tabs="driver">
+        <p className="ios-intro t-body mt-2 px-1 text-alert">{error}</p>
+      </Page>
+    );
+  if (!a) return <Page title="Album" tabs="driver">{null}</Page>;
 
   const days = [...new Set(a.photos.map((p) => p.climbOn))];
   const next = a.bookings[0];
 
   return (
-    <div>
-      <h1 className="display text-[34px] leading-none">Your album</h1>
-
+    <Page title="Album" tabs="driver">
       {next ? (
-        <div className="mt-6 border-y border-line py-4">
-          <p className="text-[15px] text-stone">Your next climb</p>
-          <p className="mt-1 text-[19px] font-bold">
-            {dayLabel(next.climbOn)}, {next.part.toLowerCase()}
-          </p>
-          <p className="text-[15px] text-stone">
-            {next.photographer ? `${next.photographer} will take your photos.` : "Waiting for a photographer to accept."}
-          </p>
-          <Link href="/book" className="link mt-2 inline-block text-[15px] font-semibold">
-            {a.bookings.length > 1 ? `See all ${a.bookings.length} booked climbs` : "Change or book another"}
-          </Link>
-        </div>
+        <Section header="Your next climb">
+          <Row
+            icon={Icons.calendar}
+            label={`${dayLabel(next.climbOn)}, ${next.part.toLowerCase()}`}
+            sub={next.photographer ? `${next.photographer} will take your photos.` : "Waiting for a photographer to accept."}
+            href="/book"
+          />
+          {a.bookings.length > 1 && <Row label={`See all ${a.bookings.length} booked climbs`} href="/book" />}
+        </Section>
       ) : (
-        <Link href="/book" className="btn mt-6" onClick={() => track("book_opened", { from: "album" })}>
-          Book your next climb
-        </Link>
+        <Section>
+          <Row icon={Icons.calendar} label="Book your next climb" href="/book" onClick={() => track("book_opened", { from: "album" })} />
+        </Section>
       )}
 
       {!a.consent ? (
-        <div className="mt-8">
-          <p className="text-[17px] leading-relaxed">
-            Keep every photo you buy in one album, with the date of each climb, so it&apos;s here next time you come back.
-          </p>
-          <p className="mt-3 text-[15px] text-stone">
-            Bought photos in your album are kept until you remove them. Without an album they are deleted after 7 days.{" "}
-            <Link href="/privacy" className="link">
-              Privacy
-            </Link>
-          </p>
-          <button className="btn mt-5" disabled={busy} onClick={keep}>
+        <>
+          <Section
+            footer={
+              <>
+                Bought photos in your album are kept until you remove them. Without an album they are deleted after 7 days.{" "}
+                <Link href="/privacy">Privacy</Link>
+              </>
+            }
+          >
+            <Row label="Keep every photo you buy in one album, with the date of each climb, so it's here next time you come back." />
+          </Section>
+          <button className="ios-btn mt-6" disabled={busy} onClick={keep}>
             {busy ? "Saving" : "Keep my photos in an album"}
           </button>
-        </div>
+        </>
       ) : days.length === 0 ? (
-        <p className="mt-8 text-[17px] leading-relaxed">Photos you buy show here, with the date of each climb.</p>
+        <Section footer="Photos you buy show here, with the date of each climb.">
+          <Row label="No photos yet" sub="Buy a photo from your gallery and it comes here." />
+        </Section>
       ) : (
-        <div className="mt-8 grid gap-10">
-          {days.map((d) => (
-            <section key={d}>
-              <h2 className="text-[19px] font-bold">Climb on {dayLabel(d)}</h2>
-              <div className="mt-3 grid gap-6">
-                {a.photos
-                  .filter((p) => p.climbOn === d)
-                  .map((p) => (
-                    <figure key={`${p.code}/${p.id}`}>
-                      <a href={`/api/photo?code=${p.code}&id=${p.id}&kind=full`} target="_blank" rel="noreferrer">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/api/photo?code=${p.code}&id=${p.id}&kind=full&w=900`} alt="Your car on the dune" className="w-full rounded-2xl bg-sand-soft" />
-                      </a>
-                      <div className="mt-3 grid grid-cols-2 gap-2">
-                        <button className="btn-outline" onClick={() => share(p)}>
-                          Share a link
-                        </button>
-                        <a className="btn-outline" href={`/api/photo?code=${p.code}&id=${p.id}&kind=full&dl=1`} onClick={() => track("photo_downloaded", { code: p.code, photo: p.id, from: "album" })}>
-                          Download
-                        </a>
-                      </div>
-                      <button className="link mt-2 text-[14px] text-stone" onClick={() => remove(p)}>
-                        Remove from my album
-                      </button>
-                    </figure>
-                  ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        days.map((d) => (
+          <Section key={d} header={`Climb on ${dayLabel(d)}`}>
+            {a.photos
+              .filter((p) => p.climbOn === d)
+              .map((p) => (
+                <div key={`${p.code}/${p.id}`} className="contents">
+                  <a href={`/api/photo?code=${p.code}&id=${p.id}&kind=full`} target="_blank" rel="noreferrer" className="block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/photo?code=${p.code}&id=${p.id}&kind=full&w=900`} alt="Your car on the dune" className="block w-full bg-sand" />
+                  </a>
+                  <div className="ios-row !py-0">
+                    <button className="ios-plain" onClick={() => share(p)}>
+                      Share a link
+                    </button>
+                    <a
+                      className="ios-plain"
+                      href={`/api/photo?code=${p.code}&id=${p.id}&kind=full&dl=1`}
+                      onClick={() => track("photo_downloaded", { code: p.code, photo: p.id, from: "album" })}
+                    >
+                      Download
+                    </a>
+                    <button className="ios-plain ml-auto text-stone" aria-label="More" onClick={() => setMore(p)}>
+                      {Icons.ellipsis}
+                    </button>
+                  </div>
+                </div>
+              ))}
+          </Section>
+        ))
       )}
       {sharing && <ShareSheet code={sharing.code} id={sharing.id} onClose={() => setSharing(null)} />}
-    </div>
+      {more && (
+        <ActionSheet
+          title="This photo stays in your album until you remove it."
+          onCancel={() => setMore(null)}
+          actions={[{ label: "Remove from my album", style: "destructive", onPress: () => (remove(more), setMore(null)) }]}
+        />
+      )}
+    </Page>
   );
 }
 

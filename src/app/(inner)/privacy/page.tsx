@@ -1,3 +1,5 @@
+import { Page, Section } from "@/components/ios";
+
 export const metadata = { title: "Moreeb Shots privacy" };
 
 const sections: [string, string[]][] = [
@@ -97,21 +99,17 @@ const sections: [string, string[]][] = [
 
 export default function Privacy() {
   return (
-    <article>
-      <h1 className="display text-[34px] leading-none">Privacy</h1>
-      <p className="mt-5 text-[17px] leading-relaxed">What happens to your photos, in plain words.</p>
-      <div className="mt-10 grid gap-9">
-        {sections.map(([title, lines]) => (
-          <section key={title}>
-            <h2 className="text-[19px] font-bold">{title}</h2>
-            {lines.map((l) => (
-              <p key={l} className="mt-2 text-[16px] leading-relaxed text-char/85">
-                {l}
-              </p>
-            ))}
-          </section>
-        ))}
-      </div>
-    </article>
+    <Page title="Privacy" back>
+      <p className="ios-intro t-sub mt-1 px-1 text-stone">What happens to your photos, in plain words.</p>
+      {sections.map(([title, lines]) => (
+        <Section key={title} header={title} prominent>
+          {lines.map((l) => (
+            <p key={l} className="ios-row t-sub block">
+              {l}
+            </p>
+          ))}
+        </Section>
+      ))}
+    </Page>
   );
 }

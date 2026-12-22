@@ -7,6 +7,7 @@ import { track, uid } from "@/lib/beta";
 import ShareSheet from "@/components/ShareSheet";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import PaySheet from "@/components/PaySheet";
+import { Page, Row, Section, Sheet } from "@/components/ios";
 
 type Pair = { face: boolean; plate: boolean };
 type P = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null; canShow?: Pair; shown?: Pair };
@@ -185,143 +186,119 @@ export default function Gallery({ code: raw }: { code: string }) {
     a.click();
   }
 
-  if (!g) return null;
+  if (!g) return <Page title="Your photos" back tabs="driver">{null}</Page>;
 
   if (!g.exists)
     return (
-      <div>
-        <h1 className="display text-[34px] leading-none">Code not found</h1>
-        <p className="mt-5 text-[17px] leading-relaxed">
-          There&apos;s no <span className="wide font-bold">{raw}</span>. Check the code on your phone and try again.
+      <Page title="Code not found" back tabs="driver">
+        <p className="ios-intro t-body mt-2 px-1">
+          There&apos;s no <span className="mono-code">{raw}</span>. Check the code on your phone and try again.
         </p>
-        <Link href="/driver" className="btn mt-8">
+        <Link href="/driver" className="ios-btn mt-6">
           Enter another code
         </Link>
-      </div>
+      </Page>
     );
 
   const photos = g.photos ?? [];
   const price = g.priceAED ?? 25;
 
   return (
-    <div>
-      <h1 className="display text-[34px] leading-none">Your photos</h1>
-      <p className="mt-3 text-[17px] text-stone">
-        Taken for code <span className="wide font-bold text-char">{code}</span>
+    <Page title="Your photos" back tabs="driver">
+      <p className="ios-intro t-sub mt-1 px-1 text-stone">
+        Taken for code <span className="mono-code text-char">{code}</span>
       </p>
 
-      {photos.length > 0 && (g.waiting ?? 0) > 0 && (
-        <p className="mt-6 text-[15px] text-stone">
-          {g.waiting} more {g.waiting === 1 ? "photo is" : "photos are"} being prepared. This takes about {PROCESSING_MINUTES} minutes.
-        </p>
-      )}
       {photos.length === 0 ? (
-        <div className="mt-8">
-          <p className="text-[17px] leading-relaxed">
-            {g.waiting
+        <Section
+          footer={
+            g.waiting
               ? `Your ${g.waiting === 1 ? "photo is" : `${g.waiting} photos are`} being prepared. This takes about ${PROCESSING_MINUTES} minutes, and this page updates by itself.`
-              : `There are no photos yet. They show here about ${PROCESSING_MINUTES} minutes after the photographer uploads them, and this page updates by itself.`}
-          </p>
-          <button className="btn-outline mt-6" onClick={load}>
-            Check again
-          </button>
-        </div>
+              : `There are no photos yet. They show here about ${PROCESSING_MINUTES} minutes after the photographer uploads them, and this page updates by itself.`
+          }
+        >
+          <Row label="Check again" tone="tinted" onClick={load} />
+        </Section>
       ) : (
-        <div className="mt-8 grid gap-10">
+        <>
+          {(g.waiting ?? 0) > 0 && (
+            <p className="t-foot mt-3 px-4 text-stone">
+              {g.waiting} more {g.waiting === 1 ? "photo is" : "photos are"} being prepared. This takes about {PROCESSING_MINUTES} minutes.
+            </p>
+          )}
           {photos.map((p) => (
-            <figure key={p.id}>
+            <Section
+              key={p.id}
+              footer={
+                !p.sold && p.deletesAt
+                  ? `${pay?.enabled ? "Test payment, no money moves." : "This is a demo price."} The photo is deleted in ${hoursLeft(p.deletesAt)} if nobody buys it.`
+                  : undefined
+              }
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src(p, p.sold ? "full" : "preview")}
                 alt="Your car on the dune"
-                className={`w-full rounded-2xl bg-sand-soft ${revealing?.id === p.id ? "cursor-crosshair ring-2 ring-char ring-offset-4 ring-offset-warm" : ""}`}
+                className={`block w-full bg-sand ${revealing?.id === p.id ? "cursor-crosshair outline-2 outline-tint" : ""}`}
                 onClick={(e) => tapPhoto(p, e)}
               />
               {revealing?.id === p.id && (
-                <div className="mt-3 flex items-center justify-between text-[15px]">
-                  <span>Tap your own {revealing.part === "face" ? "face" : "number plate"} on the photo.</span>
-                  <button className="link text-stone" onClick={() => setRevealing(null)}>
-                    Cancel
-                  </button>
-                </div>
+                <Row label={`Tap your own ${revealing.part === "face" ? "face" : "number plate"} on the photo.`} trailing={<button className="ios-plain" onClick={() => setRevealing(null)}>Cancel</button>} />
               )}
-              {revealMsg && revealing?.id === p.id && <p className="mt-2 text-[15px] text-alert">{revealMsg}</p>}
+              {revealMsg && revealing?.id === p.id && <Row label={<span className="text-alert">{revealMsg}</span>} />}
               {p.sold ? (
-                <div className="mt-4 grid gap-3">
-                  <button className="btn" onClick={() => climbCard(p)} disabled={!!cardBusy}>
-                    {cardBusy === p.id ? "Making your card…" : "Make my climb card"}
-                  </button>
-                  <a className="btn-outline" href={`${src(p, "full")}&dl=1`} onClick={() => track("photo_downloaded", { code, photo: p.id })}>
-                    Download photo
-                  </a>
-                  <button className="btn-outline" onClick={() => share(p)}>
-                    Share a link
-                  </button>
+                <>
+                  <Row label="Download photo" tone="tinted" href={`${src(p, "full")}&dl=1`} external onClick={() => track("photo_downloaded", { code, photo: p.id })} />
+                  <Row label="Share a link" tone="tinted" onClick={() => share(p)} />
+                  <Row label={cardBusy === p.id ? "Making your card…" : "Make my climb card"} tone="tinted" disabled={!!cardBusy} onClick={() => climbCard(p)} />
                   {(["face", "plate"] as PartName[])
                     .filter((part) => p.canShow?.[part])
                     .map((part) =>
                       p.shown?.[part] ? (
-                        <button key={part} className="link mt-1 text-[15px] text-stone" onClick={() => reveal(p, part, false)}>
-                          Blur my {part === "face" ? "face" : "plate"} again
-                        </button>
+                        <Row key={part} label={`Blur my ${part === "face" ? "face" : "plate"} again`} tone="tinted" onClick={() => reveal(p, part, false)} />
                       ) : (
-                        <button
+                        <Row
                           key={part}
-                          className="link mt-1 text-[15px]"
+                          label={`Show my ${part === "face" ? "face" : "plate"}`}
+                          tone="tinted"
                           onClick={() => {
                             setRevealMsg("");
                             setRevealing({ id: p.id, part });
                           }}
-                        >
-                          Show my {part === "face" ? "face" : "plate"}
-                        </button>
+                        />
                       ),
                     )}
-                </div>
+                </>
               ) : (
-                <div className="mt-4">
-                  <button className="btn" disabled={!pay} onClick={() => (setBuying(p), track("buy_opened", { code, photo: p.id, test: !!pay?.enabled }))}>
-                    Buy for AED {price}
-                  </button>
-                  {p.deletesAt && (
-                    <p className="mt-2 text-center text-sm text-stone">
-                      {pay?.enabled ? "Test payment, no money moves." : "This is a demo price."} The photo is deleted in{" "}
-                      {hoursLeft(p.deletesAt)} if nobody buys it.
-                    </p>
-                  )}
-                </div>
+                <Row
+                  label={<span className="font-semibold">Buy for AED {price}</span>}
+                  tone="tinted"
+                  disabled={!pay}
+                  onClick={() => (setBuying(p), track("buy_opened", { code, photo: p.id, test: !!pay?.enabled }))}
+                />
               )}
-            </figure>
+            </Section>
           ))}
-        </div>
+        </>
       )}
+
       {photos.some((p) => p.sold) && album && (
-        <section className="mt-12 border-t border-line pt-6">
+        <Section
+          footer={
+            album.consent
+              ? "Every photo you buy stays in your album, with the date of each climb."
+              : "Your bought photos stay together across visits, with the date of each climb. You can remove them any time."
+          }
+        >
           {album.consent ? (
-            <>
-              <h2 className="text-[19px] font-bold">In your album</h2>
-              <p className="mt-2 text-[16px] leading-relaxed">Every photo you buy stays in your album, with the date of each climb.</p>
-              <Link href="/album" className="btn-outline mt-4">
-                Open my album
-              </Link>
-            </>
+            <Row label="In your album" detail="Open" href="/album" />
           ) : (
-            <>
-              <h2 className="text-[19px] font-bold">Keep them in an album</h2>
-              <p className="mt-2 text-[16px] leading-relaxed">
-                Your bought photos stay together across visits, with the date of each climb. You can remove them any time.
-              </p>
-              <button className="btn mt-4" disabled={albumBusy} onClick={keepAlbum}>
-                {albumBusy ? "Saving" : "Keep my photos in an album"}
-              </button>
-            </>
+            <Row label={albumBusy ? "Saving" : "Keep my photos in an album"} tone="tinted" disabled={albumBusy} onClick={keepAlbum} />
           )}
-          <Link href="/book" className="btn-outline mt-3" onClick={() => track("book_opened", { from: "gallery" })}>
-            Book your next climb
-          </Link>
-        </section>
+          <Row label="Book your next climb" href="/book" onClick={() => track("book_opened", { from: "gallery" })} />
+        </Section>
       )}
-      {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
+      {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
 
       {buying && pay?.enabled && pay.pk && (
         <PaySheet
@@ -340,44 +317,30 @@ export default function Gallery({ code: raw }: { code: string }) {
         />
       )}
       {buying && !pay?.enabled && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-char/45" onClick={() => setBuying(null)}>
-          <div
-            className="sheet-in w-full max-w-md rounded-t-3xl bg-warm px-6 pt-7 pb-[max(1.75rem,env(safe-area-inset-bottom))]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="display text-[26px] leading-tight">Buy this photo</h2>
-            <p className="mt-3 text-[16px] leading-relaxed">
-              AED {price} for the full photo without a watermark. AED {price * PHOTOGRAPHER_SHARE} goes to the young
-              Al Dhafra photographer who shot it.
-            </p>
-            <p className="mt-3 text-[15px] text-stone">
-              This is a demo. No money is charged and no card is needed.
-            </p>
-            <div className="mt-6 grid gap-3">
-              <button className="btn" disabled={busy} onClick={confirmBuy}>
-                {busy ? "Confirming…" : "Confirm demo purchase"}
-              </button>
-              <button className="btn-outline" onClick={() => (track("buy_cancelled", { code, photo: buying.id }), setBuying(null))}>
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
+        <Sheet title="Buy this photo" closeLabel="Cancel" onClose={() => (track("buy_cancelled", { code, photo: buying.id }), setBuying(null))}>
+          <Section footer="This is a demo. No money is charged and no card is needed.">
+            <Row label="Full photo, no watermark" detail={`AED ${price}`} />
+            <Row label="To the Al Dhafra photographer who shot it" detail={`AED ${price * PHOTOGRAPHER_SHARE}`} />
+          </Section>
+          <button className="ios-btn mt-6" disabled={busy} onClick={confirmBuy}>
+            {busy ? "Confirming…" : "Confirm demo purchase"}
+          </button>
+        </Sheet>
       )}
 
       {sharing && <ShareSheet code={sharing.code} id={sharing.id} onClose={() => setSharing(null)} />}
       {askFeedback && <FeedbackSheet title="How were your photos?" onClose={() => setAskFeedback(false)} />}
 
       {card && (
-        <div className="page-in fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-char p-6">
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-black p-6 pb-[max(24px,env(safe-area-inset-bottom))]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={card.url} alt="My climb card" className="max-h-[72svh] rounded-xl" />
-          <div className="grid w-full max-w-sm grid-cols-2 gap-3">
-            <button className="btn bg-warm text-char" onClick={shareCard}>
+          <div className="grid w-full max-w-sm gap-1">
+            <button className="ios-btn" onClick={shareCard}>
               Share
             </button>
             <button
-              className="btn-outline border-warm/25 text-warm active:bg-transparent"
+              className="ios-plain block text-white"
               onClick={() => {
                 URL.revokeObjectURL(card.url);
                 setCard(null);
@@ -388,6 +351,6 @@ export default function Gallery({ code: raw }: { code: string }) {
           </div>
         </div>
       )}
-    </div>
+    </Page>
   );
 }

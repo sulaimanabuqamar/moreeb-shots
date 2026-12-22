@@ -1,9 +1,9 @@
 "use client";
 import BetaGate from "@/components/BetaGate";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isInternal, track, uid } from "@/lib/beta";
 import { addDays, dayLabel, dubaiToday, nextWeekendDays } from "@/lib/days";
+import { Alert, Page, Row, Section, Segmented } from "@/components/ios";
 
 type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null };
 const PARTS = ["Morning", "Afternoon", "Sunset"] as const;
@@ -19,6 +19,7 @@ function Book() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<Booking | null>(null);
+  const [cancelling, setCancelling] = useState<Booking | null>(null);
   const weekends = useMemo(() => nextWeekendDays(6), []);
 
   const load = useCallback(async () => {
@@ -69,103 +70,94 @@ function Book() {
   }
 
   return (
-    <div>
-      <h1 className="display text-[34px] leading-none">Book your next climb</h1>
-      <p className="mt-4 text-[17px] leading-relaxed">Tal Moreeb is there all year. Pick a day and a photographer will be waiting at the foot of the dune.</p>
+    <Page title="Book a climb" tabs="driver">
+      <p className="ios-intro t-sub mt-1 px-1 text-stone">Tal Moreeb is there all year. Pick a day and a photographer will be waiting at the foot of the dune.</p>
 
       {done && (
-        <div className="mt-6 border-y border-line py-4">
-          <p className="text-[19px] font-bold">
-            Booked: {dayLabel(done.climbOn)}, {done.part.toLowerCase()}
-          </p>
-          <p className="mt-1 text-[15px] text-stone">
-            Photographers on duty can see it now. On the day, get your code and tap Request a photographer as usual.
-          </p>
-        </div>
+        <Section footer="Photographers on duty can see it now. On the day, get your code and tap Request a photographer as usual.">
+          <Row
+            icon={<span className="flex size-6 items-center justify-center rounded-full bg-[var(--ms-green)] text-white">{"\u2713"}</span>}
+            label={`Booked: ${dayLabel(done.climbOn)}, ${done.part.toLowerCase()}`}
+          />
+        </Section>
       )}
 
-      <form onSubmit={submit} className="mt-8">
-        <p className="text-[15px] text-stone">Weekends</p>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+      <form onSubmit={submit}>
+        <Section header="Weekends">
           {weekends.map((d) => (
-            <button
+            <Row
               key={d}
-              type="button"
-              aria-pressed={day === d && !other}
+              label={dayLabel(d, false)}
+              pressed={day === d && !other}
+              checked={day === d && !other}
               onClick={() => (setDay(d), setOther(""), track("tap", { label: "Book: weekend day", el: "button" }))}
-              className={`min-h-12 rounded-2xl border px-3 py-2 text-[15px] font-semibold ${day === d && !other ? "border-char bg-char text-warm" : "border-char/15"}`}
-            >
-              {dayLabel(d, false)}
-            </button>
+            />
           ))}
-        </div>
-        <label htmlFor="other-day" className="mt-5 block text-[15px] text-stone">
-          Another day
-        </label>
-        <input
-          id="other-day"
-          type="date"
-          className="input mt-2"
-          min={addDays(dubaiToday(), 1)}
-          max={addDays(dubaiToday(), 180)}
-          value={other}
-          onChange={(e) => setOther(e.target.value)}
-        />
+          <label htmlFor="other-day" className="ios-row">
+            <span className="ios-field-label">Another day</span>
+            <input
+              id="other-day"
+              type="date"
+              className="ios-input"
+              min={addDays(dubaiToday(), 1)}
+              max={addDays(dubaiToday(), 180)}
+              value={other}
+              onChange={(e) => setOther(e.target.value)}
+            />
+          </label>
+        </Section>
 
-        <p className="mt-5 text-[15px] text-stone">Time of day</p>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {PARTS.map((p) => (
-            <button
-              key={p}
-              type="button"
-              aria-pressed={part === p}
-              onClick={() => setPart(p)}
-              className={`min-h-12 rounded-2xl border px-3 py-2 text-[15px] font-semibold ${part === p ? "border-char bg-char text-warm" : "border-char/15"}`}
-            >
-              {p}
-            </button>
-          ))}
-        </div>
+        <Section header="Time of day">
+          <div className="ios-seg-row">
+            <Segmented label="Time of day" options={PARTS.map((p) => [p, p] as [(typeof PARTS)[number], string])} value={part} onChange={setPart} />
+          </div>
+        </Section>
 
-        <label htmlFor="b-colour" className="mt-5 block text-[15px] text-stone">
-          Your car&apos;s colour
-        </label>
-        <input id="b-colour" className="input mt-2" placeholder="White" value={colour} onChange={(e) => setColour(e.target.value)} />
-        <label htmlFor="b-model" className="mt-4 block text-[15px] text-stone">
-          Model
-        </label>
-        <input id="b-model" className="input mt-2" placeholder="Land Cruiser" value={model} onChange={(e) => setModel(e.target.value)} />
+        <Section header="Your car" footer="Photographers see the day, the time and your car's colour and model. Never your name or plate.">
+          <label htmlFor="b-colour" className="ios-row">
+            <span className="ios-field-label">Colour</span>
+            <input id="b-colour" className="ios-input" placeholder="White" value={colour} onChange={(e) => setColour(e.target.value)} />
+          </label>
+          <label htmlFor="b-model" className="ios-row">
+            <span className="ios-field-label">Model</span>
+            <input id="b-model" className="ios-input" placeholder="Land Cruiser" value={model} onChange={(e) => setModel(e.target.value)} />
+          </label>
+        </Section>
 
-        {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
-        <button className="btn mt-6" disabled={busy || !date || !part || !colour.trim() || !model.trim()}>
+        {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
+        <button className="ios-btn mt-8" disabled={busy || !date || !part || !colour.trim() || !model.trim()}>
           {busy ? "Booking" : date && part ? `Book ${dayLabel(date, false)}, ${part.toLowerCase()}` : "Book this climb"}
         </button>
-        <p className="mt-3 text-[14px] text-stone">Photographers see the day, the time and your car&apos;s colour and model. Never your name or plate.</p>
       </form>
 
       {bookings && bookings.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-[19px] font-bold">Your booked climbs</h2>
+        <Section header="Your booked climbs">
           {bookings.map((b) => (
-            <div key={b.id} className="mt-3 flex items-center justify-between gap-4 border-b border-line pb-3">
-              <div className="min-w-0">
-                <p className="text-[17px] font-semibold">
-                  {dayLabel(b.climbOn)}, {b.part.toLowerCase()}
-                </p>
-                <p className="text-[15px] text-stone">{b.photographer ? `${b.photographer} accepted` : "Waiting for a photographer"}</p>
-              </div>
-              <button className="link shrink-0 text-[15px] text-stone" onClick={() => cancel(b.id)}>
-                Cancel
-              </button>
-            </div>
+            <Row
+              key={b.id}
+              label={`${dayLabel(b.climbOn)}, ${b.part.toLowerCase()}`}
+              sub={b.photographer ? `${b.photographer} accepted` : "Waiting for a photographer"}
+              trailing={
+                <button type="button" className="ios-plain destructive small shrink-0" onClick={() => setCancelling(b)}>
+                  Cancel
+                </button>
+              }
+            />
           ))}
-        </section>
+        </Section>
       )}
 
-      <Link href="/album" className="btn-outline mt-10">
-        My album
-      </Link>
-    </div>
+      {cancelling && (
+        <Alert
+          title="Cancel this climb?"
+          message={`${dayLabel(cancelling.climbOn)}, ${cancelling.part.toLowerCase()}. Photographers will no longer see it.`}
+          actions={[
+            { label: "Keep", style: "cancel", onPress: () => setCancelling(null) },
+            { label: "Cancel climb", style: "destructive", onPress: () => (cancel(cancelling.id), setCancelling(null)) },
+          ]}
+        />
+      )}
+    </Page>
   );
 }
 

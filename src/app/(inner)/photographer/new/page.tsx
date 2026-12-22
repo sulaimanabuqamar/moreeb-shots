@@ -3,6 +3,7 @@ import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { useState } from "react";
 import { track } from "@/lib/beta";
+import { Page, Row, Section } from "@/components/ios";
 
 function NewPhotographer() {
   const [pid, setPid] = useState<string | null>(null);
@@ -30,29 +31,28 @@ function NewPhotographer() {
 
   if (pid)
     return (
-      <div>
-        <p className="text-[15px] text-stone">Your photographer code</p>
-        <p className="display mt-2 text-[56px] leading-none">{pid}</p>
-        <p className="mt-5 text-[17px] leading-relaxed">
-          Keep it. Your sales and earnings are tracked under this code.
-        </p>
-        <Link href="/photographer" className="btn mt-8">
+      <Page title="Your code" back>
+        <div className="ios-group mt-2 px-4 py-5 text-center">
+          <p className="t-foot text-stone">Your photographer code</p>
+          <p className="mono-code mt-2 text-[48px] leading-none font-bold">{pid}</p>
+          <p className="t-sub mt-3 text-stone">Keep it. Your sales and earnings are tracked under this code.</p>
+        </div>
+        <Link href="/photographer" className="ios-btn mt-8">
           Start shooting
         </Link>
-      </div>
+      </Page>
     );
 
   return (
-    <div>
-      <h1 className="display text-[34px] leading-none">Become a photographer</h1>
-      <p className="mt-5 text-[17px] leading-relaxed">
-        You shoot cars on the dune. Drivers buy their photos, and you keep 80% of every sale.
-      </p>
-      {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
-      <button className="btn mt-8" disabled={busy} onClick={create}>
+    <Page title="Become a photographer" back>
+      <Section footer="Drivers buy their photos, and you keep 80% of every sale.">
+        <Row label="You shoot cars on the dune." />
+      </Section>
+      {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
+      <button className="ios-btn mt-8" disabled={busy} onClick={create}>
         {busy ? "Creating your code" : "Get a photographer code"}
       </button>
-    </div>
+    </Page>
   );
 }
 

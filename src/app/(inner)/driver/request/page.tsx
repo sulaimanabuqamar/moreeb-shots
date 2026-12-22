@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { normalizeCode } from "@/lib/codes";
 import { track } from "@/lib/beta";
+import { Page, Row, Section } from "@/components/ios";
 
 type R = {
   code: string; colour: string; model: string; status: string; created_at: string; accepted_name: string | null;
@@ -42,18 +43,15 @@ function RequestStatus() {
     };
   }, []);
 
-  if (r === undefined) return <h1 className="display text-[34px] leading-none">Your photographer</h1>;
+  if (r === undefined) return <Page title="Your photographer" back tabs="driver">{null}</Page>;
   if (!r)
     return (
-      <div>
-        <h1 className="display text-[34px] leading-none">Your photographer</h1>
-        <p className="mt-5 text-[17px] leading-relaxed">
-          There is no request for {code || "this code"}. Get a code first, then ask for a photographer.
-        </p>
-        <Link href="/driver/new" className="btn mt-8">
+      <Page title="Your photographer" back tabs="driver">
+        <p className="ios-intro t-body mt-2 px-1">There is no request for {code || "this code"}. Get a code first, then ask for a photographer.</p>
+        <Link href="/driver/new" className="ios-btn mt-6">
           Get a code
         </Link>
-      </div>
+      </Page>
     );
 
   const ready = r.processed;
@@ -68,54 +66,53 @@ function RequestStatus() {
   const current = steps.map(([, d]) => d).lastIndexOf(true);
   const waitedTooLong = r.status === "waiting" && now - new Date(r.created_at).getTime() > NO_ANSWER_MS;
 
+  const note = waitedTooLong
+    ? "No photographer has accepted yet. Your request stays open, and this page updates when one does. You can also drive to the booth at the foot of the dune and show your code."
+    : r.status === "accepted"
+      ? `${r.accepted_name} will photograph your climb from the foot of the dune. Drive up when you are ready.`
+      : r.status === "done" && !ready
+        ? `${r.photos} ${r.photos === 1 ? "photo is" : "photos are"} being prepared. This takes about 2 minutes, and this page updates by itself.`
+        : "This page updates by itself.";
+
   return (
-    <div>
-      <h1 className="display text-[34px] leading-none">Your photographer</h1>
-      <p className="mt-3 text-[15px] text-stone">
-        {r.colour} {r.model}, code <span className="wide font-bold text-char">{r.code}</span>
+    <Page title="Your photographer" back tabs="driver">
+      <p className="ios-intro t-sub mt-1 px-1 text-stone">
+        {r.colour} {r.model}, code <span className="mono-code text-char">{r.code}</span>
       </p>
-      <ol className="mt-8 border-t border-line">
+      <Section footer={note}>
         {steps.map(([label, done], i) => (
-          <li
+          <Row
             key={i}
-            className={`flex items-center gap-4 border-b border-line py-4 text-[17px] ${i === current ? "font-bold" : done ? "" : "text-stone/60"}`}
-          >
-            <span
-              className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[14px] font-bold ${done ? "bg-char text-warm" : "border border-line"}`}
-            >
-              {done && i < current ? "✓" : i + 1}
-            </span>
-            <span>{label}</span>
-          </li>
+            icon={
+              <span
+                className={`flex size-6 items-center justify-center rounded-full text-[13px] font-semibold ${
+                  done ? "bg-tint text-[var(--ms-on-tint)]" : "border border-[var(--ms-label3)] text-stone"
+                }`}
+                aria-hidden="true"
+              >
+                {done && i < current ? (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                ) : (
+                  i + 1
+                )}
+              </span>
+            }
+            label={<span className={i === current ? "font-semibold" : done ? "" : "text-stone"}>{label}</span>}
+          />
         ))}
-      </ol>
-      {waitedTooLong && (
-        <p className="mt-5 text-[16px] leading-relaxed">
-          No photographer has accepted yet. Your request stays open, and this page updates when one does. You can also
-          drive to the booth at the foot of the dune and show your code.
-        </p>
-      )}
-      {r.status === "accepted" && (
-        <p className="mt-5 text-[16px] leading-relaxed">
-          {r.accepted_name} will photograph your climb from the foot of the dune. Drive up when you are ready.
-        </p>
-      )}
-      {r.status === "done" && !ready && (
-        <p className="mt-5 text-[16px] leading-relaxed">
-          {r.photos} {r.photos === 1 ? "photo is" : "photos are"} being prepared. This takes about 2 minutes, and this
-          page updates by itself.
-        </p>
-      )}
+      </Section>
       {ready ? (
-        <Link href={`/c/${r.code}`} className="btn mt-8" onClick={() => track("request_open_photos", { code: r.code })}>
+        <Link href={`/c/${r.code}`} className="ios-btn mt-8" onClick={() => track("request_open_photos", { code: r.code })}>
           See your photos
         </Link>
       ) : (
-        <Link href={`/c/${r.code}`} className="btn-outline mt-8">
-          See my photos
-        </Link>
+        <Section>
+          <Row label="See my photos" href={`/c/${r.code}`} />
+        </Section>
       )}
-    </div>
+    </Page>
   );
 }
 

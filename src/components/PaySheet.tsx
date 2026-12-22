@@ -4,6 +4,7 @@
 import { loadStripe, type Stripe, type StripeElements } from "@stripe/stripe-js";
 import { useEffect, useRef, useState } from "react";
 import { isInternal, track, uid } from "@/lib/beta";
+import { Row, Section, Sheet } from "@/components/ios";
 
 type Props = { code: string; id: string; price: number; share: number; pk: string; onPaid: (inAlbum: boolean) => void; onClose: () => void };
 
@@ -58,6 +59,7 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
 
   useEffect(() => {
     let gone = false;
+    const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
     (async () => {
       const stripe = await loadStripe(pk);
       if (!stripe || gone || !wallet.current) return;
@@ -66,7 +68,16 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
         amount: price * 100,
         currency: "aed",
         allowedPaymentMethodTypes: ["card"],
-        appearance: { theme: "stripe" as const, variables: { colorPrimary: "#262320", borderRadius: "14px", fontSizeBase: "16px" } },
+        appearance: {
+          theme: (dark ? "night" : "stripe") as "night" | "stripe",
+          variables: {
+            colorPrimary: dark ? "#e0a34e" : "#9a5b13",
+            borderRadius: "10px",
+            fontSizeBase: "17px",
+            fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+            colorBackground: dark ? "#2c2c2e" : "#ffffff",
+          },
+        },
       };
       st.current = { stripe, wallet: stripe.elements(opts), card: stripe.elements(opts) };
       const ec = st.current.wallet.create("expressCheckout", {
@@ -97,36 +108,27 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
   const cardOpen = showCard || walletReady === false;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-char/45" onClick={busy ? undefined : onClose}>
-      <div
-        className="sheet-in max-h-[92svh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-warm px-6 pt-7 pb-[max(1.75rem,env(safe-area-inset-bottom))]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 className="display text-[26px] leading-tight">Buy this photo</h2>
-        <p className="mt-3 text-[16px] leading-relaxed">
-          AED {price} for the full photo without a watermark. AED {share} goes to the young Al Dhafra photographer who shot it.
-        </p>
-        <p className="mt-4 border-y border-line py-3 text-[18px] font-bold">Test payment, no money moves.</p>
-        <p className="mt-2 text-[14px] text-stone">Stripe test mode: Apple Pay and cards are not charged.</p>
-        <div className="mt-5" ref={wallet} />
-        {walletReady === null && <p className="mt-2 text-[15px] text-stone">Loading the payment…</p>}
-        {walletReady && !showCard && (
-          <button className="link mt-4 text-[15px]" onClick={() => setShowCard(true)}>
-            Pay with a test card instead
-          </button>
-        )}
-        <div className={cardOpen ? "mt-5" : "hidden"}>
-          <p className="mb-3 text-[14px] text-stone">Test card: 4242 4242 4242 4242, any future date, any 3 digits.</p>
-          <div ref={cardBox} />
-          <button className="btn mt-4" disabled={busy} onClick={() => pay("card")}>
-            {busy ? "Paying…" : `Pay AED ${price} (test)`}
-          </button>
-        </div>
-        {error && <p className="mt-4 text-[15px] font-semibold text-alert">{error}</p>}
-        <button className="btn-outline mt-4" disabled={busy} onClick={onClose}>
-          Cancel
+    <Sheet title="Buy this photo" closeLabel="Cancel" onClose={onClose} locked={busy}>
+      <Section footer="Test payment, no money moves.">
+        <Row label="Full photo, no watermark" detail={`AED ${price}`} />
+        <Row label="To the Al Dhafra photographer who shot it" detail={`AED ${share}`} />
+      </Section>
+      <div className="mt-6" ref={wallet} />
+      {walletReady === null && <p className="t-foot mt-2 text-center text-stone">Loading the payment…</p>}
+      {walletReady && !showCard && (
+        <button className="ios-plain block small" onClick={() => setShowCard(true)}>
+          Pay with a test card instead
+        </button>
+      )}
+      <div className={cardOpen ? "mt-6" : "hidden"}>
+        <div ref={cardBox} />
+        <p className="t-foot mt-2 px-1 text-stone">Test card: 4242 4242 4242 4242, any future date, any 3 digits.</p>
+        <button className="ios-btn mt-5" disabled={busy} onClick={() => pay("card")}>
+          {busy ? "Paying…" : `Pay AED ${price} (test)`}
         </button>
       </div>
-    </div>
+      {error && <p className="t-foot mt-3 px-1 font-semibold text-alert">{error}</p>}
+      <p className="t-foot mt-4 px-1 text-center text-stone">Stripe test mode: Apple Pay and cards are not charged.</p>
+    </Sheet>
   );
 }

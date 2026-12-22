@@ -5,24 +5,69 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { normalizeCode } from "@/lib/codes";
 import { track } from "@/lib/beta";
+import { FieldRow, Icons, Page, Row, Section } from "@/components/ios";
 
+type Req = { code: string; colour: string; model: string; status: string; accepted_name: string | null; processed: boolean };
+type Gal = { exists: boolean; photos?: { sold: boolean }[]; waiting?: number };
+
+function requestLabel(r: Req) {
+  if (r.processed) return "Your photos are ready";
+  if (r.status === "waiting") return "Waiting for a photographer";
+  if (r.status === "accepted") return `${r.accepted_name ?? "A photographer"} accepted`;
+  if (r.status === "shooting") return "Being photographed";
+  if (r.status === "uploading") return "Photos uploading";
+  return "Removing other cars";
+}
+
+// The driver's home: their climb first (request and photos), then a code field. Nothing to pay here.
 function Driver() {
   const router = useRouter();
   const [value, setValue] = useState("");
-  const [recent, setRecent] = useState<string[]>([]);
+  const [recent, setRecent] = useState<string[] | null>(null);
+  const [req, setReq] = useState<Req | null>(null);
+  const [gal, setGal] = useState<Gal | null>(null);
   const code = normalizeCode(value);
 
   useEffect(() => {
+    let list: string[] = [];
     try {
-      setRecent(JSON.parse(localStorage.getItem("ms_codes") || "[]"));
+      list = JSON.parse(localStorage.getItem("ms_codes") || "[]");
     } catch {}
+    setRecent(list);
+    const c = list[0];
+    if (!c) return;
+    fetch(`/api/request?code=${c}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => setReq(j.request ?? null))
+      .catch(() => {});
+    fetch(`/api/gallery?code=${c}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then(setGal)
+      .catch(() => {});
   }, []);
 
+  if (recent === null) return <Page title="Your climb" tabs="driver">{null}</Page>;
+  const latest = recent[0];
+  const shown = gal?.photos?.length ?? 0;
+  const photosDetail = !gal ? "" : shown ? `${shown} ${shown === 1 ? "photo" : "photos"}` : gal.waiting ? "Being prepared" : "None yet";
+
   return (
-    <div>
-      <h1 className="display text-[34px] leading-none">Your photos</h1>
+    <Page title="Your climb" tabs="driver">
+      {latest && (
+        <Section header={`Code ${latest}`}>
+          {req && (
+            <Row
+              icon={Icons.car}
+              label={requestLabel(req)}
+              sub={`${req.colour} ${req.model}`}
+              href={`/driver/request?code=${req.code}`}
+            />
+          )}
+          <Row icon={Icons.album} label="Your photos" detail={photosDetail} href={`/c/${latest}`} />
+        </Section>
+      )}
+
       <form
-        className="mt-8 grid gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (code) {
@@ -31,60 +76,52 @@ function Driver() {
           }
         }}
       >
-        <label htmlFor="code" className="text-[15px] text-stone">
-          Enter your code
-        </label>
-        <input
-          id="code"
-          className="field"
-          placeholder="MS-7KQ2"
-          autoCapitalize="characters"
-          autoComplete="off"
-          spellCheck={false}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-        />
-        <button className="btn mt-1" disabled={!code}>
-          Show my photos
-        </button>
+        <Section header="Have a code?" footer="Your photos are found with your code, and only with it.">
+          <FieldRow
+            label="Code"
+            id="code"
+            code
+            placeholder="MS-7KQ2"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
+          <button className="ios-row tinted" disabled={!code}>
+            <span className={code ? "" : "text-[var(--ms-label3)]"}>Show my photos</span>
+          </button>
+        </Section>
       </form>
 
-      <p className="mt-6 text-center text-[15px] text-stone">
-        I don&apos;t have a code.{" "}
-        <Link href="/driver/new" className="link font-semibold text-char">
-          Get a code
-        </Link>
-      </p>
-
-      <p className="mt-3 text-center text-[15px] text-stone">
-        Taking the photos yourself?{" "}
-        <Link href="/photographer" className="link font-semibold text-char">
-          I&apos;m a photographer
-        </Link>
-      </p>
-
-      <div className="mt-10 grid grid-cols-2 gap-2">
-        <Link href="/album" className="btn-outline" onClick={() => track("album_opened", { from: "driver" })}>
-          My album
-        </Link>
-        <Link href="/book" className="btn-outline" onClick={() => track("book_opened", { from: "driver" })}>
-          Book a climb
-        </Link>
-      </div>
-
-      {recent.length > 0 && (
-        <div className="mt-12">
-          <p className="text-sm text-stone">Codes on this phone</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {recent.map((c) => (
-              <Link key={c} href={`/c/${c}`} className="wide rounded-xl bg-sand-soft px-4 py-2.5 font-bold">
-                {c}
-              </Link>
-            ))}
-          </div>
-        </div>
+      {!latest ? (
+        <>
+          <Link href="/driver/new" className="ios-btn mt-8">
+            Get a code
+          </Link>
+          <p className="t-foot mt-2 px-4 text-center text-stone">You need a code before a photographer can take your photos.</p>
+        </>
+      ) : (
+        <Section>
+          <Row label="Get a new code" href="/driver/new" />
+        </Section>
       )}
-    </div>
+
+      {recent.length > 1 && (
+        <Section header="Other codes on this phone">
+          {recent.slice(1).map((c) => (
+            <Row key={c} label={<span className="mono-code">{c}</span>} href={`/c/${c}`} />
+          ))}
+        </Section>
+      )}
+
+      <Section>
+        <Row label="Taking the photos yourself?" detail="Photographer" href="/photographer" />
+        <Row label="How it works" href="/demo" />
+        <Row label="Privacy" href="/privacy" />
+        <Row label="Report a problem" href="/problem" />
+      </Section>
+    </Page>
   );
 }
 

@@ -1,12 +1,13 @@
 "use client";
-import { Fragment, useCallback, useEffect, useState } from "react";
-import Overview, { Table } from "./Overview";
+import { useCallback, useEffect, useState } from "react";
+import Overview, { Downloads, ListTable } from "./Overview";
+import { Alert, FieldRow, Icons, Page, Row, Section, Switch, TabButtons } from "@/components/ios";
 
 // Beta-test admin. Behind ADMIN_PASSWORD. Never shows plates or photos. Names and emails carry the class "pii".
-type Row = Record<string, unknown>;
+type Rw = Record<string, unknown>;
 type View = "overview" | "users" | "sessions" | "requests" | "errors" | "feedback" | "consent";
-const TABS: [View, string][] = [["overview", "Overview"], ["users", "Users"], ["sessions", "Sessions"], ["requests", "Requests"], ["errors", "Errors"], ["feedback", "Feedback"], ["consent", "Consent"]];
-type UserData = { user: Row | null; items: Row[]; use?: { screens: Row[]; buttons: Row[] }; sessions?: Row[] };
+type Tab = "overview" | "users" | "requests" | "feedback" | "more";
+type UserData = { user: Rw | null; items: Rw[]; use?: { screens: Rw[]; buttons: Rw[] }; sessions?: Rw[] };
 
 const REGION: Record<string, string> = { AZ: "Abu Dhabi", DU: "Dubai", SH: "Sharjah", AJ: "Ajman", UQ: "Umm Al Quwain", RK: "Ras Al Khaimah", FU: "Fujairah" };
 let countryNames: Intl.DisplayNames | null = null;
@@ -32,15 +33,19 @@ export default function Admin() {
   const [auth, setAuth] = useState<"unknown" | "in" | "out">("unknown");
   const [pw, setPw] = useState("");
   const [pwError, setPwError] = useState("");
-  const [view, setView] = useState<View>("overview");
+  const [tab, setTab] = useState<Tab>("overview");
+  const [list, setList] = useState<View | null>(null); // a list opened from More
   const [internal, setInternal] = useState(false);
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const [rows, setRows] = useState<Rw[] | null>(null);
   const [user, setUser] = useState<UserData | null>(null);
-  const [ov, setOv] = useState<Row | null>(null);
+  const [ov, setOv] = useState<Rw | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const [open, setOpen] = useState<number | null>(null);
+  const [stack, setStack] = useState<{ title: string; node: React.ReactNode }[]>([]);
+  const [locking, setLocking] = useState(false);
 
+  const view: View = tab === "more" ? list ?? "overview" : tab;
   const load = useCallback(async () => {
+    if (tab === "more" && !list && !userId) return;
     const q = new URLSearchParams({ view: userId ? "user" : view, internal: internal ? "1" : "0" });
     if (userId) q.set("id", userId);
     const r = await fetch(`/api/admin/data?${q}`, { cache: "no-store" });
@@ -50,11 +55,15 @@ export default function Admin() {
     if (userId) setUser(j);
     else if (view === "overview") setOv(j);
     else setRows(j.rows);
-  }, [view, internal, userId]);
+  }, [view, internal, userId, tab, list]);
 
   useEffect(() => {
     load();
   }, [load]);
+  // Check the password cookie once, even when the first tab doesn't load anything.
+  useEffect(() => {
+    fetch("/api/admin/data?view=overview&internal=0", { cache: "no-store" }).then((r) => setAuth(r.status === 401 ? "out" : "in"));
+  }, []);
 
   async function login(e: React.FormEvent) {
     e.preventDefault();
@@ -68,254 +77,278 @@ export default function Admin() {
   if (auth === "unknown") return null;
   if (auth === "out")
     return (
-      <main className="mx-auto max-w-sm px-6 pt-24">
-        <h1 className="display text-[34px] leading-none">Admin</h1>
-        <form onSubmit={login} className="mt-8 grid gap-3">
-          <label htmlFor="pw" className="text-[15px] text-stone">
-            Password
-          </label>
-          <input id="pw" type="password" className="input" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-          {pwError && <p className="text-[15px] text-alert">{pwError}</p>}
-          <button className="btn mt-1" disabled={!pw}>
+      <Page title="Admin">
+        <form onSubmit={login}>
+          <Section footer={pwError ? <span className="text-alert">{pwError}</span> : "Moreeb Shots beta. Names and emails stay on this screen."}>
+            <FieldRow label="Password" id="pw" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+          </Section>
+          <button className="ios-btn mt-8" disabled={!pw}>
             Open
           </button>
         </form>
-      </main>
+      </Page>
     );
 
   const csv = (table: string, anon: boolean, id?: string) =>
     `/api/admin/csv?${new URLSearchParams({ table, anon: anon ? "1" : "0", internal: internal ? "1" : "0", ...(id ? { id } : {}) })}`;
-  const Downloads = ({ table, id }: { table: string; id?: string }) => (
-    <div className="flex gap-4 text-[14px]">
-      <a className="link" href={csv(table, false, id)}>
-        Download CSV
-      </a>
-      <a className="link" href={csv(table, true, id)}>
-        Download CSV without names and emails
-      </a>
-    </div>
+  const push = (title: string, node: React.ReactNode) => (setStack((s) => [...s, { title, node }]), window.scrollTo(0, 0));
+  const pop = () => setStack((s) => s.slice(0, -1));
+  const openRecord = (title: string, fields: [string, React.ReactNode, boolean?][], extra?: React.ReactNode) =>
+    push(
+      title,
+      <>
+        <Section>
+          {fields
+            .filter(([, v]) => v !== "" && v != null)
+            .map(([label, v, pii]) => (
+              <Row key={label} label={label} sub={<span className={`text-char ${pii ? "pii" : ""}`}>{v}</span>} />
+            ))}
+        </Section>
+        {extra}
+      </>,
+    );
+  const team = (
+    <Row label="Show team devices">
+      <Switch label="Show team devices" on={internal} onChange={(v) => (setRows(null), setInternal(v))} />
+    </Row>
   );
+  const changeTab = (v: Tab) => (setStack([]), setUserId(null), setUser(null), setRows(null), setList(null), setTab(v), window.scrollTo(0, 0));
+
+  const TABS: [Tab, string, React.ReactNode][] = [
+    ["overview", "Overview", Icons.chart],
+    ["users", "Users", Icons.people],
+    ["requests", "Requests", Icons.car],
+    ["feedback", "Feedback", Icons.bubble],
+    ["more", "More", Icons.more],
+  ];
+  const bar = <TabButtons tabs={TABS} value={tab} onChange={changeTab} />;
+  const top = stack[stack.length - 1];
+
+  // A screen pushed on top: a section of the overview, or one record.
+  if (top)
+    return (
+      <>
+        <Page title={top.title} onBack={pop} backLabel={stack.length > 1 ? stack[stack.length - 2].title : TABS.find((x) => x[0] === tab)?.[1]}>
+          <div className="push-in pb-24">{top.node}</div>
+        </Page>
+        {bar}
+      </>
+    );
+
+  if (userId)
+    return (
+      <>
+        <Page title={user?.user ? str(user.user.name) : "Person"} onBack={() => (setUserId(null), setUser(null))} backLabel="Users">
+          <div className="pb-24">
+            <Timeline data={user} downloads={<Downloads href={(anon) => csv("timeline", anon, userId)} />} />
+          </div>
+        </Page>
+        {bar}
+      </>
+    );
+
+  const titles: Record<Tab, string> = { overview: "Overview", users: "Users", requests: "Requests", feedback: "Feedback", more: "More" };
+  const listTitles: Partial<Record<View, string>> = { sessions: "Sessions", errors: "Errors", consent: "Consent" };
+  const title = tab === "more" && list ? listTitles[list] ?? "More" : titles[tab];
+  const count = rows ? `${rows.length} ${view === "users" ? "people signed up" : view}` : "Loading";
 
   return (
-    <main className="mx-auto max-w-[1400px] px-6 py-8 text-[14px]">
-      <header className="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-4">
-        <h1 className="display text-[26px] leading-none">Moreeb Shots beta</h1>
-        <div className="flex items-center gap-5">
-          <label className="flex cursor-pointer items-center gap-2">
-            <input type="checkbox" className="size-4 accent-[#262320]" checked={internal} onChange={(e) => setInternal(e.target.checked)} />
-            Show team devices
-          </label>
-          <button className="link" onClick={() => load()}>
-            Refresh
-          </button>
-          <button
-            className="link text-stone"
-            onClick={async () => {
-              await fetch("/api/admin/login", { method: "DELETE" });
-              setAuth("out");
-            }}
-          >
-            Lock
-          </button>
-        </div>
-      </header>
+    <>
+      <Page title={title} onBack={tab === "more" && list ? () => (setList(null), setRows(null)) : undefined} backLabel="More">
+        <div className="pb-24">
+          {view === "overview" && tab === "overview" &&
+            (ov ? <Overview o={ov} csv={(table, anon) => csv(table, anon)} push={push} team={team} /> : <p className="t-foot mt-4 px-4 text-stone">Loading</p>)}
 
-      {userId ? (
-        <Timeline data={user} back={() => (setUserId(null), setUser(null))} downloads={<Downloads table="timeline" id={userId} />} />
-      ) : (
-        <>
-          <nav className="mt-5 flex gap-2">
-            {TABS.map(([v, label]) => (
-              <button
-                key={v}
-                onClick={() => (setRows(null), setOpen(null), setView(v))}
-                className={`rounded-xl px-4 py-2 font-semibold ${view === v ? "bg-char text-warm" : "bg-sand-soft"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-          {view === "overview" && (ov ? <Overview o={ov} csv={(table, anon) => csv(table, anon)} /> : <p className="mt-6 text-stone">Loading</p>)}
-          {view !== "overview" && (
-          <>
-          <div className="mt-4 flex items-center justify-between">
-            <p className="text-stone">{rows ? `${rows.length} ${view === "users" ? "people signed up" : view}` : "Loading"}</p>
-            <Downloads table={view} />
-          </div>
-          <div className="mt-3 overflow-x-auto">
-            {rows && view === "users" && (
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="border-b border-line text-left text-stone">
-                    {["Name", "Email", "Role", "Signed up", "Place", "Device", "System", "Browser", "First seen", "Last active", "Sessions", "Time in app", "Errors", "Feedback"].map((h) => (
-                      <th key={h} className="py-2 pr-4 font-semibold whitespace-nowrap">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((u) => (
-                    <tr key={str(u.id)} className="cursor-pointer border-b border-line hover:bg-sand-soft" onClick={() => setUserId(str(u.id))}>
-                      <td className="pii py-2 pr-4 font-semibold whitespace-nowrap">
-                        {str(u.name)}
-                        {u.internal ? <span className="ml-2 text-stone">(team)</span> : null}
-                      </td>
-                      <td className="pii py-2 pr-4">{str(u.email)}</td>
-                      <td className="py-2 pr-4">{str(u.roles)}</td>
-                      <td className="py-2 pr-4 whitespace-nowrap">{t(u.signed_up_at)}</td>
-                      <td className="py-2 pr-4 whitespace-nowrap">{place(u.country, u.region)}</td>
-                      <td className="py-2 pr-4">{str(u.device_type)}</td>
-                      <td className="py-2 pr-4 whitespace-nowrap">{`${str(u.os)} ${str(u.os_version)}`}</td>
-                      <td className="py-2 pr-4 whitespace-nowrap">{`${str(u.browser)} ${str(u.browser_version)}`}</td>
-                      <td className="py-2 pr-4 whitespace-nowrap">{t(u.first_seen)}</td>
-                      <td className="py-2 pr-4 whitespace-nowrap">{t(u.last_active)}</td>
-                      <td className="py-2 pr-4">{str(u.sessions)}</td>
-                      <td className="py-2 pr-4 whitespace-nowrap">{dur(Number(u.total_seconds))}</td>
-                      <td className={`py-2 pr-4 ${Number(u.errors) ? "font-bold text-alert" : ""}`}>{str(u.errors)}</td>
-                      <td className="py-2 pr-4">{str(u.feedback)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            {rows && view === "errors" && (
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="border-b border-line text-left text-stone">
-                    {["Time", "Kind", "Message", "Screen", "Device", "Version", "User"].map((h) => (
-                      <th key={h} className="py-2 pr-4 font-semibold">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((e) => (
-                    <Fragment key={str(e.id)}>
-                      <tr className="cursor-pointer border-b border-line align-top hover:bg-sand-soft" onClick={() => setOpen(open === Number(e.id) ? null : Number(e.id))}>
-                        <td className="py-2 pr-4 whitespace-nowrap">{t(e.at)}</td>
-                        <td className="py-2 pr-4">{str(e.kind)}</td>
-                        <td className="py-2 pr-4 font-semibold text-alert">{str(e.message)}</td>
-                        <td className="py-2 pr-4">{str(e.screen)}</td>
-                        <td className="py-2 pr-4">{str(e.device)}</td>
-                        <td className="py-2 pr-4">{str(e.app_version)}</td>
-                        <td className="pii py-2 pr-4 whitespace-nowrap">{str(e.name) || (e.user_id ? "Not signed up" : "")}</td>
-                      </tr>
-                      {open === Number(e.id) && (
-                        <tr className="border-b border-line bg-sand-soft/50">
-                          <td colSpan={7} className="px-4 py-3">
-                            <Recent list={e.recent} />
-                            {e.stack ? <pre className="mt-3 max-h-60 overflow-auto text-[12px] whitespace-pre-wrap text-stone">{str(e.stack)}</pre> : null}
-                            {e.details ? <p className="mt-2 text-stone">{str(e.details)}</p> : null}
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            {rows && view === "feedback" && (
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="border-b border-line text-left text-stone">
-                    {["Time", "Kind", "Role", "Who they are", "From Al Dhafra", "Would come back", "Rating", "What went wrong", "What they would add", "Screen", "User"].map((h) => (
-                      <th key={h} className="py-2 pr-4 font-semibold">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((f) => (
-                    <tr key={str(f.id)} className="border-b border-line align-top">
-                      <td className="py-2 pr-4 whitespace-nowrap">{t(f.at)}</td>
-                      <td className="py-2 pr-4">{f.kind === "problem" ? "Problem report" : "Feedback"}</td>
-                      <td className="py-2 pr-4">{str(f.role)}</td>
-                      <td className="py-2 pr-4">{str(f.who)}</td>
-                      <td className="py-2 pr-4">{f.from_dhafra == null ? "" : f.from_dhafra ? "Yes" : "No"}</td>
-                      <td className="py-2 pr-4">{f.come_back == null ? "" : str(f.come_back).replace(/^./, (c) => c.toUpperCase())}</td>
-                      <td className="py-2 pr-4 font-bold">{str(f.rating)}</td>
-                      <td className="py-2 pr-4">{str(f.went_wrong)}</td>
-                      <td className="py-2 pr-4">{str(f.would_add)}</td>
-                      <td className="py-2 pr-4">{str(f.screen)}</td>
-                      <td className="pii py-2 pr-4 whitespace-nowrap">{str(f.name)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            {rows && view === "sessions" && (
-              <Table
-                rows={rows}
-                pii={["name"]}
-                cols={[
-                  ["started", "Started", (v) => t(v)],
-                  ["name", "Who", (v, r) => (r.user_id ? <button className="link text-left" onClick={() => setUserId(String(r.user_id))}>{str(v) || "Not signed up"}</button> : "")],
-                  ["seconds", "Length", (v) => dur(Number(v))],
-                  ["seconds_to_first_action", "To first code or upload", (v) => (v == null ? "" : dur(Number(v)))],
-                  ["taps", "Taps"],
-                  ["path", "Screens in order"],
-                ]}
-              />
-            )}
-            {rows && view === "requests" && (
-              <Table
-                rows={rows}
-                pii={["photographer_name"]}
-                cols={[
-                  ["created_at", "Asked", (v) => t(v)],
-                  ["code", "Code"],
-                  ["colour", "Car", (v, r) => `${str(v)} ${str(r.model)}`],
-                  ["status", "Status"],
-                  ["photographer_name", "Photographer"],
-                  ["seconds_to_accept", "Accepted after", (v) => (v == null ? "" : dur(Number(v)))],
-                  ["seconds_to_shooting", "Shooting after", (v) => (v == null ? "" : dur(Number(v)))],
-                  ["seconds_to_done", "Done after", (v) => (v == null ? "" : dur(Number(v)))],
-                  ["photos", "Photos"],
-                ]}
-              />
-            )}
-            {rows && view === "consent" && (
-              <Table
-                rows={rows}
-                pii={["name"]}
-                cols={[
-                  ["at", "When", (v) => t(v)],
-                  ["name", "Who", (v, r) => (r.user_id ? <button className="link text-left" onClick={() => setUserId(String(r.user_id))}>{str(v) || "Not signed up"}</button> : "")],
-                  ["role", "Side"],
-                  ["event", "What", (v) => (v === "signed_up" ? "Agreed to the test (sign-up)" : v === "consent_changed" ? "Ticked or unticked a box" : "Got a code with consent")],
-                  ["details", "Details", (v) => consentDetails(v)],
-                ]}
-              />
-            )}
-          </div>
-          </>
+          {tab === "more" && !list && (
+            <>
+              <Section>
+                <Row label="Sessions" chevron onClick={() => (setRows(null), setList("sessions"))} />
+                <Row label="Errors" chevron onClick={() => (setRows(null), setList("errors"))} />
+                <Row label="Consent" chevron onClick={() => (setRows(null), setList("consent"))} />
+              </Section>
+              <Section>
+                {team}
+                <Row label="Refresh" tone="tinted" onClick={() => load()} />
+                <Row label="Lock" tone="destructive" onClick={() => setLocking(true)} />
+              </Section>
+            </>
           )}
-        </>
+
+          {view !== "overview" && (
+            <>
+              {view === "users" && rows && (
+                <ListTable
+                  header={count}
+                  rows={rows}
+                  pii={["name"]}
+                  cols={[
+                    ["name", "Name", (v, r) => `${str(v)}${r.internal ? " (team)" : ""}`],
+                    ["last_active", "Last active", (v) => t(v)],
+                    ["roles", "Role"],
+                    ["sessions", "sessions"],
+                    ["errors", "errors"],
+                  ]}
+                  onOpen={(r) => setUserId(str(r.id))}
+                />
+              )}
+              {view === "errors" && rows && (
+                <ListTable
+                  header={count}
+                  rows={rows}
+                  cols={[["message", "Message", (v) => <span className="text-alert">{str(v)}</span>], ["at", "When", (v) => t(v)], ["kind", "Kind"], ["screen", "on"]]}
+                  onOpen={(e) =>
+                    openRecord(
+                      "Error",
+                      [
+                        ["Time", t(e.at)],
+                        ["Kind", str(e.kind)],
+                        ["Message", str(e.message)],
+                        ["Screen", str(e.screen)],
+                        ["Device", str(e.device)],
+                        ["Version", str(e.app_version)],
+                        ["User", str(e.name) || (e.user_id ? "Not signed up" : ""), true],
+                        ["Details", str(e.details)],
+                      ],
+                      <>
+                        <Recent list={e.recent} />
+                        {e.stack ? (
+                          <Section header="Stack">
+                            <pre className="t-caption max-h-72 overflow-auto px-4 py-3 whitespace-pre-wrap text-stone">{str(e.stack)}</pre>
+                          </Section>
+                        ) : null}
+                      </>,
+                    )
+                  }
+                />
+              )}
+              {view === "feedback" && rows && (
+                <ListTable
+                  header={count}
+                  rows={rows}
+                  pii={["name"]}
+                  cols={[
+                    ["kind", "Kind", (v, f) => (v === "problem" ? `Problem report${f.went_wrong ? `: ${str(f.went_wrong).slice(0, 40)}` : ""}` : `Feedback${f.who ? `, ${str(f.who)}` : ""}`)],
+                    ["rating", "Rating", (v) => (v ? `${str(v)} of 5` : "")],
+                    ["at", "", (v) => t(v)],
+                    ["come_back", "come back:", (v) => (v == null ? "" : str(v))],
+                  ]}
+                  onOpen={(f) =>
+                    openRecord(f.kind === "problem" ? "Problem report" : "Feedback", [
+                      ["Time", t(f.at)],
+                      ["Role", str(f.role)],
+                      ["Who they are", str(f.who)],
+                      ["From Al Dhafra", f.from_dhafra == null ? "" : f.from_dhafra ? "Yes" : "No"],
+                      ["Would come back", f.come_back == null ? "" : str(f.come_back).replace(/^./, (c) => c.toUpperCase())],
+                      ["Rating", str(f.rating)],
+                      ["What went wrong", str(f.went_wrong)],
+                      ["What they would add", str(f.would_add)],
+                      ["Screen", str(f.screen)],
+                      ["User", str(f.name), true],
+                    ])
+                  }
+                />
+              )}
+              {view === "sessions" && rows && (
+                <ListTable
+                  header={count}
+                  rows={rows}
+                  pii={["name"]}
+                  cols={[
+                    ["name", "Who", (v, r) => (r.user_id ? str(v) || "Not signed up" : "Visitor")],
+                    ["seconds", "Length", (v) => dur(Number(v))],
+                    ["started", "", (v) => t(v)],
+                    ["taps", "taps"],
+                  ]}
+                  onOpen={(r) =>
+                    openRecord("Session", [
+                      ["Started", t(r.started)],
+                      ["Who", str(r.name) || "Not signed up", true],
+                      ["Length", dur(Number(r.seconds))],
+                      ["To first code or upload", r.seconds_to_first_action == null ? "" : dur(Number(r.seconds_to_first_action))],
+                      ["Taps", str(r.taps)],
+                      ["Screens in order", str(r.path)],
+                    ])
+                  }
+                />
+              )}
+              {view === "requests" && rows && (
+                <ListTable
+                  header={count}
+                  rows={rows}
+                  pii={["photographer_name"]}
+                  cols={[
+                    ["code", "Code", (v, r) => `${str(v)}, ${str(r.colour)} ${str(r.model)}`],
+                    ["status", "Status"],
+                    ["created_at", "asked", (v) => t(v)],
+                    ["photos", "photos"],
+                  ]}
+                  onOpen={(r) =>
+                    openRecord(str(r.code), [
+                      ["Asked", t(r.created_at)],
+                      ["Car", `${str(r.colour)} ${str(r.model)}`],
+                      ["Status", str(r.status)],
+                      ["Photographer", str(r.photographer_name), true],
+                      ["Accepted after", r.seconds_to_accept == null ? "" : dur(Number(r.seconds_to_accept))],
+                      ["Shooting after", r.seconds_to_shooting == null ? "" : dur(Number(r.seconds_to_shooting))],
+                      ["Done after", r.seconds_to_done == null ? "" : dur(Number(r.seconds_to_done))],
+                      ["Photos", str(r.photos)],
+                    ])
+                  }
+                />
+              )}
+              {view === "consent" && rows && (
+                <ListTable
+                  header={count}
+                  rows={rows}
+                  pii={["name"]}
+                  cols={[
+                    ["event", "What", (v) => (v === "signed_up" ? "Agreed to the test (sign-up)" : v === "consent_changed" ? "Ticked or unticked a box" : "Got a code with consent")],
+                    ["at", "When", (v) => t(v)],
+                    ["name", "by", (v, r) => (r.user_id ? str(v) || "Not signed up" : "")],
+                    ["role", "side"],
+                    ["details", "", (v) => consentDetails(v)],
+                  ]}
+                />
+              )}
+              {!rows && <p className="t-foot mt-4 px-4 text-stone">Loading</p>}
+              {rows && <Downloads href={(anon) => csv(view, anon)} />}
+            </>
+          )}
+        </div>
+      </Page>
+      {bar}
+      {locking && (
+        <Alert
+          title="Lock the admin?"
+          message="You'll need the password to open it again."
+          actions={[
+            { label: "Cancel", style: "cancel", onPress: () => setLocking(false) },
+            {
+              label: "Lock",
+              style: "destructive",
+              onPress: async () => {
+                setLocking(false);
+                await fetch("/api/admin/login", { method: "DELETE" });
+                setAuth("out");
+              },
+            },
+          ]}
+        />
       )}
-    </main>
+    </>
   );
 }
 
 function Recent({ list }: { list: unknown }) {
   const items = Array.isArray(list) ? list : [];
-  if (!items.length) return <p className="text-stone">No actions recorded before this error.</p>;
+  if (!items.length) return <Section footer="No actions recorded before this error." />;
   return (
-    <div>
-      <p className="font-semibold">Last {items.length} actions before the error</p>
-      <ol className="mt-1 list-decimal pl-5">
-        {items.map((a, i) => {
-          const x = (typeof a === "string" ? safeParse(a) : a) as Row;
-          return (
-            <li key={i}>
-              <span className="text-stone">{t(x.t)}</span> {str(x.screen)} <b>{str(x.name)}</b> {x.d ? <span className="text-stone">{str(x.d)}</span> : null}
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+    <Section header={`Last ${items.length} actions before the error`}>
+      {items.map((a, i) => {
+        const x = (typeof a === "string" ? safeParse(a) : a) as Rw;
+        return <Row key={i} label={str(x.name)} sub={`${t(x.t)}, ${str(x.screen)}${x.d ? `, ${str(x.d)}` : ""}`} />;
+      })}
+    </Section>
   );
 }
 function safeParse(s: string) {
@@ -326,8 +359,8 @@ function safeParse(s: string) {
   }
 }
 
-function describe(i: Row): string {
-  const d = (i.details ?? {}) as Row;
+function describe(i: Rw): string {
+  const d = (i.details ?? {}) as Rw;
   if (i.type === "error") return `Error (${str(i.event)}): ${str(d.message)}`;
   if (i.type === "feedback")
     return i.event === "problem"
@@ -352,7 +385,7 @@ function describe(i: Row): string {
 }
 
 function consentDetails(v: unknown) {
-  const d = (typeof v === "string" ? safeParse(v) : v) as Row | null;
+  const d = (typeof v === "string" ? safeParse(v) : v) as Rw | null;
   if (!d) return "";
   const parts: string[] = [];
   if (d.box) parts.push(`${str(d.box)}: ${d.checked ? "ticked" : "unticked"}`);
@@ -361,66 +394,41 @@ function consentDetails(v: unknown) {
   return parts.join(", ") || str(d);
 }
 
-function Timeline({ data, back, downloads }: { data: UserData | null; back: () => void; downloads: React.ReactNode }) {
-  if (!data) return <p className="mt-6 text-stone">Loading</p>;
+function Timeline({ data, downloads }: { data: UserData | null; downloads: React.ReactNode }) {
+  if (!data) return <p className="t-foot mt-4 px-4 text-stone">Loading</p>;
   const u = data.user ?? {};
   return (
-    <section className="mt-5">
-      <button className="link" onClick={back}>
-        All users
-      </button>
-      <h2 className="pii mt-3 text-[22px] font-bold">{str(u.name)}</h2>
-      <p className="mt-1 flex flex-wrap gap-x-6 text-stone">
-        <span className="pii">{str(u.email)}</span>
-        <span>{str((u.roles as string[] | undefined)?.join(", "))}</span>
-        <span>{place(u.country, u.region)}</span>
-        <span>
-          {str(u.os)} {str(u.os_version)}, {str(u.browser)} {str(u.browser_version)}, {str(u.device_type)}
-        </span>
-        <span>Signed up {t(u.signed_up_at)}</span>
-      </p>
+    <>
+      <Section>
+        <Row label="Email" sub={<span className="pii text-char">{str(u.email)}</span>} />
+        <Row label="Role" detail={str((u.roles as string[] | undefined)?.join(", "))} />
+        <Row label="Place" detail={place(u.country, u.region)} />
+        <Row label="Device" sub={<span className="text-char">{`${str(u.os)} ${str(u.os_version)}, ${str(u.browser)} ${str(u.browser_version)}, ${str(u.device_type)}`}</span>} />
+        <Row label="Signed up" detail={t(u.signed_up_at)} />
+      </Section>
       {data.sessions && (
-        <div className="mt-6">
-          <h3 className="font-bold">Sessions ({data.sessions.length})</h3>
-          <Table
-            rows={data.sessions}
-            cols={[
-              ["started", "Started", (v) => t(v)],
-              ["seconds", "Length", (v) => dur(Number(v))],
-              ["seconds_to_first_action", "To first code or upload", (v) => (v == null ? "" : dur(Number(v)))],
-              ["path", "Screens in order"],
-            ]}
-          />
-        </div>
+        <ListTable
+          header={`Sessions (${data.sessions.length})`}
+          rows={data.sessions}
+          cols={[["started", "Started", (v) => t(v)], ["seconds", "Length", (v) => dur(Number(v))], ["path", ""]]}
+        />
       )}
       {data.use && (
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div>
-            <h3 className="font-bold">Screens</h3>
-            <Table rows={data.use.screens} cols={[["screen", "Screen"], ["views", "Views"], ["seconds", "Time", (v) => dur(Number(v))]]} />
-          </div>
-          <div>
-            <h3 className="font-bold">Buttons and links</h3>
-            <Table rows={data.use.buttons} cols={[["label", "Label"], ["taps", "Taps"]]} />
-          </div>
-        </div>
+        <>
+          <ListTable header="Screens" rows={data.use.screens} cols={[["screen", "Screen"], ["views", "Views"], ["seconds", "time", (v) => dur(Number(v))]]} />
+          <ListTable header="Buttons and links" rows={data.use.buttons} cols={[["label", "Label"], ["taps", "Taps"]]} />
+        </>
       )}
-      <div className="mt-6 flex justify-between">
-        <p className="text-stone">{data.items.length} entries, oldest first</p>
-        {downloads}
-      </div>
-      <ol className="mt-3 border-t border-line">
+      <Section header={`${data.items.length} entries, oldest first`}>
         {data.items.map((i, k) => (
-          <li
+          <Row
             key={k}
-            className={`grid grid-cols-[150px_110px_1fr] gap-4 border-b border-line py-1.5 ${i.type === "error" ? "text-alert" : i.type === "feedback" ? "font-semibold" : i.event === "screen_view" ? "font-semibold" : ""}`}
-          >
-            <span className="text-stone">{t(i.at)}</span>
-            <span className="text-stone">{str(i.role)}</span>
-            <span>{describe(i)}</span>
-          </li>
+            label={<span className={i.type === "error" ? "text-alert" : i.type === "feedback" || i.event === "screen_view" ? "font-semibold" : ""}>{describe(i)}</span>}
+            sub={`${t(i.at)}, ${str(i.role)}`}
+          />
         ))}
-      </ol>
-    </section>
+      </Section>
+      {downloads}
+    </>
   );
 }
