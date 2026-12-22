@@ -476,6 +476,7 @@ input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-
 .wide { letter-spacing: 0.02em; }
 
 /* Empty date field: iOS shows nothing until a day is picked (WebKit otherwise paints today's date). */
-.ios-date-empty { color: transparent; }
+.ios-date-empty { color: transparent; -webkit-text-fill-color: transparent; }
+.ios-date-empty::-webkit-datetime-edit { opacity: 0; }
 .ios-date-wrap { position: relative; flex: 1; display: flex; }
 .ios-date-hint { position: absolute; inset: 0; display: flex; align-items: center; color: var(--ms-label3, #8e8e93); pointer-events: none; font-size: 17px; }
