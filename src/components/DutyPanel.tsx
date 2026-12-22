@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/beta";
 
 export type Req = { code: string; colour: string; model: string; status?: string; created_at: string };
+type Sales = { count: number; earned: number; last: { code: string; share: number; at: string } | null };
 
 const ago = (iso: string) => {
   const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
@@ -23,6 +24,7 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
   const [busy, setBusy] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [plates, setPlates] = useState<Record<string, string>>({});
+  const [sales, setSales] = useState<Sales | null>(null);
   const named = useRef(false);
 
   const load = useCallback(async () => {
@@ -35,6 +37,7 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
       }
       setOpen(j.open || []);
       setMine(j.mine || []);
+      setSales(j.sales || null);
       setLoaded(true);
     } catch {}
   }, [pid]);
@@ -119,6 +122,19 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
         </div>
       )}
       {msg && <p className="mt-3 text-[15px] font-semibold text-alert">{msg}</p>}
+
+      {sales && sales.count > 0 && (
+        <div className="mt-4 border-b border-line pb-4">
+          {sales.last && Date.now() - new Date(sales.last.at).getTime() < 15 * 60000 && (
+            <p className="text-[17px] font-semibold">
+              Sold: a photo for <span className="wide">{sales.last.code}</span>, AED {sales.last.share} to you.
+            </p>
+          )}
+          <p className="text-[15px] text-stone">
+            You have earned AED {sales.earned} from {sales.count} {sales.count === 1 ? "photo" : "photos"}. Test payments, no money moves.
+          </p>
+        </div>
+      )}
 
       {mine.length > 0 && (
         <div className="mt-6">

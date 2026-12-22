@@ -32,7 +32,7 @@ The driver opts in **before** any photo is taken and gets a claim code. Later th
 their photos by that code, buys them, and the photographer earns most of each sale.
 The visitor takes home a "My climb" story card; a local young person takes home income.
 
-> Student demo. **All payments are simulated** (AED 25/photo, 80% to the photographer — demo figures).
+> Student demo. **Payments run in Stripe test mode: no money moves** (AED 25/photo, 80% to the photographer — demo figures). Apple Pay, Google Pay or a test card; the photo unlocks only after Stripe confirms the test payment (`src/app/api/pay`).
 
 ## The flow
 

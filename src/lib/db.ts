@@ -60,6 +60,12 @@ const SCHEMA = [
   `create table if not exists ms_duty (
     pid text primary key, display_name text not null, on_duty boolean not null default false,
     updated_at timestamptz not null default now())`,
+  // Photo sales through Stripe TEST mode (no money moves). The PaymentIntent id, the code and photo, the photographer.
+  `create table if not exists ms_sales (
+    pi text primary key, code text not null, photo text not null, pid text not null,
+    price_aed int not null, share_aed numeric not null, test boolean not null default true,
+    at timestamptz not null default now())`,
+  `create index if not exists ms_sales_pid_at on ms_sales (pid, at)`,
 ];
 
 let ready: Promise<void> | null = null;

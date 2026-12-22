@@ -68,7 +68,14 @@ export async function photographerView(pid: string) {
          where status = 'waiting' and created_at > now() - interval '1 day' order by created_at limit 30`,
       )
     : [];
-  return { duty, mine, open };
+  // Their sales (Stripe test payments): the total and the latest one, so the booth phone shows each sale.
+  const s = ((await sql.query(
+    `select count(*)::int as n, coalesce(sum(share_aed), 0)::float as earned,
+       (select json_build_object('code', code, 'share', share_aed, 'at', at) from ms_sales where pid = $1 order by at desc limit 1) as last
+     from ms_sales where pid = $1`,
+    [pid],
+  )) as Record<string, unknown>[])[0];
+  return { duty, mine, open, sales: { count: Number(s?.n ?? 0), earned: Number(s?.earned ?? 0), last: s?.last ?? null } };
 }
 
 /** The plate of a driver this photographer has accepted and not finished. Nobody else gets it. */

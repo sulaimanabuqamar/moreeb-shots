@@ -1,9 +1,12 @@
 import { setTtl } from "@vercel/blob";
 import { PHOTOGRAPHER_SHARE, PHOTO_ID_RE, PRICE_AED, UNSOLD_TTL_MS, normalizeCode } from "@/lib/codes";
+import { payTestMode } from "@/lib/pay";
 import { json, listAll, photosFor, putOnce } from "@/lib/store";
 
 // MOCK payment. No money moves and no card details are ever asked for.
 export async function POST(req: Request) {
+  // With the Stripe test checkout on, every purchase goes through it (see /api/pay).
+  if (payTestMode) return json({ error: "Please pay with the test checkout." }, 409);
   const body = await req.json().catch(() => ({}));
   const code = normalizeCode(body?.code ?? "");
   const id = String(body?.id ?? "");

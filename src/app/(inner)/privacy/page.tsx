@@ -63,7 +63,7 @@ const sections: [string, string[]][] = [
   [
     "This is a student demo",
     [
-      "Moreeb Shots is a student demo for the Tatweer Hackathon 2026. No payments are taken: no money moves and no card is asked for.",
+      "Moreeb Shots is a student demo for the Tatweer Hackathon 2026. Payments run in Stripe's test mode: no money moves and no card is charged. Apple Pay, Google Pay and card details go to Stripe only; we never see them.",
       "It is designed around UAE Federal Decree-Law 34/2021 (Article 44, photographing people without consent) and the Personal Data Protection Law, Federal Decree-Law 45/2021.",
     ],
   ],

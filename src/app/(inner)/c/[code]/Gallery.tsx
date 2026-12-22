@@ -5,6 +5,7 @@ import { makeClimbCard } from "@/lib/card";
 import { PHOTOGRAPHER_SHARE, PROCESSING_MINUTES, normalizeCode } from "@/lib/codes";
 import { track } from "@/lib/beta";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
+import PaySheet from "@/components/PaySheet";
 
 type Pair = { face: boolean; plate: boolean };
 type P = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null; canShow?: Pair; shown?: Pair };
@@ -28,6 +29,8 @@ export default function Gallery({ code: raw }: { code: string }) {
   const [revealMsg, setRevealMsg] = useState("");
   const [version, setVersion] = useState(0);
   const [askFeedback, setAskFeedback] = useState(false);
+  // Stripe test checkout, when its test keys are set on the server; otherwise the old demo purchase.
+  const [pay, setPay] = useState<{ enabled: boolean; pk: string | null } | null>(null);
 
   const load = useCallback(async () => {
     if (!code) return setG({ exists: false });
@@ -46,6 +49,22 @@ export default function Gallery({ code: raw }: { code: string }) {
     const t = setInterval(load, 30000);
     return () => clearInterval(t);
   }, [waitingNow, load]);
+
+  useEffect(() => {
+    fetch("/api/pay", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => setPay({ enabled: !!j.enabled && !!j.pk, pk: j.pk ?? null }))
+      .catch(() => setPay({ enabled: false, pk: null }));
+    // Back from a payment step that left the page: let the server check it with Stripe.
+    const pi = new URLSearchParams(window.location.search).get("payment_intent");
+    if (pi)
+      fetch("/api/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "done", pi }) })
+        .catch(() => {})
+        .finally(() => {
+          window.history.replaceState(null, "", window.location.pathname);
+          load();
+        });
+  }, [load]);
 
   useEffect(() => {
     load();
@@ -222,12 +241,13 @@ export default function Gallery({ code: raw }: { code: string }) {
                 </div>
               ) : (
                 <div className="mt-4">
-                  <button className="btn" onClick={() => (setBuying(p), track("buy_opened", { code, photo: p.id }))}>
+                  <button className="btn" disabled={!pay} onClick={() => (setBuying(p), track("buy_opened", { code, photo: p.id, test: !!pay?.enabled }))}>
                     Buy for AED {price}
                   </button>
                   {p.deletesAt && (
                     <p className="mt-2 text-center text-sm text-stone">
-                      This is a demo price. The photo is deleted in {hoursLeft(p.deletesAt)} if nobody buys it.
+                      {pay?.enabled ? "Test payment, no money moves." : "This is a demo price."} The photo is deleted in{" "}
+                      {hoursLeft(p.deletesAt)} if nobody buys it.
                     </p>
                   )}
                 </div>
@@ -238,7 +258,22 @@ export default function Gallery({ code: raw }: { code: string }) {
       )}
       {error && <p className="mt-4 text-[15px] text-alert">{error}</p>}
 
-      {buying && (
+      {buying && pay?.enabled && pay.pk && (
+        <PaySheet
+          code={code}
+          id={buying.id}
+          price={price}
+          share={price * PHOTOGRAPHER_SHARE}
+          pk={pay.pk}
+          onClose={() => (track("buy_cancelled", { code, photo: buying.id, test: true }), setBuying(null))}
+          onPaid={async () => {
+            setBuying(null);
+            setVersion((v) => v + 1);
+            await load();
+          }}
+        />
+      )}
+      {buying && !pay?.enabled && (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-char/45" onClick={() => setBuying(null)}>
           <div
             className="sheet-in w-full max-w-md rounded-t-3xl bg-warm px-6 pt-7 pb-[max(1.75rem,env(safe-area-inset-bottom))]"
