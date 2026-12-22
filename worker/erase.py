@@ -326,7 +326,9 @@ def reads_of(img, vs):
     out = {}
     for i, crops in plate_crops(img, vs):
         for c in crops:
-            g = np.asarray(c.convert("L"))[:, :, None]
+            g = np.ascontiguousarray(np.asarray(c.convert("RGB")))
+            if getattr(getattr(net, "config", None), "image_color_mode", "rgb") == "grayscale":
+                g = np.asarray(c.convert("L"))[:, :, None]
             try:
                 pr = net.run(g, return_confidence=True)[0]
             except Exception as e:
