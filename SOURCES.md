@@ -114,3 +114,15 @@ Contributed By Grady Gaston Early |
 ## Test set (test/, cases.json)
 
 r*.jpg are the raw photos above with every visible number plate covered by a made-up plate (listed per photo in cases.json, "added_plates"). c*.jpg are composites: a background photo with one or two cars cut from other photos above pasted in (sources in cases.json), again with made-up plates. The driver's made-up plate is DUBAI A 47213 in every case. 16 cases are "dev" and 16 are "final" (kept unseen until the final before-and-after run).
+
+## Toy-car (RC) photos, Wikimedia Commons
+
+Stage plates A 47 (driver) and K 90 (other car) were pasted on every photo below; they are made up, listed in cases-rc.json.
+
+- rc08.jpg: [File:Cursa d'automodelisme a Can Mercader P1510281.jpg](https://commons.wikimedia.org/wiki/File:Cursa_d%27automodelisme_a_Can_Mercader_P1510281.jpg), CC BY-SA 3.0, by pere prlpz
+- rc15.jpg: [File:Model Nascar Sprint cars in action.JPG](https://commons.wikimedia.org/wiki/File:Model_Nascar_Sprint_cars_in_action.JPG), CC BY-SA 4.0, by Wesray
+- rc16.jpg: [File:NASCAR Sprint cup cars in action.JPG](https://commons.wikimedia.org/wiki/File:NASCAR_Sprint_cup_cars_in_action.JPG), CC BY-SA 4.0, by Wesray
+- rc19.jpg: [File:RC-Drift-Wagen.jpg](https://commons.wikimedia.org/wiki/File:RC-Drift-Wagen.jpg), Public domain, by Halo3000 at <a class="external text" data-mw-original-href="http://de.wikipedia.org" href="https://de.w
+- rc31.jpg: [File:Rc car racing - Cars racing on my Targa style Magracing circuit..JPG](https://commons.wikimedia.org/wiki/File:Rc_car_racing_-_Cars_racing_on_my_Targa_style_Magracing_circuit..JPG), CC BY-SA 4.0, by Wesray
+- rc52.jpg: [File:Cursa d'automodelisme a Can Mercader P1510293.jpg](https://commons.wikimedia.org/wiki/File:Cursa_d%27automodelisme_a_Can_Mercader_P1510293.jpg), CC BY-SA 3.0, by pere prlpz
+- rc63.jpg: [File:Martin Lee Robert Batlle 00573 Reims 2015.jpg](https://commons.wikimedia.org/wiki/File:Martin_Lee_Robert_Batlle_00573_Reims_2015.jpg), CC BY-SA 4.0, by G.Garitan

@@ -1,0 +1,322 @@
+[
+ {
+  "file": "rc/t01.jpg",
+  "source": "rc15.jpg",
+  "kind": "table height, two toy race cars, front plates",
+  "vehicles": 3,
+  "target_xy": [
+   0.24,
+   0.66
+  ],
+  "plate": "A 47",
+  "colour": "Yellow",
+  "model": "NASCAR toy car",
+  "added_plates": [
+   {
+    "plate": "A 47",
+    "box": [
+     0.075,
+     0.715,
+     0.15,
+     0.765
+    ],
+    "px_wide": 99
+   },
+   {
+    "plate": "K 90",
+    "box": [
+     0.515,
+     0.585,
+     0.575,
+     0.625
+    ],
+    "px_wide": 79
+   }
+  ],
+  "set": "rc"
+ },
+ {
+  "file": "rc/t02.jpg",
+  "source": "rc15.jpg",
+  "kind": "table height, driver's car further back",
+  "vehicles": 3,
+  "target_xy": [
+   0.66,
+   0.56
+  ],
+  "plate": "A 47",
+  "colour": "White",
+  "model": "NASCAR toy car",
+  "added_plates": [
+   {
+    "plate": "K 90",
+    "box": [
+     0.075,
+     0.715,
+     0.15,
+     0.765
+    ],
+    "px_wide": 99
+   },
+   {
+    "plate": "A 47",
+    "box": [
+     0.515,
+     0.585,
+     0.575,
+     0.625
+    ],
+    "px_wide": 79
+   }
+  ],
+  "set": "rc"
+ },
+ {
+  "file": "rc/t03.jpg",
+  "source": "rc16.jpg",
+  "kind": "side on, same colour toy cars",
+  "vehicles": 2,
+  "target_xy": [
+   0.26,
+   0.66
+  ],
+  "plate": "A 47",
+  "colour": "White",
+  "model": "NASCAR toy car",
+  "added_plates": [
+   {
+    "plate": "A 47",
+    "box": [
+     0.075,
+     0.7,
+     0.13,
+     0.75
+    ],
+    "px_wide": 35
+   },
+   {
+    "plate": "K 90",
+    "box": [
+     0.525,
+     0.645,
+     0.585,
+     0.69
+    ],
+    "px_wide": 38
+   }
+  ],
+  "set": "rc"
+ },
+ {
+  "file": "rc/t04.jpg",
+  "source": "rc63.jpg",
+  "kind": "from above at 45 degrees, two toy buggies, people",
+  "vehicles": 2,
+  "target_xy": [
+   0.75,
+   0.85
+  ],
+  "plate": "A 47",
+  "colour": "Blue and orange",
+  "model": "toy buggy",
+  "added_plates": [
+   {
+    "plate": "K 90",
+    "box": [
+     0.29,
+     0.835,
+     0.385,
+     0.875
+    ],
+    "px_wide": 183
+   },
+   {
+    "plate": "A 47",
+    "box": [
+     0.705,
+     0.82,
+     0.8,
+     0.86
+    ],
+    "px_wide": 183
+   }
+  ],
+  "set": "rc"
+ },
+ {
+  "file": "rc/t05.jpg",
+  "source": "rc31.jpg",
+  "kind": "table height, two toy race cars on a model track",
+  "vehicles": 2,
+  "target_xy": [
+   0.29,
+   0.66
+  ],
+  "plate": "A 47",
+  "colour": "Red",
+  "model": "toy race car",
+  "added_plates": [
+   {
+    "plate": "A 47",
+    "box": [
+     0.29,
+     0.645,
+     0.36,
+     0.695
+    ],
+    "px_wide": 62
+   },
+   {
+    "plate": "K 90",
+    "box": [
+     0.805,
+     0.655,
+     0.865,
+     0.705
+    ],
+    "px_wide": 54
+   }
+  ],
+  "set": "rc"
+ },
+ {
+  "file": "rc/t06.jpg",
+  "source": "rc52.jpg",
+  "kind": "near and far, dust and sun",
+  "vehicles": 3,
+  "target_xy": [
+   0.69,
+   0.92
+  ],
+  "plate": "A 47",
+  "colour": "Green and white",
+  "model": "toy buggy",
+  "added_plates": [
+   {
+    "plate": "A 47",
+    "box": [
+     0.63,
+     0.895,
+     0.72,
+     0.945
+    ],
+    "px_wide": 173
+   },
+   {
+    "plate": "K 90",
+    "box": [
+     0.1,
+     0.305,
+     0.14,
+     0.325
+    ],
+    "px_wide": 76
+   }
+  ],
+  "set": "rc"
+ },
+ {
+  "file": "rc/t07.jpg",
+  "source": "composite: ground from rc08.jpg, cars from rc19.jpg, rc08.jpg",
+  "kind": "table height, car and buggy, 20 cm apart",
+  "vehicles": 2,
+  "target_xy": [
+   0.3,
+   0.5
+  ],
+  "plate": "A 47",
+  "colour": "Blue",
+  "model": "toy sports car",
+  "added_plates": [
+   {
+    "plate": "A 47",
+    "insert": "rc19.jpg",
+    "px_wide": 109
+   },
+   {
+    "plate": "K 90",
+    "insert": "rc08.jpg",
+    "px_wide": 127
+   }
+  ],
+  "set": "rc"
+ },
+ {
+  "file": "rc/t08.jpg",
+  "source": "composite: ground from rc08.jpg, cars from rc19.jpg, rc19.jpg",
+  "kind": "two identical toy cars, only the plate differs",
+  "vehicles": 2,
+  "target_xy": [
+   0.72,
+   0.52
+  ],
+  "plate": "A 47",
+  "colour": "Blue",
+  "model": "toy sports car",
+  "added_plates": [
+   {
+    "plate": "K 90",
+    "insert": "rc19.jpg",
+    "px_wide": 109
+   },
+   {
+    "plate": "A 47",
+    "insert": "rc19.jpg",
+    "px_wide": 109
+   }
+  ],
+  "set": "rc"
+ },
+ {
+  "file": "rc/t09.jpg",
+  "source": "composite: ground from rc08.jpg, cars from rc08.jpg, rc19.jpg",
+  "kind": "driver's toy car smaller and further away",
+  "vehicles": 2,
+  "target_xy": [
+   0.28,
+   0.62
+  ],
+  "plate": "A 47",
+  "colour": "Green and red",
+  "model": "toy buggy",
+  "added_plates": [
+   {
+    "plate": "A 47",
+    "insert": "rc08.jpg",
+    "px_wide": 77
+   },
+   {
+    "plate": "K 90",
+    "insert": "rc19.jpg",
+    "px_wide": 121
+   }
+  ],
+  "set": "rc"
+ },
+ {
+  "file": "rc/t10.jpg",
+  "source": "composite: ground from rc08.jpg, cars from rc19.jpg, rc19.jpg",
+  "kind": "two identical toy cars close together",
+  "vehicles": 2,
+  "target_xy": [
+   0.5,
+   0.5
+  ],
+  "plate": "A 47",
+  "colour": "Blue",
+  "model": "toy sports car",
+  "added_plates": [
+   {
+    "plate": "A 47",
+    "insert": "rc19.jpg",
+    "px_wide": 98
+   },
+   {
+    "plate": "K 90",
+    "insert": "rc19.jpg",
+    "px_wide": 86
+   }
+  ],
+  "set": "rc"
+ }
+]

@@ -383,6 +383,55 @@ def by_plate_read(img, vs, plate):
     return (next(iter(hits)) if len(hits) == 1 else None), reads
 
 
+COLOUR_WORDS = {"white": "white", "pearl": "white", "black": "black", "silver": "grey", "grey": "grey", "gray": "grey",
+                "red": "red", "maroon": "red", "burgundy": "red", "blue": "blue", "navy": "blue", "green": "green",
+                "yellow": "yellow", "gold": "yellow", "orange": "orange", "brown": "brown", "beige": "brown", "tan": "brown",
+                "bronze": "brown", "sand": "brown"}
+COLOUR_MIN = float(os.environ.get("COLOUR_MIN", "0.35"))    # the driver's colour must cover this much of one car...
+COLOUR_OTHERS = float(os.environ.get("COLOUR_OTHERS", "0.12"))  # ...and less than this of every other car
+
+
+def colour_shares(img, v):
+    """Share of each colour name over a vehicle's own pixels (its mask, edges trimmed). Reads only the photo."""
+    x0, y0, x1, y1 = [int(round(c)) for c in v["box"]]
+    m = v["mask"][y0:y1, x0:x1]
+    if m.sum() < 200:
+        return {}
+    h, s_, val = [np.asarray(ch, dtype=np.float32) for ch in img.crop((x0, y0, x1, y1)).convert("HSV").split()]
+    h, s_, val = h[m] * (360 / 255), s_[m] / 255, val[m] / 255
+    names = np.full(h.shape, "other", dtype=object)
+    chroma = (s_ >= 0.25) & (val >= 0.22)
+    names[(val < 0.22)] = "black"
+    names[(~chroma) & (val >= 0.22) & (val >= 0.72)] = "white"
+    names[(~chroma) & (val >= 0.22) & (val < 0.72)] = "grey"
+    hue = lambda a, b: chroma & (h >= a) & (h < b)
+    names[hue(0, 14) | hue(340, 361)] = "red"
+    names[hue(14, 40) & (val < 0.55)] = "brown"
+    names[hue(14, 40) & (val >= 0.55)] = "orange"
+    names[hue(40, 70)] = "yellow"
+    names[hue(70, 170)] = "green"
+    names[hue(170, 260)] = "blue"
+    n = len(names)
+    return {k: float((names == k).sum()) / n for k in set(names.tolist())}
+
+
+def by_colour_local(img, vs, colour):
+    """The colour the driver typed, read from the photo on the runner (no AI service). Keeps a car only when exactly
+    one vehicle is clearly that colour and every other vehicle clearly is not. Light colours (white, silver, grey) count
+    as one family, so a white car next to a silver one is never decided by colour."""
+    words = {COLOUR_WORDS[w] for w in re.findall(r"[a-z]+", colour.lower()) if w in COLOUR_WORDS}
+    if len(words) != 1:
+        return None, []
+    want = next(iter(words))
+    family = {"white", "grey"} if want in ("white", "grey") else {want}
+    shares = [colour_shares(img, v) for v in vs]
+    fits = [i for i, sh in enumerate(shares) if sh.get(want, 0) >= COLOUR_MIN]
+    clear = all(sum(sh.get(f, 0) for f in family) < COLOUR_OTHERS for i, sh in enumerate(shares) if i not in fits)
+    pick = fits[0] if len(fits) == 1 and clear else None
+    log(f"  colour '{want}': {[round(sh.get(want, 0), 2) for sh in shares]} -> {'car ' + str(pick + 1) if pick is not None else 'no decision'}")
+    return pick, [round(sh.get(want, 0), 2) for sh in shares]
+
+
 def by_plate_closeup(img, vs, plate, key):
     """Second try at the plate: only the plates, cut out large and sharp. No call when no plate was found at all."""
     pc = plate_crops(img, vs)
@@ -545,6 +594,13 @@ def process(entry):
     for it, k in zip(ask_desc, picks):
         if k is not None:
             it["keep"], it["how"] = k, "colour and model"
+    # Pass 4: the typed colour read on the runner, when Claude could not be reached or was not asked.
+    if os.environ.get("MATCH_BY_COLOUR", "1") == "1" and colour:
+        for it in items:
+            if it["keep"] is None and len(it["vs"]) > 1:
+                k, _ = by_colour_local(it["img"], it["vs"], colour)
+                if k is not None:
+                    it["keep"], it["how"] = k, "colour"
 
     os.makedirs(f"{WORK}/out/{code}", exist_ok=True)
     for it in items:
