@@ -2,20 +2,34 @@
 // ?t=internal, team test accounts (example.com), made-up plate, Stripe test card. Logs every beat's time in each video.
 // Usage: node scripts/record-demo.mjs <outdir>   (runs on GitHub Actions: .github/workflows/browser-run.yml)
 import { chromium, devices } from "playwright";
-import { mkdirSync, writeFileSync, readdirSync, renameSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 const BASE = "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "/tmp/ms_rec";
 const REPO = process.env.REPO_DIR || new URL("..", import.meta.url).pathname;
 const IMG = REPO + "docs/demo-assets/";
 mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {});
-const ctxOpts = (name) => ({ ...devices["iPhone 15"], viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
-  recordVideo: { dir: `${OUT}/${name}`, size: { width: 786, height: 1704 } } });
-const cD = await b.newContext(ctxOpts("driver")), cP = await b.newContext(ctxOpts("photographer"));
-const D = await cD.newPage(); const tD = Date.now();
-const P = await cP.newPage(); const tP = Date.now();
+const ctxOpts = () => ({ ...devices["iPhone 15"], viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const cD = await b.newContext(ctxOpts()), cP = await b.newContext(ctxOpts());
+const D = await cD.newPage(), P = await cP.newPage();
+// Film each phone at full sharpness (2x): Chrome's own screen stream, one JPEG per change, with its time.
+async function film(page, name) {
+  mkdirSync(`${OUT}/${name}`, { recursive: true });
+  const s = await page.context().newCDPSession(page); const list = []; let n = 0;
+  s.on("Page.screencastFrame", (f) => {
+    const file = `${String(n++).padStart(5, "0")}.jpg`; writeFileSync(`${OUT}/${name}/${file}`, Buffer.from(f.data, "base64"));
+    list.push({ file, t: f.metadata.timestamp }); s.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
+  });
+  await s.send("Page.startScreencast", { format: "jpeg", quality: 90, maxWidth: 786, maxHeight: 1704 });
+  return async () => { await s.send("Page.stopScreencast").catch(() => {}); writeFileSync(`${OUT}/${name}/frames.json`, JSON.stringify(list)); };
+}
+const stopD = await film(D, "driver"), stopP = await film(P, "photographer");
+const tD = Date.now(), tP = tD;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const marks = [];
-const mark = (who, beat) => { const t = ((Date.now() - (who === "D" ? tD : tP)) / 1000).toFixed(2); marks.push({ who, beat, t: +t, at: new Date().toISOString() }); console.log(who, t, beat); };
+const mark = (who, beat) => { const t = ((Date.now() - tD) / 1000).toFixed(2); marks.push({ who, beat, t: +t, epoch: Date.now() / 1000 }); console.log(who, t, beat); };
+async function noFeedback(p) {  // the "How were your photos?" sheet: answer "Not now" so it doesn't cover the next step
+  const s = p.getByText("How were your photos?"); try { await s.waitFor({ timeout: 9000 }); await sleep(900); await btn(p, "Not now").click(); await sleep(700); } catch {}
+}
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: t }).first();
 const tap = async (p, l) => { await l.scrollIntoViewIfNeeded(); await sleep(500); await l.click(); };
 async function signup(p, path, name, email) {
@@ -59,7 +73,7 @@ try {
   await P.waitForFunction(() => /\d+ photos? sent to/.test(document.body.innerText), null, { timeout: 180000 });
   mark("P", "sent"); const up = Date.now();
   await sleep(1500);
-  if (await P.locator("#fb-wrong").count()) await btn(P, "Not now").click().catch(() => {});
+  if (await P.locator("#fb-wrong").count() || await P.getByText("How were").count()) await btn(P, "Not now").click().catch(() => {});
   await btn(P, "Mark as done").click().catch(() => {});
   await D.getByText("Removing other cars").first().waitFor({ timeout: 60000 }).catch(() => {});
   mark("D", "removing other cars");
@@ -68,8 +82,7 @@ try {
   await sleep(1500);
   await tap(D, D.locator("a").filter({ hasText: "See your photos" }));
   await D.locator('img[alt="Your car on the dune"]').first().waitFor(); await sleep(800); mark("D", "gallery");
-  await sleep(2500);
-  if (await D.getByText("Would you come back to Tal Moreeb").count()) await btn(D, "Not now").click().catch(() => {});
+  await noFeedback(D);
   await sleep(800); mark("D", "tap buy");
   await tap(D, btn(D, "Buy for AED"));
   await D.getByText("Test payment, no money moves.", { exact: true }).waitFor(); mark("D", "pay sheet");
@@ -104,7 +117,6 @@ try {
   const drone = btn(P, "Upload drone shots"); if (await drone.count()) { await tap(P, drone); await sleep(2500); mark("P", "drone screen"); }
   await sleep(2000);
 } catch (e) { console.log("FAIL", e.message.split("\n")[0]); marks.push({ fail: e.message.split("\n")[0] }); }
-await cD.close(); await cP.close(); await b.close();
-for (const who of ["driver", "photographer"]) { const f = readdirSync(`${OUT}/${who}`).find((x) => x.endsWith(".webm")); if (f) renameSync(`${OUT}/${who}/${f}`, `${OUT}/${who}.webm`); }
-writeFileSync(`${OUT}/marks.json`, JSON.stringify({ code, marks }, null, 1));
+await stopD(); await stopP(); await cD.close(); await cP.close(); await b.close();
+writeFileSync(`${OUT}/marks.json`, JSON.stringify({ code, start: tD / 1000, marks }, null, 1));
 console.log("done", code);
