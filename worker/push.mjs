@@ -1,5 +1,6 @@
 // Overnight job, step 3 of 3: write the processed photos back and mark them ready (or held).
 // Every ready photo gets a new full.jpg and a new watermarked preview.jpg, so its 24 hours start now.
+// ready.json also keeps where the driver's number plate is (fractions of the photo), for "Hide my plate" on a shared copy.
 import { del, put } from "@vercel/blob";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -45,7 +46,7 @@ for (const r of results) {
           allowOverwrite: true,
           contentType: "application/json",
         });
-      await put(`${base}ready.json`, JSON.stringify({ readyAt: new Date().toISOString(), erased: r.erased, how: r.how }), {
+      await put(`${base}ready.json`, JSON.stringify({ readyAt: new Date().toISOString(), erased: r.erased, how: r.how, plates: r.plates ?? null }), {
         ...opts,
         contentType: "application/json",
       });

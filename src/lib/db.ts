@@ -87,6 +87,8 @@ const SCHEMA = [
   `create table if not exists ms_shares (
     token text primary key, code text not null, photo text not null, user_id text,
     created_at timestamptz not null default now(), views int not null default 0)`,
+  // "Hide my plate": the shared copy has the driver's plate pixelated (the driver's own photo never is).
+  `alter table ms_shares add column if not exists hide_plate boolean not null default false`,
 ];
 
 let ready: Promise<void> | null = null;

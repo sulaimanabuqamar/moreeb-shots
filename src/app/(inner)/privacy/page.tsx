@@ -81,7 +81,8 @@ const sections: [string, string[]][] = [
     "Sharing a photo",
     [
       "\"Share a link\" makes a link to one photo you bought. The page shows the photo and a button to book a climb. It never shows your code, your name or your plate number in its text.",
-      "The photo itself is shown as it was taken, so anything visible in it, such as your plate, can be seen by whoever you send the link to.",
+      "\"Hide my plate\" is on unless you switch it off: your number plate is blurred in the shared copy. Your own photo and download stay sharp. When we can't find a plate in the photo, the share screen says so and nothing is blurred.",
+      "Anything else visible in the photo can be seen by whoever you send the link to.",
       "We count how many times a link is opened, nothing about who opened it.",
     ],
   ],

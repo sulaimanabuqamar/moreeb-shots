@@ -46,8 +46,9 @@ jobs:
         with:
           path: |
             models
+            ~/.cache/open-image-models
             ~/.cache/torch
-          key: models-v1
+          key: models-v2
       - name: Download LaMa (open source, Apache-2.0)
         run: test -f models/big-lama.pt || (mkdir -p models && curl -sSL -o models/big-lama.pt https://github.com/enesmsahin/simple-lama-inpainting/releases/download/v0.1.0/big-lama.pt)
       - name: Process one code now

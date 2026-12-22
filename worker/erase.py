@@ -42,6 +42,9 @@ USAGE = {}
 USAGE_LOCK = threading.Lock()
 # Claude questions for different photos are asked at the same time (stage demo: 3-5 photos in one pass).
 PARALLEL = int(os.environ.get("CLAUDE_PARALLEL", "6"))
+# Number plates, for "Hide my plate" on shared photos: open-image-models (MIT), YOLOv9 plate detector, ONNX.
+PLATE_MODEL = os.environ.get("PLATE_MODEL", "yolo-v9-t-640-license-plate-end2end")
+PLATE_CONF = float(os.environ.get("PLATE_CONF", "0.3"))
 
 torch.set_grad_enabled(False)
 torch.set_num_threads(max(1, os.cpu_count() or 1))
@@ -104,6 +107,48 @@ def crop(img, v, pad=0.08):
     x0, y0, x1, y1 = v["box"]
     w, h = x1 - x0, y1 - y0
     return img.crop((max(0, x0 - w * pad), max(0, y0 - h * pad), min(img.width, x1 + w * pad), min(img.height, y1 + h * pad)))
+
+
+# ---------- number plates (for blurring the plate on a shared copy; the driver's own photo is never changed) ----------
+PLATE_NET = None
+
+
+def plate_net():
+    global PLATE_NET
+    if PLATE_NET is None:
+        try:
+            import warnings
+            warnings.filterwarnings("ignore")
+            from open_image_models import LicensePlateDetector
+            PLATE_NET = LicensePlateDetector(detection_model=PLATE_MODEL)
+        except Exception as e:  # no detector: the photo is marked "plates unknown", never guessed
+            log(f"plate detector unavailable: {e}")
+            PLATE_NET = False
+    return PLATE_NET
+
+
+def plates_on(img, box=None):
+    """Number plates on one car (its box, a little wider) or on the whole photo.
+    Returns boxes as fractions of the photo [x0, y0, x1, y1], [] if none, None if the detector isn't available.
+    Looking at the car alone, enlarged to the detector's size, finds plates too small to see in the whole photo."""
+    net = plate_net()
+    if not net:
+        return None
+    W, H = img.size
+    if box is None:
+        x0, y0, x1, y1 = 0, 0, W, H
+    else:
+        bx0, by0, bx1, by1 = box
+        px, py = (bx1 - bx0) * 0.08, (by1 - by0) * 0.08
+        x0, y0, x1, y1 = max(0, int(bx0 - px)), max(0, int(by0 - py)), min(W, int(bx1 + px)), min(H, int(by1 + py))
+    bgr = np.ascontiguousarray(np.asarray(img.crop((x0, y0, x1, y1)))[:, :, ::-1])
+    found = []
+    for r in net.predict(bgr):
+        if r.confidence < PLATE_CONF:
+            continue
+        b = r.bounding_box
+        found.append([round((x0 + b.x1) / W, 4), round((y0 + b.y1) / H, 4), round((x0 + b.x2) / W, 4), round((y0 + b.y2) / H, 4)])
+    return found
 
 
 # ---------- Claude ----------
@@ -275,7 +320,8 @@ def erase(img, vs, keep):
 def process(entry):
     code, plate, results = entry["code"], (entry.get("plate") or "").strip(), []
     if entry.get("removeOthers") is False:  # the driver chose to keep other cars: nothing to erase
-        return [{"code": code, "id": p["id"], "pid": p["pid"], "src": p["file"], "vehicles": None, "status": "ready", "erased": 0, "how": "driver kept other cars"} for p in entry["photos"]]
+        return [{"code": code, "id": p["id"], "pid": p["pid"], "src": p["file"], "vehicles": None, "status": "ready", "erased": 0, "how": "driver kept other cars",
+                 "plates": plates_on(ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB"))} for p in entry["photos"]]
     items = []
     for p in entry["photos"]:
         img = ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB")
@@ -311,7 +357,7 @@ def process(entry):
     for it in items:
         base = {"code": code, "id": it["id"], "pid": it["pid"], "src": it["file"], "vehicles": len(it["vs"]), "claude": USAGE.get((code, it["id"]))}
         if not it["vs"]:
-            results.append({**base, "status": "ready", "erased": 0, "how": "no vehicles"})
+            results.append({**base, "status": "ready", "erased": 0, "how": "no vehicles", "plates": plates_on(it["img"])})
             continue
         if it["keep"] is None:
             if not have_claude:  # no API key yet: leave the photo waiting for a later run, don't hold it back
@@ -323,8 +369,9 @@ def process(entry):
         img = erase(it["img"], it["vs"], it["keep"]) if n else it["img"]
         out = f"{WORK}/out/{code}/{it['id']}__{it['pid']}.jpg"
         img.save(out, "JPEG", quality=88)
-        results.append({**base, "status": "ready", "erased": n, "how": it["how"], "file": out})
-        log(f"{code} {it['id']}: kept {it['keep'] + 1} ({it['how']}), erased {n}")
+        pl = plates_on(img, it["vs"][it["keep"]]["box"])
+        results.append({**base, "status": "ready", "erased": n, "how": it["how"], "file": out, "plates": pl})
+        log(f"{code} {it['id']}: kept {it['keep'] + 1} ({it['how']}), erased {n}, plates found {'?' if pl is None else len(pl)}")
     return results
 
 
@@ -391,7 +438,8 @@ def process_drone(photos, plates):
             out_img.save(out, "JPEG", quality=88)
             results.append({**base, "code": pl["code"], "id": nid, "status": "ready", "filed": True,
                             "claude": base["claude"] if i == next(iter(found)) else None,
-                            "erased": len(vs) - 1 if erase_others else 0, "how": "drone, plate", "file": out})
+                            "erased": len(vs) - 1 if erase_others else 0, "how": "drone, plate", "file": out,
+                            "plates": plates_on(out_img, vs[i]["box"])})
             log(f"drone {p['id']}: filed under {pl['code']}, erased {len(vs) - 1 if erase_others else 0}")
     return results
 

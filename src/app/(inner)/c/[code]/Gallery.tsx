@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { makeClimbCard } from "@/lib/card";
 import { PHOTOGRAPHER_SHARE, PROCESSING_MINUTES, normalizeCode } from "@/lib/codes";
 import { track, uid } from "@/lib/beta";
-import { shareLink } from "@/lib/shareLink";
+import ShareSheet from "@/components/ShareSheet";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import PaySheet from "@/components/PaySheet";
 
@@ -35,7 +35,7 @@ export default function Gallery({ code: raw }: { code: string }) {
   // The album (bought photos kept across visits, once the driver agrees) and the share-link message.
   const [album, setAlbum] = useState<{ consent: boolean } | null>(null);
   const [albumBusy, setAlbumBusy] = useState(false);
-  const [shareMsg, setShareMsg] = useState<{ id: string; text: string } | null>(null);
+  const [sharing, setSharing] = useState<{ code: string; id: string } | null>(null);
 
   const load = useCallback(async () => {
     if (!code) return setG({ exists: false });
@@ -96,15 +96,11 @@ export default function Gallery({ code: raw }: { code: string }) {
     } else setError("Couldn't start your album. Please try again.");
   }
 
-  async function share(p: P) {
-    setShareMsg(null);
-    try {
-      const m = await shareLink(code, p.id);
-      if (m) setShareMsg({ id: p.id, text: m });
-    } catch (e) {
-      setShareMsg({ id: p.id, text: (e as Error).message });
-    }
+  function share(p: P) {
+    setSharing({ code: code, id: p.id });
+    track("share_opened", { code: code, photo: p.id });
   }
+
 
   useEffect(() => {
     load();
@@ -261,7 +257,6 @@ export default function Gallery({ code: raw }: { code: string }) {
                   <button className="btn-outline" onClick={() => share(p)}>
                     Share a link
                   </button>
-                  {shareMsg?.id === p.id && <p className="text-center text-[15px] text-stone">{shareMsg.text}</p>}
                   {(["face", "plate"] as PartName[])
                     .filter((part) => p.canShow?.[part])
                     .map((part) =>
@@ -370,6 +365,7 @@ export default function Gallery({ code: raw }: { code: string }) {
         </div>
       )}
 
+      {sharing && <ShareSheet code={sharing.code} id={sharing.id} onClose={() => setSharing(null)} />}
       {askFeedback && <FeedbackSheet title="How were your photos?" onClose={() => setAskFeedback(false)} />}
 
       {card && (

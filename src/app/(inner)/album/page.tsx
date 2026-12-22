@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { track, uid } from "@/lib/beta";
 import { dayLabel } from "@/lib/days";
-import { shareLink } from "@/lib/shareLink";
+import ShareSheet from "@/components/ShareSheet";
 
 type Photo = { code: string; id: string; climbOn: string };
 type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null };
@@ -14,7 +14,7 @@ type A = { consent: boolean; photos: Photo[]; bookings: Booking[] };
 function Album() {
   const [a, setA] = useState<A | null>(null);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ id: string; text: string } | null>(null);
+  const [sharing, setSharing] = useState<{ code: string; id: string } | null>(null);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
@@ -56,15 +56,11 @@ function Album() {
     load();
   }
 
-  async function share(p: Photo) {
-    setMsg(null);
-    try {
-      const m = await shareLink(p.code, p.id);
-      if (m) setMsg({ id: p.id, text: m });
-    } catch (e) {
-      setMsg({ id: p.id, text: (e as Error).message });
-    }
+  function share(p: Photo) {
+    setSharing({ code: p.code, id: p.id });
+    track("share_opened", { code: p.code, photo: p.id });
   }
+
 
   if (error) return <p className="text-[17px] text-alert">{error}</p>;
   if (!a) return <h1 className="display text-[34px] leading-none">Your album</h1>;
@@ -134,7 +130,6 @@ function Album() {
                           Download
                         </a>
                       </div>
-                      {msg?.id === p.id && <p className="mt-2 text-center text-[15px] text-stone">{msg.text}</p>}
                       <button className="link mt-2 text-[14px] text-stone" onClick={() => remove(p)}>
                         Remove from my album
                       </button>
@@ -145,6 +140,7 @@ function Album() {
           ))}
         </div>
       )}
+      {sharing && <ShareSheet code={sharing.code} id={sharing.id} onClose={() => setSharing(null)} />}
     </div>
   );
 }
