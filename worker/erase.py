@@ -5,8 +5,9 @@ For every photo waiting for a claim code:
   2. ask Claude which numbered vehicle is the customer's car: first by the number plate the driver gave,
      then, for angles where the plate can't be read, by comparing with the shots where it could,
   3. erase every other vehicle with LaMa (open source) and fill in the sand.
-     If the plate can't be read: again from large, sharp cut-outs of each plate; then by look; then by the colour and
-     model the driver typed, but only when exactly one car could fit.
+     The plates are first read on the runner itself from enlarged, sharp cut-outs (fast-plate-ocr, free); Claude is
+     asked only when that read can't decide. Then by look; then (switch MATCH_BY_DESCRIPTION) by the colour and
+     model the driver typed, but only when exactly one car could fit. If Claude can't be reached, that step is "couldn't tell".
 A photo where the customer's car can't be picked with confidence is held back, never shown.
 
 Reads  WORK/manifest.json (from pull.mjs)
@@ -177,7 +178,13 @@ def ask(content, key):
 
             CLIENT = Anthropic()
     t0 = time.time()
-    r = CLIENT.messages.create(model=MODEL, max_tokens=400, messages=[{"role": "user", "content": content}])
+    try:
+        r = CLIENT.messages.create(model=MODEL, max_tokens=400, messages=[{"role": "user", "content": content}])
+    except Exception as e:  # out of credit, rate limit, network: treated as "couldn't tell", never as a guess
+        log(f"  claude unavailable: {type(e).__name__}: {str(e)[:160]}")
+        with USAGE_LOCK:
+            USAGE.setdefault(key, {"model": MODEL, "calls": 0, "input_tokens": 0, "output_tokens": 0, "ms": 0})["errors"] = 1
+        return {}
     with USAGE_LOCK:
         u = USAGE.setdefault(key, {"model": MODEL, "calls": 0, "input_tokens": 0, "output_tokens": 0, "ms": 0})
         u["calls"] += 1
@@ -280,6 +287,74 @@ def plate_crops(img, vs):
         if crops:
             out.append((i, crops[:2]))
     return out
+
+
+# ---------- number plates read on the runner (no AI service, no cost) ----------
+# fast-plate-ocr (MIT), a small ONNX model trained on plates from many countries, reads each plate cut-out.
+OCR_MODEL = os.environ.get("OCR_MODEL", "cct-s-v2-global-model")
+OCR_MIN = float(os.environ.get("OCR_MIN", "0.6"))
+OCR_NET = None
+
+
+def ocr_net():
+    global OCR_NET
+    if OCR_NET is None:
+        try:
+            from fast_plate_ocr import LicensePlateRecognizer
+            OCR_NET = LicensePlateRecognizer(OCR_MODEL)
+        except Exception as e:  # no reader: this step is skipped, the others still run
+            log(f"plate reader unavailable: {e}")
+            OCR_NET = False
+    return OCR_NET
+
+
+def plate_parts(plate):
+    """'DUBAI A 47213' -> ('A', '47213'): the code and the digits, the parts printed large on a UAE plate."""
+    t = re.sub(r"[^A-Z0-9 ]", " ", str(plate or "").upper())
+    words = [w for w in t.split() if w not in {"DUBAI", "ABU", "DHABI", "AD", "SHARJAH", "AJMAN", "UAQ", "RAK", "FUJAIRAH", "UAE", "DXB", "SHJ"}]
+    digits = "".join(re.findall(r"\d+", " ".join(words)))
+    code = "".join(w for w in words if not w.isdigit() and not re.search(r"\d", w))
+    return code, digits
+
+
+def reads_of(img, vs):
+    """Every plate the detector finds on each vehicle, read from an enlarged, sharpened cut-out.
+    Returns {vehicle index: [(text, lowest character confidence)]}."""
+    net = ocr_net()
+    if not net:
+        return {}
+    out = {}
+    for i, crops in plate_crops(img, vs):
+        for c in crops:
+            g = np.asarray(c.convert("L"))[:, :, None]
+            try:
+                pr = net.run(g, return_confidence=True)[0]
+            except Exception as e:
+                log(f"  plate read failed: {e}")
+                continue
+            text = re.sub(r"[^A-Z0-9]", "", str(getattr(pr, "plate", "")).upper())
+            probs = getattr(pr, "char_probs", None)
+            conf = float(np.min(probs[: len(text)])) if probs is not None and len(text) else 0.0
+            out.setdefault(i, []).append((text, round(conf, 3)))
+    return out
+
+
+def by_plate_read(img, vs, plate):
+    """Keep the one vehicle whose plate reads as the driver's digits (and code, when it can be read), with every
+    character read confidently. Two vehicles that could carry those digits = no decision."""
+    code, digits = plate_parts(plate)
+    if len(digits) < 2:
+        return None, {}
+    reads = reads_of(img, vs)
+    hits = set()
+    for i, rs in reads.items():
+        for text, conf in rs:
+            d = "".join(re.findall(r"\d", text))
+            letters = re.sub(r"\d", "", text)
+            if digits in d and len(d) <= len(digits) + 1 and conf >= OCR_MIN and (not code or not letters or code in letters):
+                hits.add(i)
+    log(f"  plate read: {{{', '.join(f'{i + 1}: {rs}' for i, rs in reads.items())}}} -> {'car ' + str(next(iter(hits)) + 1) if len(hits) == 1 else 'no decision'}")
+    return (next(iter(hits)) if len(hits) == 1 else None), reads
 
 
 def by_plate_closeup(img, vs, plate, key):
@@ -408,25 +483,23 @@ def process(entry):
         log(f"{code} {p['id']}: {len(vs)} vehicles")
 
     have_claude = bool(os.environ.get("ANTHROPIC_API_KEY"))
-    # Pass 1: by plate (every photo's question at the same time).
+    # Pass 0: read the plates on the runner itself (enlarged, sharpened cut-outs; free and fast).
     for it in items:
         if len(it["vs"]) == 1:
             it["keep"], it["how"] = 0, "only vehicle"
-    ask_plate = [it for it in items if len(it["vs"]) > 1 and plate and have_claude]
+        elif plate:
+            k, it["reads"] = by_plate_read(it["img"], it["vs"], plate)
+            if k is not None:
+                it["keep"], it["how"] = k, "plate read"
+    # Pass 1: Claude by plate, where the read couldn't decide (every photo's question at the same time).
+    ask_plate = [it for it in items if it["keep"] is None and len(it["vs"]) > 1 and plate and have_claude]
     with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
         picks = list(ex.map(lambda it: by_plate(it["img"], it["vs"], plate, (code, it["id"])), ask_plate))
     for it, k in zip(ask_plate, picks):
         if k is not None:
             it["keep"], it["how"] = k, "plate"
-    # Pass 1b: the plate again, from large sharp cut-outs of each plate (only where pass 1 couldn't tell).
-    ask_close = [it for it in ask_plate if it["keep"] is None]
-    with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
-        picks = list(ex.map(lambda it: by_plate_closeup(it["img"], it["vs"], plate, (code, it["id"])), ask_close))
-    for it, k in zip(ask_close, picks):
-        if k is not None:
-            it["keep"], it["how"] = k, "plate close-up"
     # Learn the car from the shots where the plate matched (or, if none, from shots with only one vehicle).
-    refs = [crop(it["img"], it["vs"][it["keep"]]) for it in items if it["how"] in ("plate", "plate close-up")]
+    refs = [crop(it["img"], it["vs"][it["keep"]]) for it in items if it["how"] in ("plate read", "plate")]
     if not refs:
         refs = [crop(it["img"], it["vs"][it["keep"]]) for it in items if it["how"] == "only vehicle"]
     refs = sorted(refs, key=lambda r: -r.width * r.height)[:MAX_REFS]
@@ -439,7 +512,8 @@ def process(entry):
             it["keep"], it["how"] = k, "look"
     # Pass 3: the colour and model the driver typed, only when exactly one vehicle could be that car.
     colour, model = (entry.get("colour") or "").strip(), (entry.get("model") or "").strip()
-    ask_desc = [it for it in items if it["keep"] is None and len(it["vs"]) > 1 and colour and model and have_claude]
+    use_desc = os.environ.get("MATCH_BY_DESCRIPTION", "0") == "1"  # off until it has been measured
+    ask_desc = [it for it in items if use_desc and it["keep"] is None and len(it["vs"]) > 1 and colour and model and have_claude]
     with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
         picks = list(ex.map(lambda it: by_description(it["img"], it["vs"], colour, model, (code, it["id"])), ask_desc))
     for it, k in zip(ask_desc, picks):
@@ -448,7 +522,8 @@ def process(entry):
 
     os.makedirs(f"{WORK}/out/{code}", exist_ok=True)
     for it in items:
-        base = {"code": code, "id": it["id"], "pid": it["pid"], "src": it["file"], "vehicles": len(it["vs"]), "claude": USAGE.get((code, it["id"]))}
+        base = {"code": code, "id": it["id"], "pid": it["pid"], "src": it["file"], "vehicles": len(it["vs"]), "claude": USAGE.get((code, it["id"])),
+                "plates_read": sum(len(r) for r in (it.get("reads") or {}).values())}
         if not it["vs"]:
             results.append({**base, "status": "ready", "erased": 0, "how": "no vehicles", "plates": plates_on(it["img"])})
             continue
@@ -501,6 +576,27 @@ def by_plates(img, vs, plates, key):
     return found
 
 
+def drone_reads(img, vs, plates):
+    """Drone shots: read each vehicle's plate on the runner and file it under the one customer whose digits (and code)
+    it shows. A read that fits two customers is left out."""
+    reads = reads_of(img, vs)
+    found = {}
+    for i, rs in reads.items():
+        fits = set()
+        for text, conf in rs:
+            if conf < OCR_MIN:
+                continue
+            d, letters = "".join(re.findall(r"\d", text)), re.sub(r"\d", "", text)
+            for p in plates:
+                code, digits = plate_parts(p["plate"])
+                if len(digits) >= 2 and digits in d and len(d) <= len(digits) + 1 and (not code or not letters or code in letters):
+                    fits.add(p["code"])
+        if len(fits) == 1:
+            found[i] = next(p for p in plates if p["code"] in fits)
+    log(f"  drone plate read: {len(found)} of {len(vs)} vehicles placed")
+    return found
+
+
 def new_id():
     return "".join(np.random.choice(list("abcdefghijklmnopqrstuvwxyz0123456789"), 10))
 
@@ -515,7 +611,12 @@ def process_drone(photos, plates):
             continue
         img = ImageOps.exif_transpose(Image.open(p["file"])).convert("RGB")
         vs = vehicles(img)
-        found = by_plates(img, vs, plates, ("drone", p["id"])) if vs and plates else {}
+        found = drone_reads(img, vs, plates) if vs and plates else {}
+        if vs and plates and len(found) < len(vs):  # Claude for the vehicles the read couldn't place
+            more = by_plates(img, vs, plates, ("drone", p["id"]))
+            for i, pl in more.items():
+                if i not in found and pl["code"] not in {x["code"] for x in found.values()}:
+                    found[i] = pl
         base["claude"] = USAGE.get(("drone", p["id"]))
         base["vehicles"] = len(vs)
         if not found:
