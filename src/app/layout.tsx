@@ -20,8 +20,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-svh antialiased">
+        {/* Arabic is right to left: set the direction before the first paint, from the choice kept on the phone. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("ms_lang")==="ar"){document.documentElement.lang="ar";document.documentElement.dir="rtl"}}catch(e){}`,
+          }}
+        />
         <BetaTracker />
         {children}
       </body>

@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { isInternal, track, uid } from "@/lib/beta";
 import { addDays, dayLabel, dubaiToday, nextWeekendDays } from "@/lib/days";
 import { Alert, Page, Row, Section, Segmented } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null };
 const PARTS = ["Morning", "Afternoon", "Sunset"] as const;
 
 // Book a climb for a future day: weekends first, any day of the year. Photographers on duty can accept it ahead.
 function Book() {
+  const t = useT();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [day, setDay] = useState("");
   const [other, setOther] = useState("");
@@ -129,7 +131,7 @@ function Book() {
 
         {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
         <button className="ios-btn mt-8" disabled={busy || !date || !part || !colour.trim() || !model.trim()}>
-          {busy ? "Booking" : date && part ? `Book ${dayLabel(date, false)}, ${part.toLowerCase()}` : "Book this climb"}
+          {busy ? t("Booking") : date && part ? t(`Book ${dayLabel(date, false)}, ${part.toLowerCase()}`) : t("Book this climb")}
         </button>
       </form>
 
@@ -142,7 +144,7 @@ function Book() {
               sub={b.photographer ? `${b.photographer} accepted` : "Waiting for a photographer"}
               trailing={
                 <button type="button" className="ios-plain destructive small shrink-0" onClick={() => setCancelling(b)}>
-                  Cancel
+                  {t("Cancel")}
                 </button>
               }
             />

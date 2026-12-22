@@ -10,6 +10,7 @@ import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import DutyPanel, { type Req } from "@/components/DutyPanel";
 import { listPending, removePending, savePending, type Pending } from "@/lib/pendingUploads";
 import { Alert, FieldRow, Icons, Page, Row, Section } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 type Item = {
   id: string;
@@ -25,6 +26,7 @@ const MAX_BATCH = 30;
 const MAX_DRONE = 100;
 
 function Photographer() {
+  const t = useT();
   const [pid, setPid] = useState<string | null>(null); // null = loading, "" = not signed in
   const [pidInput, setPidInput] = useState("");
   const [pidError, setPidError] = useState("");
@@ -288,7 +290,7 @@ function Photographer() {
     return (
       <Page title="Photographer" back>
         <form onSubmit={signIn}>
-          <Section footer={pidError ? <span className="text-alert">{pidError}</span> : "The code you got when you signed up as a photographer."}>
+          <Section footer={pidError ? <span className="text-alert">{t(pidError)}</span> : "The code you got when you signed up as a photographer."}>
             <FieldRow
               label="Code"
               id="pid"
@@ -305,7 +307,7 @@ function Photographer() {
             />
           </Section>
           <button className="ios-btn mt-8" disabled={!pidInput.trim()}>
-            Continue
+            {t("Continue")}
           </button>
         </form>
         <Section>
@@ -335,7 +337,7 @@ function Photographer() {
             <Row
               icon={Icons.car}
               label={req ? `${req.colour} ${req.model}` : <span className="mono-code">{code}</span>}
-              sub={<>The driver of <span className="mono-code">{code}</span> has agreed to be photographed.</>}
+              sub={<>{t("The driver of")} <span className="mono-code">{code}</span> {t("has agreed to be photographed.")}</>}
             />
           )}
         </Section>
@@ -343,7 +345,7 @@ function Photographer() {
         {!allDone && (
           <Section>
             <label className={`ios-row tinted cursor-pointer ${processing > 0 || full ? "pointer-events-none opacity-40" : ""}`}>
-              <span className="ios-row-main">{processing > 0 ? "Adding photos…" : items.length ? "Add more photos" : "Choose photos"}</span>
+              <span className="ios-row-main">{processing > 0 ? t("Adding photos…") : items.length ? t("Add more photos") : t("Choose photos")}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -365,7 +367,7 @@ function Photographer() {
             {items.map((it) => (
               <figure key={it.id} className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={it.view} alt={drone ? "Drone shot" : `Photo for ${code}`} className="aspect-square w-full object-cover" />
+                <img src={it.view} alt={drone ? t("Drone shot") : t("Photo for {code}", { code })} className="aspect-square w-full object-cover" />
                 <figcaption className="t-caption absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/45 px-2 py-1 text-white">
                   <span>
                     {it.state === "ready" && "Ready"}
@@ -378,7 +380,7 @@ function Photographer() {
                   <button
                     className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center"
                     onClick={() => remove(it.id)}
-                    aria-label="Remove this photo"
+                    aria-label={t("Remove this photo")}
                   >
                     <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[15px] leading-none text-white">
                       ×
@@ -392,7 +394,7 @@ function Photographer() {
 
         {items.length > 0 && !allDone && (
           <button className="ios-btn mt-8" disabled={uploading || processing > 0} onClick={uploadAll}>
-            {uploading ? "Uploading…" : `Upload ${pending} ${pending === 1 ? "photo" : "photos"}`}
+            {uploading ? t("Uploading…") : t(`Upload ${pending} ${pending === 1 ? "photo" : "photos"}`)}
           </button>
         )}
 
@@ -407,24 +409,24 @@ function Photographer() {
             >
               <Row
                 icon={<span className="flex size-6 items-center justify-center rounded-full bg-[var(--ms-green)] text-white">{"\u2713"}</span>}
-                label={<span className="font-semibold">{doneCount} {doneCount === 1 ? "photo" : "photos"} {drone ? "uploaded" : `sent to ${code}`}</span>}
+                label={<span className="font-semibold">{t(`${doneCount} ${doneCount === 1 ? "photo" : "photos"} ${drone ? "uploaded" : `sent to ${code}`}`)}</span>}
               />
             </Section>
             {req ? (
               <button className="ios-btn mt-8" disabled={marking} onClick={markDone}>
-                {marking ? "Marking as done" : "Mark as done"}
+                {marking ? t("Marking as done") : t("Mark as done")}
               </button>
             ) : drone ? (
               <button className="ios-btn mt-8" onClick={nextCar}>
-                Done
+                {t("Done")}
               </button>
             ) : (
               <>
                 <Link href={`/c/${code}`} className="ios-btn mt-8">
-                  See the photos for {code}
+                  {t("See the photos for {code}", { code })}
                 </Link>
                 <button className="ios-plain block mt-1" onClick={nextCar}>
-                  Next car
+                  {t("Next car")}
                 </button>
               </>
             )}
@@ -439,7 +441,7 @@ function Photographer() {
   return (
     <Page title="Shoot" tabs="photographer">
       <p className="ios-intro t-sub mt-1 px-1 text-stone">
-        Photographer code <span className="mono-code text-char">{pid}</span>
+        {t("Photographer code")} <span className="mono-code text-char">{pid}</span>
       </p>
       {cutOff.length > 0 && cutGroup.length > 0 && (
         <Section
@@ -486,7 +488,7 @@ function Photographer() {
       <form onSubmit={checkCode}>
         <Section
           header="A driver at the booth?"
-          footer={codeMsg ? <span className="font-semibold text-alert">{codeMsg}</span> : "Only photograph a car whose driver shows you a code."}
+          footer={codeMsg ? <span className="font-semibold text-alert">{t(codeMsg)}</span> : "Only photograph a car whose driver shows you a code."}
         >
           <FieldRow
             label="Their code"
@@ -503,7 +505,7 @@ function Photographer() {
             }}
           />
           <button className="ios-row tinted" disabled={!codeInput.trim()}>
-            <span className={codeInput.trim() ? "" : "text-[var(--ms-label3)]"}>Check code</span>
+            <span className={codeInput.trim() ? "" : "text-[var(--ms-label3)]"}>{t("Check code")}</span>
           </button>
         </Section>
       </form>

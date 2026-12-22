@@ -3,9 +3,11 @@ import { useState } from "react";
 import { sendFeedback, track } from "@/lib/beta";
 import { WHO } from "@/lib/who";
 import { Row, Section, Segmented, Sheet } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 // Asked once: a driver after their photos first show, a photographer after their first upload.
 export default function FeedbackSheet({ onClose, title }: { onClose: () => void; title: string }) {
+  const t = useT();
   const [who, setWho] = useState<string | null>(null);
   const [fromDhafra, setFromDhafra] = useState<boolean | null>(null);
   const [rating, setRating] = useState<number | null>(null);
@@ -38,7 +40,7 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
   return (
     <Sheet title={sent ? "" : title} onClose={sent ? undefined : skip} closeLabel="Not now" privateData>
       {sent ? (
-        <p className="t-title2 py-12 text-center">Thank you</p>
+        <p className="t-title2 py-12 text-center">{t("Thank you")}</p>
       ) : (
         <>
           <Section header="Who are you?">
@@ -58,9 +60,9 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
           </Section>
           <Section header="How was it, from 1 to 5?">
             <div className="ios-seg-row">
-              <div className="ios-seg" role="group" aria-label="Rating">
+              <div className="ios-seg" role="group" aria-label={t("Rating")}>
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} type="button" aria-label={`Rating ${n}`} aria-pressed={rating === n} onClick={() => (setRating(n), track("tap", { label: `Rating ${n}`, el: "button" }))}>
+                  <button key={n} type="button" aria-label={t("Rating {n}", { n })} aria-pressed={rating === n} onClick={() => (setRating(n), track("tap", { label: `Rating ${n}`, el: "button" }))}>
                     {n}
                   </button>
                 ))}
@@ -77,15 +79,15 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
               />
             </div>
           </Section>
-          <Section header={<label htmlFor="fb-wrong">What went wrong?</label>}>
-            <textarea id="fb-wrong" className="ios-textarea" placeholder="Optional" value={wentWrong} onChange={(e) => setWentWrong(e.target.value)} />
+          <Section header={<label htmlFor="fb-wrong">{t("What went wrong?")}</label>}>
+            <textarea id="fb-wrong" className="ios-textarea" placeholder={t("Optional")} value={wentWrong} onChange={(e) => setWentWrong(e.target.value)} />
           </Section>
-          <Section header={<label htmlFor="fb-add">What would you add?</label>}>
-            <textarea id="fb-add" className="ios-textarea" placeholder="Optional" value={wouldAdd} onChange={(e) => setWouldAdd(e.target.value)} />
+          <Section header={<label htmlFor="fb-add">{t("What would you add?")}</label>}>
+            <textarea id="fb-add" className="ios-textarea" placeholder={t("Optional")} value={wouldAdd} onChange={(e) => setWouldAdd(e.target.value)} />
           </Section>
           {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
           <button className="ios-btn mt-8" disabled={busy || (!who && fromDhafra === null && !rating && !comeBack && !wentWrong.trim() && !wouldAdd.trim())} onClick={send}>
-            {busy ? "Sending" : "Send"}
+            {busy ? t("Sending") : t("Send")}
           </button>
         </>
       )}

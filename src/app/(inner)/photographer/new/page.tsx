@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { track } from "@/lib/beta";
 import { Page, Row, Section } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 function NewPhotographer() {
+  const t = useT();
   const [pid, setPid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +40,7 @@ function NewPhotographer() {
           <p className="t-sub mt-3 text-stone">Keep it. Your sales and earnings are tracked under this code.</p>
         </div>
         <Link href="/photographer" className="ios-btn mt-8">
-          Start shooting
+          {t("Start shooting")}
         </Link>
       </Page>
     );
@@ -50,7 +52,7 @@ function NewPhotographer() {
       </Section>
       {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
       <button className="ios-btn mt-8" disabled={busy} onClick={create}>
-        {busy ? "Creating your code" : "Get a photographer code"}
+        {busy ? t("Creating your code") : t("Get a photographer code")}
       </button>
     </Page>
   );

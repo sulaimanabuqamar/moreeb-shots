@@ -5,6 +5,7 @@ import { loadStripe, type Stripe, type StripeElements } from "@stripe/stripe-js"
 import { useEffect, useRef, useState } from "react";
 import { isInternal, track, uid } from "@/lib/beta";
 import { Row, Section, Sheet } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 type Props = { code: string; id: string; price: number; share: number; pk: string; onPaid: (inAlbum: boolean) => void; onClose: () => void };
 
@@ -14,6 +15,7 @@ const post = (body: object) =>
   );
 
 export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }: Props) {
+  const t = useT();
   const wallet = useRef<HTMLDivElement>(null);
   const cardBox = useRef<HTMLDivElement>(null);
   // Two separate Elements groups, so submitting Apple Pay never trips over an empty card form (and back).
@@ -114,21 +116,21 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
         <Row label="To the Al Dhafra photographer who shot it" detail={`AED ${share}`} />
       </Section>
       <div className="mt-6" ref={wallet} />
-      {walletReady === null && <p className="t-foot mt-2 text-center text-stone">Loading the payment…</p>}
+      {walletReady === null && <p className="t-foot mt-2 text-center text-stone">{t("Loading the payment…")}</p>}
       {walletReady && !showCard && (
         <button className="ios-plain block small" onClick={() => setShowCard(true)}>
-          Pay with a test card instead
+          {t("Pay with a test card instead")}
         </button>
       )}
       <div className={cardOpen ? "mt-6" : "hidden"}>
         <div ref={cardBox} />
-        <p className="t-foot mt-2 px-1 text-stone">Test card: 4242 4242 4242 4242, any future date, any 3 digits.</p>
+        <p className="t-foot mt-2 px-1 text-stone">{t("Test card: 4242 4242 4242 4242, any future date, any 3 digits.")}</p>
         <button className="ios-btn mt-5" disabled={busy} onClick={() => pay("card")}>
-          {busy ? "Paying…" : `Pay AED ${price} (test)`}
+          {busy ? t("Paying…") : t("Pay AED {price} (test)", { price })}
         </button>
       </div>
       {error && <p className="t-foot mt-3 px-1 font-semibold text-alert">{error}</p>}
-      <p className="t-foot mt-4 px-1 text-center text-stone">Stripe test mode: Apple Pay and cards are not charged.</p>
+      <p className="t-foot mt-4 px-1 text-center text-stone">{t("Stripe test mode: Apple Pay and cards are not charged.")}</p>
     </Sheet>
   );
 }

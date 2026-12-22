@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/beta";
 import { dayLabel } from "@/lib/days";
 import { FieldRow, Row, Section, Switch } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 export type Req = { code: string; colour: string; model: string; status?: string; created_at: string };
 type Booked = { id: number; climbOn: string; part: string; colour: string; model: string };
@@ -19,6 +20,7 @@ const post = (body: object) =>
 
 // Photographers at the booth: go on duty, see drivers asking from their cars, accept one, shoot, upload.
 export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r: Req) => void }) {
+  const t = useT();
   const [name, setName] = useState("");
   const [on, setOn] = useState(false);
   const [open, setOpen] = useState<Req[]>([]);
@@ -123,12 +125,12 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
           <FieldRow label="Your name" id="duty-name" placeholder="Hamdan" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} />
         )}
       </Section>
-      {msg && <p className="t-foot mt-3 px-4 font-semibold text-alert">{msg}</p>}
+      {msg && <p className="t-foot mt-3 px-4 font-semibold text-alert">{t(msg)}</p>}
 
       {sales && sales.count > 0 && (
         <Section footer={`You have earned AED ${sales.earned} from ${sales.count} ${sales.count === 1 ? "photo" : "photos"}. Test payments, no money moves.`}>
           {recentSale ? (
-            <Row label={<span className="font-semibold">Sold: a photo for <span className="whitespace-nowrap">{recentSale.code}</span>, AED {recentSale.share} to you.</span>} href="/ledger" />
+            <Row label={<span className="font-semibold">{t(`Sold: a photo for ${recentSale.code}, AED ${recentSale.share} to you.`).replace(/MS-/g, "MS\u2011")}</span>} href="/ledger" />
           ) : (
             <Row label="Earnings" detail={`AED ${sales.earned}`} href="/ledger" />
           )}
@@ -137,7 +139,7 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
 
       {mine.map((r, k) => (
         <Section key={r.code} header={k === 0 ? "Your drivers" : undefined} footer={r.status === "accepted" ? "Accepted. Find the car at the foot of the dune." : "Shooting."}>
-          <Row label={<span className="font-semibold">{r.colour} {r.model}</span>} sub={<>Code <span className="mono-code">{r.code}</span></>} />
+          <Row label={<span className="font-semibold">{r.colour} {r.model}</span>} sub={<>{t("Code")} <span className="mono-code">{r.code}</span></>} />
           {plates[r.code] && <Row label="Plate" detail={<span className="mono-code text-char">{plates[r.code]}</span>} />}
           {r.status === "accepted" && <Row label="Start shooting" tone="tinted" disabled={busy === r.code} onClick={() => shoot(r.code)} />}
           <Row label="Upload photos" tone="tinted" onClick={() => onUpload(r)} />
@@ -161,7 +163,7 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
               sub={`${b.colour} ${b.model}`}
               trailing={
                 <button type="button" className="ios-plain bold shrink-0" disabled={busy === `b${b.id}`} onClick={() => acceptBooking(b.id)}>
-                  Accept
+                  {t("Accept")}
                 </button>
               }
             />
@@ -175,10 +177,10 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
             <Row
               key={r.code}
               label={`${r.colour} ${r.model}`}
-              sub={<><span className="mono-code">{r.code}</span>, asked {ago(r.created_at)}</>}
+              sub={<><span className="mono-code">{r.code}</span>, {t(`asked ${ago(r.created_at)}`)}</>}
               trailing={
                 <button type="button" className="ios-plain bold shrink-0" disabled={busy === r.code} onClick={() => acceptReq(r.code)}>
-                  Accept
+                  {t("Accept")}
                 </button>
               }
             />

@@ -481,3 +481,9 @@ input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-
 .ios-date-empty::-webkit-datetime-edit { opacity: 0; }
 .ios-date-wrap { position: relative; flex: 1; display: flex; }
 .ios-date-hint { position: absolute; inset: 0; display: flex; align-items: center; color: var(--ms-label3, #8e8e93); pointer-events: none; font-size: 17px; }
+
+/* Arabic, right to left: chevrons point the other way. */
+[dir="rtl"] .ios-chevron,
+[dir="rtl"] .ios-back-chevron {
+  transform: scaleX(-1);
+}

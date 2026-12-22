@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { makeClimbCard } from "@/lib/card";
 import { Page } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 type Side = "driver" | "photographer";
 type Step = { side: Side; title: string; body: string; screen: React.ReactNode };
@@ -14,17 +15,22 @@ const PID = "P-4KQ7ZD";
 function Phone({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex min-h-[460px] w-full max-w-[300px] flex-col rounded-[36px] border-[6px] border-[var(--ms-fill2)] bg-[var(--ms-bg)] p-4">
-      <p className="t-foot text-center font-semibold">Moreeb Shots</p>
+      <p className="t-foot text-center font-semibold"><L s={"Moreeb Shots"} /></p>
       <div className="mt-4 flex flex-1 flex-col">{children}</div>
     </div>
   );
 }
-const H = ({ children }: { children: React.ReactNode }) => <p className="t-title2">{children}</p>;
+// Strings inside the drawn phones are translated where they are drawn.
+const L = ({ s }: { s: React.ReactNode }) => {
+  const t = useT();
+  return <>{typeof s === "string" ? t(s) : s}</>;
+};
+const H = ({ children }: { children: React.ReactNode }) => <p className="t-title2"><L s={children} /></p>;
 const Btn = ({ children, outline }: { children: React.ReactNode; outline?: boolean }) => (
   <div
     className={`flex h-11 items-center justify-center rounded-xl text-[14px] ${outline ? "text-tint" : "bg-tint font-semibold text-[var(--ms-on-tint)]"}`}
   >
-    {children}
+    <L s={children} />
   </div>
 );
 const Box = ({ on, children }: { on?: boolean; children: React.ReactNode }) => (
@@ -32,7 +38,7 @@ const Box = ({ on, children }: { on?: boolean; children: React.ReactNode }) => (
     <span className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border ${on ? "border-tint bg-tint text-white" : "border-char/30"}`}>
       {on && <span className="text-[10px] leading-none">✓</span>}
     </span>
-    <span>{children}</span>
+    <span><L s={children} /></span>
   </div>
 );
 const Field = ({ value }: { value: string }) => (
@@ -81,7 +87,7 @@ const STEPS: Step[] = [
         <div className="mt-4">
           <Box on>Remove other cars from my photos</Box>
         </div>
-        <p className="mt-3 text-[12px] text-stone">Your number plate</p>
+        <p className="mt-3 text-[12px] text-stone"><L s={"Your number plate"} /></p>
         <div className="mt-1">
           <Field value="DUBAI A 12345" />
         </div>
@@ -121,7 +127,7 @@ const STEPS: Step[] = [
           <H>Shoot</H>
           <span className="wide text-[11px] font-bold">{PID}</span>
         </div>
-        <p className="mt-5 text-[12px] text-stone">The driver&apos;s code</p>
+        <p className="mt-5 text-[12px] text-stone"><L s={"The driver's code"} /></p>
         <div className="mt-2">
           <Field value={CODE} />
         </div>
@@ -184,11 +190,11 @@ const STEPS: Step[] = [
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/demo/suv-preview.jpg" alt="Watermarked preview" className="rounded-xl opacity-60" />
         <div className="mt-auto rounded-2xl bg-cell p-4">
-          <p className="display text-[18px]">Buy this photo</p>
+          <p className="display text-[18px]"><L s={"Buy this photo"} /></p>
           <p className="mt-2 text-[12px] leading-snug">
             AED 25 for the full photo without a watermark. AED 20 goes to the young Al Dhafra photographer who shot it.
           </p>
-          <p className="mt-2 text-[11px] text-stone">This is a demo, so no money is charged.</p>
+          <p className="mt-2 text-[11px] text-stone"><L s={"This is a demo, so no money is charged."} /></p>
           <div className="mt-3">
             <Btn>Confirm demo purchase</Btn>
           </div>
@@ -213,7 +219,7 @@ const STEPS: Step[] = [
           <span className="wide text-[11px] font-bold">{PID}</span>
         </div>
         <p className="display mt-4 text-[38px] leading-none">AED 20</p>
-        <p className="mt-2 text-[11px] text-stone">These are demo figures. You keep 80% of AED 25 for every photo sold.</p>
+        <p className="mt-2 text-[11px] text-stone"><L s={"These are demo figures. You keep 80% of AED 25 for every photo sold."} /></p>
         <div className="mt-5 grid grid-cols-3 border-y border-line py-3 text-center">
           {[
             ["2", "Uploaded"],
@@ -242,6 +248,7 @@ const VIEWS: [string, Side | "both"][] = [
 ];
 
 export default function Demo() {
+  const t = useT();
   const [view, setView] = useState<Side | "both">("both");
   const steps = useMemo(() => STEPS.filter((s) => view === "both" || s.side === view), [view]);
   const [i, setI] = useState(0);
@@ -263,9 +270,9 @@ export default function Demo() {
 
   return (
     <Page title="How it works" back>
-      <p className="ios-intro t-sub mt-1 px-1 text-stone">This is a demo with sample photos. Nothing here is saved or counted.</p>
+      <p className="ios-intro t-sub mt-1 px-1 text-stone">{t("This is a demo with sample photos. Nothing here is saved or counted.")}</p>
 
-      <div className="ios-seg mt-5" role="tablist" aria-label="Whose view">
+      <div className="ios-seg mt-5" role="tablist" aria-label={t("Whose view")}>
         {VIEWS.map(([label, v]) => (
           <button
             key={v}
@@ -277,17 +284,17 @@ export default function Demo() {
               setI(0);
             }}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
 
       <div key={`${view}-${i}`} className="mt-6">
         <p className="t-foot px-1 text-stone">
-          Step {Math.min(i, steps.length - 1) + 1} of {steps.length}, {step.side === "driver" ? "driver" : "photographer"}
+          {t(`Step ${Math.min(i, steps.length - 1) + 1} of ${steps.length}, ${step.side === "driver" ? "driver" : "photographer"}`)}
         </p>
-        <h2 className="t-title3 mt-1 px-1">{step.title}</h2>
-        <p className="t-sub mt-2 px-1 text-stone">{step.body}</p>
+        <h2 className="t-title3 mt-1 px-1">{t(step.title)}</h2>
+        <p className="t-sub mt-2 px-1 text-stone">{t(step.body)}</p>
         <div className="mt-6">{step.screen}</div>
       </div>
 
@@ -296,15 +303,15 @@ export default function Demo() {
       <div className="ios-toolbar">
         <div className="mx-auto grid max-w-[640px] grid-cols-2 items-center gap-3 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <button className="ios-plain block" disabled={i === 0} onClick={() => go(i - 1)}>
-            Previous step
+            {t("Previous step")}
           </button>
           {i < steps.length - 1 ? (
             <button className="ios-btn" onClick={() => go(i + 1)}>
-              Next step
+              {t("Next step")}
             </button>
           ) : (
             <Link href="/" className="ios-btn">
-              Done
+              {t("Done")}
             </Link>
           )}
         </div>

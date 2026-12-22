@@ -1,4 +1,5 @@
 import { Page, Section } from "@/components/ios";
+import Tx from "@/components/Tx";
 
 export const metadata = { title: "Moreeb Shots privacy" };
 
@@ -100,12 +101,14 @@ const sections: [string, string[]][] = [
 export default function Privacy() {
   return (
     <Page title="Privacy" back>
-      <p className="ios-intro t-sub mt-1 px-1 text-stone">What happens to your photos, in plain words.</p>
+      <p className="ios-intro t-sub mt-1 px-1 text-stone">
+        <Tx s="What happens to your photos, in plain words." />
+      </p>
       {sections.map(([title, lines]) => (
         <Section key={title} header={title} prominent>
           {lines.map((l) => (
             <p key={l} className="ios-row t-sub block">
-              {l}
+              <Tx s={l} />
             </p>
           ))}
         </Section>

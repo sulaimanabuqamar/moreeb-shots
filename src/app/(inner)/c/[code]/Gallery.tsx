@@ -9,6 +9,7 @@ import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import PaySheet from "@/components/PaySheet";
 import { Page, Row, Section, Sheet } from "@/components/ios";
 import { heldNote } from "@/lib/readiness";
+import { useT } from "@/lib/i18n";
 
 type Pair = { face: boolean; plate: boolean };
 type P = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null; canShow?: Pair; shown?: Pair };
@@ -21,6 +22,7 @@ function hoursLeft(iso: string) {
 }
 
 export default function Gallery({ code: raw }: { code: string }) {
+  const t = useT();
   const code = normalizeCode(raw);
   const [g, setG] = useState<G | null>(null);
   const [buying, setBuying] = useState<P | null>(null);
@@ -193,10 +195,10 @@ export default function Gallery({ code: raw }: { code: string }) {
     return (
       <Page title="Code not found" back tabs="driver">
         <p className="ios-intro t-body mt-2 px-1">
-          There&apos;s no <span className="mono-code">{raw}</span>. Check the code on your phone and try again.
+          {t("There's no")} <span className="mono-code">{raw}</span>. {t("Check the code on your phone and try again.")}
         </p>
         <Link href="/driver" className="ios-btn mt-6">
-          Enter another code
+          {t("Enter another code")}
         </Link>
       </Page>
     );
@@ -224,10 +226,10 @@ export default function Gallery({ code: raw }: { code: string }) {
         </Section>
       ) : (
         <>
-          {(g.held ?? 0) > 0 && <p className="t-foot mt-3 px-4 text-stone">{heldNote(photos.length, g.held ?? 0)}</p>}
+          {(g.held ?? 0) > 0 && <p className="t-foot mt-3 px-4 text-stone">{t(heldNote(photos.length, g.held ?? 0))}</p>}
           {(g.waiting ?? 0) > 0 && (
             <p className="t-foot mt-3 px-4 text-stone">
-              {g.waiting} more {g.waiting === 1 ? "photo is" : "photos are"} being prepared. This takes about {PROCESSING_MINUTES} minutes.
+              {t(`${g.waiting} more ${g.waiting === 1 ? "photo is" : "photos are"} being prepared. This takes about ${PROCESSING_MINUTES} minutes.`)}
             </p>
           )}
           {photos.map((p) => (
@@ -235,21 +237,21 @@ export default function Gallery({ code: raw }: { code: string }) {
               key={p.id}
               footer={
                 !p.sold && p.deletesAt
-                  ? `${pay?.enabled ? "Test payment, no money moves." : "This is a demo price."} The photo is deleted in ${hoursLeft(p.deletesAt)} if nobody buys it.`
+                  ? `${pay?.enabled ? t("Test payment, no money moves.") : t("This is a demo price.")} ${t("The photo is deleted in {time} if nobody buys it.", { time: t(hoursLeft(p.deletesAt)) })}`
                   : undefined
               }
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src(p, p.sold ? "full" : "preview")}
-                alt="Your car on the dune"
+                alt={t("Your car on the dune")}
                 className={`block w-full bg-sand ${revealing?.id === p.id ? "cursor-crosshair outline-2 outline-tint" : ""}`}
                 onClick={(e) => tapPhoto(p, e)}
               />
               {revealing?.id === p.id && (
-                <Row label={`Tap your own ${revealing.part === "face" ? "face" : "number plate"} on the photo.`} trailing={<button className="ios-plain" onClick={() => setRevealing(null)}>Cancel</button>} />
+                <Row label={revealing.part === "face" ? "Tap your own face on the photo." : "Tap your own number plate on the photo."} trailing={<button className="ios-plain" onClick={() => setRevealing(null)}>{t("Cancel")}</button>} />
               )}
-              {revealMsg && revealing?.id === p.id && <Row label={<span className="text-alert">{revealMsg}</span>} />}
+              {revealMsg && revealing?.id === p.id && <Row label={<span className="text-alert">{t(revealMsg)}</span>} />}
               {p.sold ? (
                 <>
                   <Row label="Download photo" tone="tinted" href={`${src(p, "full")}&dl=1`} external onClick={() => track("photo_downloaded", { code, photo: p.id })} />
@@ -259,11 +261,11 @@ export default function Gallery({ code: raw }: { code: string }) {
                     .filter((part) => p.canShow?.[part])
                     .map((part) =>
                       p.shown?.[part] ? (
-                        <Row key={part} label={`Blur my ${part === "face" ? "face" : "plate"} again`} tone="tinted" onClick={() => reveal(p, part, false)} />
+                        <Row key={part} label={part === "face" ? "Blur my face again" : "Blur my plate again"} tone="tinted" onClick={() => reveal(p, part, false)} />
                       ) : (
                         <Row
                           key={part}
-                          label={`Show my ${part === "face" ? "face" : "plate"}`}
+                          label={part === "face" ? "Show my face" : "Show my plate"}
                           tone="tinted"
                           onClick={() => {
                             setRevealMsg("");
@@ -275,7 +277,7 @@ export default function Gallery({ code: raw }: { code: string }) {
                 </>
               ) : (
                 <Row
-                  label={<span className="font-semibold">Buy for AED {price}</span>}
+                  label={<span className="font-semibold">{t("Buy for AED {price}", { price })}</span>}
                   tone="tinted"
                   disabled={!pay}
                   onClick={() => (setBuying(p), track("buy_opened", { code, photo: p.id, test: !!pay?.enabled }))}
@@ -327,7 +329,7 @@ export default function Gallery({ code: raw }: { code: string }) {
             <Row label="To the Al Dhafra photographer who shot it" detail={`AED ${price * PHOTOGRAPHER_SHARE}`} />
           </Section>
           <button className="ios-btn mt-6" disabled={busy} onClick={confirmBuy}>
-            {busy ? "Confirming…" : "Confirm demo purchase"}
+            {busy ? t("Confirming…") : t("Confirm demo purchase")}
           </button>
         </Sheet>
       )}
@@ -338,10 +340,10 @@ export default function Gallery({ code: raw }: { code: string }) {
       {card && (
         <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-black p-6 pb-[max(24px,env(safe-area-inset-bottom))]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={card.url} alt="My climb card" className="max-h-[72svh] rounded-xl" />
+          <img src={card.url} alt={t("My climb card")} className="max-h-[72svh] rounded-xl" />
           <div className="grid w-full max-w-sm gap-1">
             <button className="ios-btn" onClick={shareCard}>
-              Share
+              {t("Share")}
             </button>
             <button
               className="ios-plain block text-white"
@@ -350,7 +352,7 @@ export default function Gallery({ code: raw }: { code: string }) {
                 setCard(null);
               }}
             >
-              Close
+              {t("Close")}
             </button>
           </div>
         </div>
