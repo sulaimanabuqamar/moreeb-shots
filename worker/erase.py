@@ -36,6 +36,7 @@ LAMA = os.environ.get("LAMA_MODEL", "models/big-lama.pt")
 MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5")
 VEHICLES = {3: "car", 4: "motorcycle", 6: "bus", 8: "truck"}  # COCO labels
 MIN_SCORE = 0.5
+LOW_SCORE = float(os.environ.get("LOW_SCORE", "0.2"))  # a weaker detection still counts when a number plate sits on it (toy cars)
 MAX_REFS = 3
 # LaMa runs on each erased region shrunk to at most this many pixels on its long side (CPU time grows with area:
 # 1024 took ~17 s per photo on the GitHub runner, 22 Dec). The fill is scaled back up and pasted inside the mask only.
@@ -82,8 +83,43 @@ def vehicles(img):
     for v in sorted(found, key=lambda v: -v["score"]):
         if all(iou(v["box"], k["box"]) < 0.7 for k in keep):
             keep.append(v)
+    # Second chance: a vehicle the detector was unsure of (toy cars, dust) counts if a number plate sits on it.
+    weak = [{"box": [float(v) for v in b], "mask": (m[0] > 0.5).numpy(), "score": float(s), "weak": True}
+            for b, l, s, m in zip(out["boxes"], out["labels"], out["scores"], out["masks"])
+            if int(l) in VEHICLES and LOW_SCORE <= float(s) < MIN_SCORE]
+    for v in sorted(weak, key=lambda v: -v["score"]):
+        if all(iou(v["box"], k["box"]) < 0.3 for k in keep):
+            W, H = img.size
+            on = [b for b in (plates_on(img, v["box"]) or [])
+                  if v["box"][0] <= (b[0] + b[2]) / 2 * W <= v["box"][2] and v["box"][1] <= (b[1] + b[3]) / 2 * H <= v["box"][3]]
+            if on:
+                keep.append(v)
     keep.sort(key=lambda v: (v["box"][0] + v["box"][2]) / 2)
     return keep
+
+
+def single_ok(img, vs, plate):
+    """One vehicle found. Keep it unless a plate says otherwise: its own plate read clearly as someone else's, or the
+    driver's plate read somewhere outside it (their car is in the photo but wasn't found)."""
+    code, digits = plate_parts(plate)
+    if len(digits) < 2:
+        return True, "only vehicle"
+    for text, conf in (reads_of(img, vs).get(0) or []):
+        d = "".join(re.findall(r"\d", text))
+        if conf >= OCR_MIN and len(d) >= 2 and digits not in d and d not in digits:
+            log(f"  only vehicle, but its plate reads {text} ({conf}) -> held")
+            return False, "plate says another car"
+    W, H = img.size
+    bx = vs[0]["box"]
+    outside = [b for b in (plates_on(img) or []) if not (bx[0] <= (b[0] + b[2]) / 2 * W <= bx[2] and bx[1] <= (b[1] + b[3]) / 2 * H <= bx[3])]
+    for b in outside[:3]:
+        pw, ph = (b[2] - b[0]) * W, (b[3] - b[1]) * H  # a box around the plate, about the size of the car it is on
+        ghost = [{"box": [max(0, b[0] * W - pw), max(0, b[1] * H - 2 * ph), min(W, b[2] * W + pw), min(H, b[3] * H + 2 * ph)], "mask": None}]
+        for text, conf in (reads_of(img, ghost).get(0) or []):
+            if digits in "".join(re.findall(r"\d", text)) and conf >= OCR_MIN:
+                log(f"  only vehicle, but the driver's plate {text} is elsewhere in the photo -> held")
+                return False, "driver's car not found"
+    return True, "only vehicle"
 
 
 def numbered(img, vs, max_side=1568):
@@ -296,13 +332,6 @@ def plate_crops(img, vs, variants=False):
         out.append((i, crops))
     return out
 
-
-def iou(a, b):
-    ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))
-    iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
-    inter = ix * iy
-    u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
-    return inter / u if u > 0 else 0.0
 
 
 # ---------- number plates read on the runner (no AI service, no cost) ----------
@@ -561,7 +590,9 @@ def process(entry):
     # Pass 0: read the plates on the runner itself (enlarged, sharpened cut-outs; free and fast).
     for it in items:
         if len(it["vs"]) == 1:
-            it["keep"], it["how"] = 0, "only vehicle"
+            ok, why = single_ok(it["img"], it["vs"], plate) if plate else (True, "only vehicle")
+            it["keep"], it["how"] = (0, why) if ok else (None, None)
+            it["held_why"] = None if ok else why
         elif plate:
             k, it["reads"] = by_plate_read(it["img"], it["vs"], plate)
             if k is not None:

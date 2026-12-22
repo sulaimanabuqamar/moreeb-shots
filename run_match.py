@@ -8,6 +8,8 @@ sys.path.insert(0, os.environ["REPO"] + "/worker")
 import erase as E
 from PIL import Image, ImageOps
 cases, mode, outp = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
+if mode == "old":
+    E.LOW_SCORE = 1.0  # the job as live on 22 Dec: no second-chance detection
 res = []
 for c in cases:
     img = ImageOps.exif_transpose(Image.open(c["file"])).convert("RGB")
@@ -16,7 +18,8 @@ for c in cases:
     t0 = time.time()
     keep, how, reads, cshares = None, None, {}, None
     if len(vs) == 1:
-        keep, how = 0, "only vehicle"
+        ok, why = E.single_ok(img, vs, c["plate"]) if mode == "new" else (True, "only vehicle")
+        keep, how = (0, why) if ok else (None, None)
     elif len(vs) > 1:
         if mode == "new":
             keep, reads = E.by_plate_read(img, vs, c["plate"])
@@ -38,7 +41,7 @@ for c in cases:
          "how": how, "result": "held" if keep is None else ("right" if hit else "WRONG"), "secs": round(time.time() - t0, 1),
          "plates_read": {str(i + 1): rs for i, rs in reads.items()}, "colour": cshares, "claude_calls": u.get("calls", 0), "claude_error": bool(u.get("errors")),
          "in": u.get("input_tokens", 0), "out": u.get("output_tokens", 0),
-         "boxes": [[round(x) for x in v["box"]] for v in vs]}
+         "boxes": [[round(x) for x in v["box"]] + (["weak"] if v.get("weak") else []) for v in vs]}
     print(json.dumps(r), flush=True)
     res.append(r)
 json.dump(res, open(outp, "w"), indent=1)
