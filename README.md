@@ -1,112 +1,91 @@
 # Moreeb Shots · لقطات مرعب
 
-Live: https://moreeb-shots.abuqamar.dev (also https://moreeb-shots.vercel.app)
+**Drivers at Tal Moreeb get a photo of their own climb. Young photographers from Al Dhafra get paid for taking it.**
 
-**Tatweer Hackathon Edition 2 (Al Dhafra) · Track 2: Community — "From visitors to opportunity"**
-Team Celestial · Sulaiman AbuQamar and Luna El Mabsout
+Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hackathon Edition 2 (Al Dhafra), Track 2: Community · Team Celestial: Sulaiman AbuQamar and Luna El Mabsout
 
-## Team Celestial
+## In one minute
 
-<table>
-<tr>
-<td align="center" width="200"><img src="docs/team/sulaiman.png" width="150" alt="Sulaiman AbuQamar"><br><b>Sulaiman AbuQamar</b><br>Team lead, built the app</td>
-<td align="center" width="200"><img src="docs/team/luna.png" width="150" alt="Luna El Mabsout"><br><b>Luna El Mabsout</b><br>User testing and outreach</td>
-</tr>
-</table>
+1. **The driver asks from the car.** They scan the QR code, type their plate, agree to be photographed (for everyone in the car) and get a code like `MS-7KQ2`. Then they tap "Request a photographer". No app to download.
+2. **A photographer at the foot of the dune accepts.** They see the car's colour and model, and the plate once they accept, so they find the right car.
+3. **They shoot the climb and upload from their phone.** Location data is stripped on the phone.
+4. **The app keeps only the driver's car.** It finds the car by its plate and erases every other car. If it can't prove which car is theirs, the photo is held back and the driver is told. It never guesses.
+5. **The driver buys the photo.** AED 25 a photo, AED 20 to the photographer. Payments run in Stripe **test mode**: no money moves.
+6. **They come back.** Photos stay in an album, and the driver can book their next climb for any day.
+
+<p>
+<img src="docs/deck/img/screen-request.png" width="200" alt="Driver: the code and the request for a photographer">
+<img src="docs/deck/img/screen-duty.png" width="200" alt="Photographer: on duty, drivers asking now">
+<img src="docs/deck/img/screen-ready.png" width="200" alt="Driver: each step, then the photos are ready">
+<img src="docs/deck/img/screen-album.png" width="200" alt="Driver: the album of past climbs">
+</p>
+
+| As shot | What the driver gets |
+|---|---|
+| <img src="docs/deck/img/before.jpg" width="400" alt="Two cars on the dune, as shot"> | <img src="docs/deck/img/after.jpg" width="400" alt="Only the driver's car, the other car erased"> |
+
+## Try it
+
+| Who | Page | What to do |
+|---|---|---|
+| Driver | `/driver/new` (the QR sign is at `/qr`) | Sign up, type a made-up plate, get a code, request a photographer |
+| Photographer | `/photographer/new` | Get a photographer code, go on duty, accept the request, upload a photo |
+| Anyone | `/demo` | A guided walkthrough with sample photos. Nothing is saved |
+| Anyone | `/privacy` | What is kept, for how long, and why, in plain words |
+
 
 ## Submission
 
 | | |
 |---|---|
-| Live app | https://moreeb-shots.abuqamar.dev (open it on a phone). Testers follow [the one-page guide](docs/tester-guide-driver.png). |
-| Demo video | [docs/demo.mp4](docs/demo.mp4), 2 min 3 s, the live app used by one person on one phone. How it was made: [docs/demo-video.md](docs/demo-video.md). |
-| Final video | [docs/demo-final.mp4](docs/demo-final.mp4), 1 min 13 s, narrated by the team: the story of one climb, then the request-a-photographer flow as two people, and drone shots. Credits: [docs/credits.md](docs/credits.md). |
-| Testing proof | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv): one row per tester outside the team, with no names, emails or plates. Rebuilt from the live database with `npm run proof`. |
-| What exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
+| Pitch deck | [docs/deck/deck.html](docs/deck/deck.html) (8 slides, works offline; open `present.html` to present) and [docs/deck.pdf](docs/deck.pdf) |
+| Videos | [docs/demo.mp4](docs/demo.mp4) and [docs/demo-final.mp4](docs/demo-final.mp4). How they were made: [docs/demo-video.md](docs/demo-video.md), credits: [docs/credits.md](docs/credits.md) |
+| Testing proof | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv): one row per tester outside the team, with no names, emails or plates. Rebuilt from the live database with `npm run proof` |
+| Tester guide | [docs/tester-guide-driver.png](docs/tester-guide-driver.png) |
+| What exists already | [docs/what-exists.md](docs/what-exists.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
-| Pitch deck | [docs/deck.pdf](docs/deck.pdf), 5 slides. Built from [docs/deck/deck.html](docs/deck/deck.html) with `node docs/deck/render.mjs`. |
-| How to run | [Run it](#run-it), below. |
 
-Young Al Dhafra photographers shoot visitors' cars climbing the dunes at Tal Moreeb (Liwa).
-The driver opts in **before** any photo is taken and gets a claim code. Later the visitor finds
-their photos by that code, buys them, and the photographer earns most of each sale.
-The visitor takes home a "My climb" story card; a local young person takes home income.
+## Privacy (UAE Decree-Law 34/2021 Art. 44; PDPL 45/2021)
 
-> Student demo. **Payments run in Stripe test mode: no money moves** (AED 25/photo, 80% to the photographer — demo figures). Apple Pay, Google Pay or a test card; the photo unlocks only after Stripe confirms the test payment (`src/app/api/pay`).
+- **Consent before any photo.** An upload to a code is refused unless that driver agreed first.
+- **Plates** are used only to recognise the driver's car. The plate is shown to the one photographer who accepted, kept in its own record and deleted after 3 days. Photos are found by code, never by plate.
+- **Location data removed** from every photo. Shared photos carry no code, name, location or plate (the driver can hide their plate).
+- **Private storage.** Full photos open only after a confirmed payment. Unbought photos are deleted after 24 hours.
+- **Sign-ups** (name, email, consent) are kept in the test database for the beta and never committed to this repository.
 
-## The flow
+## How the car is picked and the others erased (`worker/`, `.github/workflows/erase.yml`)
 
-| Who | Page | What happens |
-|---|---|---|
-| Anyone | `/` | Tal Moreeb, Liwa. Two choices: I'm a driver, I'm a photographer |
-| Driver | `/driver/new` (QR sign at `/qr`) | Number plate (only to recognise the car in the photos) + one consent checkbox (the driver agrees for everyone in the car) → claim code (e.g. `MS-7KQ2`), shown full screen to hold up or put on the windscreen |
-| Driver | `/driver` → `/c/MS-XXXX` | Enters the code → watermarked previews → "Buy" (mock) → full photo download + **My climb card** (1080×1920, shares to WhatsApp / Instagram stories) |
-| Photographer | `/photographer/new` | Gets an anonymous photographer code (`P-XXXXXX`). No name stored |
-| Photographer | `/photographer` | Enters their code → reads the driver's claim code (must have consent on record) → picks as many photos as they like (up to 30 per car) → uploads when they're done. The phone makes the watermarked preview and strips location data |
-| Photographer | `/ledger` | Photos uploaded, sold, AED earned (demo) |
-| Team | `/admin` | Beta-test admin behind a password: people, sessions, funnel, errors with the actions before them, feedback, consent changes, erase-job results and cost, CSV downloads with or without names |
-| Anyone | `/demo` | Guided walkthrough of both sides with sample photos. Static: nothing is saved or counted |
-| Anyone | `/privacy` | Everything above about consent, plates, names, GPS and deletion, in plain words |
+A watcher on GitHub Actions checks every few seconds for new photos. For each photo:
 
-## Privacy and legal design (UAE Decree-Law 34/2021 Art. 44; PDPL 45/2021)
+1. **Mask R-CNN** (torchvision, BSD-3) finds every vehicle and its outline. A weaker detection still counts when a number plate sits on it, which catches toy cars.
+2. **Plates are read on our own runner** from large, sharpened cut-outs (open-image-models plate detector, fast-plate-ocr, both MIT). A car is kept only if exactly one vehicle carries the driver's plate.
+3. When the plate can't be read, **Claude** (Anthropic API) is asked, first by plate, then by comparing with the driver's other shots. If Claude can't be reached, the photo is held.
+4. Every other vehicle and its shadow is erased with **LaMa** (Apache-2.0).
 
-- **Consent before capture.** No claim code → the photographer's page refuses the upload.
-- **No blur, by the owner's decision (9 Dec 2026).** The photos are for the driver, so faces and cars appear as taken. The driver agrees for themselves and everyone in their car before the photographer may upload. Earlier versions blurred faces and car windows on the phone; that was removed.
-- **Plates.** The driver's plate is stored to recognise their car in the photos and, when the driver asks for a photographer from the car, shown to the one photographer who accepts so they can find the car. It sits in its own record that the store deletes after 3 days. Photos are found by claim code only, never by plate.
-- **No names.** The consent record is the code and a timestamp. Photographers are anonymous codes (`P-XXXXXX`, code + timestamp only); an upload is refused unless both the photographer code and the claim code exist.
-- **EXIF/GPS removed.** Every photo is re-encoded through a canvas.
-- **Private storage.** Vercel Blob store with `private` access; every image is streamed through the API.
-  Full-resolution files are only served after the (demo) purchase.
-- **24-hour deletion.** Every photo is uploaded with a 1-day TTL, so the storage provider deletes it
-  automatically; the app hides unsold photos at 24 h. Bought photos are kept 7 days from upload.
+On 16 test photos the system had never seen (2 to 6 cars, openly licensed, made-up plates) it picked 5 cars right, none wrong, and held 11 back. The test set and runner are on the `match-test` branch.
 
-## The erase job: removing other cars (`worker/`, `.github/workflows/erase.yml`)
-
-Photos are processed a few minutes after upload. An hourly GitHub Actions schedule starts a watcher (`worker/poll.sh`) that runs about 85 minutes, so one is always running with the next queued. Every 20 s it asks the app (`/api/pending`, answered from the database, so the photo store is not touched when nothing is waiting). An upload sets the flag; when it is set the watcher runs one pass, then clears it (it proves itself with an HMAC of the photo-store token both sides already hold, so no extra secret). "Run workflow" by hand: empty = start a watcher now, or one claim code = process it once. Each pass:
-
-1. `pull.mjs` downloads the photos that have no `ready.json` / `held.json` yet, with the plate the driver gave (`plates/MS-XXXX.json`, deleted by the store after 3 days).
-2. `erase.py` finds every vehicle and its outline (Mask R-CNN, torchvision, BSD-3), numbers them on a copy, and asks **Claude** (Anthropic API) which one is the customer's car: first by the plate, then, for angles where the plate can't be read, by comparing with the shots where it matched. Every other vehicle, plus its shadow, is erased with **LaMa** (open source, Apache-2.0) and the sand is filled in. If the customer's car can't be picked, the photo is held back and never shown.
-**Drone shots.** A photographer can also upload shots without a code (`unsorted/P-XXXXXX/<id>/full.jpg`, 3-day TTL). Within minutes, Claude reads the plates in each shot against the plates of current codes; the shot is filed under every matching driver (other cars erased unless that driver kept them), and the original is deleted. Shots with no matching plate are deleted.
-
-3. `push.mjs` writes the new full photo and watermarked preview and marks the photo ready. The driver sees it from then on, for 24 hours unless bought.
-
-Secrets the Action needs: `BLOB_READ_WRITE_TOKEN`, `ANTHROPIC_API_KEY`. Run it by hand from the Actions tab ("Run workflow").
-
-## Stack
-
-Next.js 16 (App Router, TypeScript, Tailwind CSS 4) on Vercel · Vercel Blob (private store, TTL) ·
-`qrcode` · Archivo (Google Fonts, OFL).
-Codes, photos and plates are small objects in the private store (see `src/lib/codes.ts` for the layout). The beta test (sign-ups, events, errors, feedback) is recorded in a free Neon Postgres database (`src/lib/db.ts`); names and emails stay there, apart from photos and plates.
+**Drone shots** can be uploaded without a code: each one is filed under the driver whose plate is in it, and deleted if no plate matches.
 
 ## Run it
 
 ```bash
 npm install
-# .env.local needs BLOB_READ_WRITE_TOKEN (Vercel Blob store), DATABASE_URL (Neon) and ADMIN_PASSWORD (for /admin).
-# With the project linked, `npx vercel env pull .env.local` fetches them.
-npm run dev      # http://localhost:3000
-npm run proof    # rewrites docs/testing.md and docs/testing-anonymous.csv from the database
+# .env.local needs BLOB_READ_WRITE_TOKEN (Vercel Blob), DATABASE_URL (Neon), ADMIN_PASSWORD (/admin)
+# and Stripe test keys. With the project linked, `npx vercel env pull .env.local` fetches them.
+npm run dev          # http://localhost:3000
+npm test             # automatic tests: codes, test-mode payments, plate hiding, 24-hour expiry, ready and held counts
+npm run stage-check  # demo-day check of the live site, PASS or FAIL per step with times
+npm run proof        # rewrites docs/testing.md and docs/testing-anonymous.csv from the database
 ```
 
 Open any page with `?t=internal` once on a team phone so its activity is left out of the test results.
 
-## Image credit
+## Stack
 
-Home page photo: "A car kicks up sand in the desert" by Liwa Desert Safari Abu Dhabi
-([@liwadesertsafari](https://unsplash.com/@liwadesertsafari)) on
-[Unsplash](https://unsplash.com/photos/JyXDZIaXVes), used under the
-[Unsplash License](https://unsplash.com/license).
+Next.js 16 (App Router, TypeScript, Tailwind CSS 4) on Vercel · Vercel Blob (private) · Neon Postgres · Stripe (test mode) · GitHub Actions for the erase job · Archivo font (OFL, kept in the repo).
 
-Demo walkthrough (`/demo`) sample photos, both under the Unsplash License, resized for the web:
-- "white suv on brown sand" by Haris Khan on [Unsplash](https://unsplash.com/photos/o9w0oygbXEc)
-- "A car kicks up sand in a desert" by Abdul Haseeb M M on [Unsplash](https://unsplash.com/photos/oxrg3b981Q8)
+## Credits
 
-## AI tools used
+Home page photo: "A car kicks up sand in the desert" by Liwa Desert Safari Abu Dhabi ([@liwadesertsafari](https://unsplash.com/@liwadesertsafari)) on [Unsplash](https://unsplash.com/photos/JyXDZIaXVes), [Unsplash License](https://unsplash.com/license). Demo photos: "white suv on brown sand" by Haris Khan ([Unsplash](https://unsplash.com/photos/o9w0oygbXEc)) and "A car kicks up sand in a desert" by Abdul Haseeb M M ([Unsplash](https://unsplash.com/photos/oxrg3b981Q8)), Unsplash License.
 
-Claude (Anthropic) wrote and ran the code with the team. In the product, Mask R-CNN finds the vehicles, Claude Sonnet 5.5 picks the customer's car and LaMa erases the others. Details: [docs/ai-tools.md](docs/ai-tools.md).
-
-All code in this repository was written during the hackathon, starting 9 December 2026.
-
-## Submission material
-
-See [Submission](#submission) at the top.
+All code in this repository was written during the hackathon, from 9 December 2026. Claude (Anthropic) wrote and ran the code with the team; see [docs/ai-tools.md](docs/ai-tools.md).
