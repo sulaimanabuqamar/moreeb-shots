@@ -37,5 +37,7 @@ export async function GET(req: Request) {
       }),
   );
   const waiting = photos.filter((p) => !p.ready && !p.held && !sold.has(p.id)).length;
-  return json({ code, exists: true, priceAED: PRICE_AED, demo: true, choices, photos: visible, waiting });
+  // Held: the job couldn't find the driver's car in the photo. Never shown, but always counted, so the driver knows.
+  const held = photos.filter((p) => p.held && !p.ready && !sold.has(p.id) && now - p.uploadedAt.getTime() < UNSOLD_TTL_MS).length;
+  return json({ code, exists: true, priceAED: PRICE_AED, demo: true, choices, photos: visible, waiting, held });
 }

@@ -8,11 +8,12 @@ import ShareSheet from "@/components/ShareSheet";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import PaySheet from "@/components/PaySheet";
 import { Page, Row, Section, Sheet } from "@/components/ios";
+import { heldNote } from "@/lib/readiness";
 
 type Pair = { face: boolean; plate: boolean };
 type P = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null; canShow?: Pair; shown?: Pair };
 type PartName = keyof Pair;
-type G = { exists: boolean; code?: string; priceAED?: number; photos?: P[]; waiting?: number };
+type G = { exists: boolean; code?: string; priceAED?: number; photos?: P[]; waiting?: number; held?: number };
 
 function hoursLeft(iso: string) {
   const h = (new Date(iso).getTime() - Date.now()) / 3.6e6;
@@ -214,13 +215,16 @@ export default function Gallery({ code: raw }: { code: string }) {
           footer={
             g.waiting
               ? `Your ${g.waiting === 1 ? "photo is" : `${g.waiting} photos are`} being prepared. This takes about ${PROCESSING_MINUTES} minutes, and this page updates by itself.`
-              : `There are no photos yet. They show here about ${PROCESSING_MINUTES} minutes after the photographer uploads them, and this page updates by itself.`
+              : g.held
+                ? heldNote(0, g.held)
+                : `There are no photos yet. They show here about ${PROCESSING_MINUTES} minutes after the photographer uploads them, and this page updates by itself.`
           }
         >
           <Row label="Check again" tone="tinted" onClick={load} />
         </Section>
       ) : (
         <>
+          {(g.held ?? 0) > 0 && <p className="t-foot mt-3 px-4 text-stone">{heldNote(photos.length, g.held ?? 0)}</p>}
           {(g.waiting ?? 0) > 0 && (
             <p className="t-foot mt-3 px-4 text-stone">
               {g.waiting} more {g.waiting === 1 ? "photo is" : "photos are"} being prepared. This takes about {PROCESSING_MINUTES} minutes.

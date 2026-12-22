@@ -6,12 +6,13 @@ import { useEffect, useState } from "react";
 import { normalizeCode } from "@/lib/codes";
 import { track } from "@/lib/beta";
 import { FieldRow, Icons, Page, Row, Section } from "@/components/ios";
+import { readyTitle } from "@/lib/readiness";
 
 type Req = { code: string; colour: string; model: string; status: string; accepted_name: string | null; processed: boolean };
-type Gal = { exists: boolean; photos?: { sold: boolean }[]; waiting?: number };
+type Gal = { exists: boolean; photos?: { sold: boolean }[]; waiting?: number; held?: number };
 
-function requestLabel(r: Req) {
-  if (r.processed) return "Your photos are ready";
+function requestLabel(r: Req, gal: Gal | null) {
+  if (r.processed) return gal ? readyTitle(gal.photos?.length ?? 0, gal.held ?? 0) : "Removing other cars";
   if (r.status === "waiting") return "Waiting for a photographer";
   if (r.status === "accepted") return `${r.accepted_name ?? "A photographer"} accepted`;
   if (r.status === "shooting") return "Being photographed";
@@ -49,7 +50,7 @@ function Driver() {
   if (recent === null) return <Page title="Your climb" tabs="driver">{null}</Page>;
   const latest = recent[0];
   const shown = gal?.photos?.length ?? 0;
-  const photosDetail = !gal ? "" : shown ? `${shown} ${shown === 1 ? "photo" : "photos"}` : gal.waiting ? "Being prepared" : "None yet";
+  const photosDetail = !gal ? "" : shown ? `${shown} ${shown === 1 ? "photo" : "photos"}` : gal.waiting ? "Being prepared" : gal.held ? "Car not found" : "None yet";
 
   return (
     <Page title="Your climb" tabs="driver">
@@ -58,7 +59,7 @@ function Driver() {
           {req && (
             <Row
               icon={Icons.car}
-              label={requestLabel(req)}
+              label={requestLabel(req, gal)}
               sub={`${req.colour} ${req.model}`}
               href={`/driver/request?code=${req.code}`}
             />

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { normalizeCode } from "@/lib/codes";
 import { track } from "@/lib/beta";
 import { Page, Row, Section } from "@/components/ios";
+import { heldNote, readyTitle } from "@/lib/readiness";
 
 type R = {
   code: string; colour: string; model: string; status: string; created_at: string; accepted_name: string | null;
@@ -17,6 +18,8 @@ function RequestStatus() {
   const [code, setCode] = useState("");
   const [r, setR] = useState<R | null | undefined>(undefined);
   const [now, setNow] = useState(() => Date.now());
+  // Once the job has finished: how many photos are shown and how many were held back (car not found).
+  const [counts, setCounts] = useState<{ ready: number; held: number } | null>(null);
 
   useEffect(() => {
     const c = normalizeCode(new URLSearchParams(window.location.search).get("code") || "");
@@ -43,6 +46,20 @@ function RequestStatus() {
     };
   }, []);
 
+  const processed = !!r?.processed;
+  const uploaded = r?.photos ?? 0;
+  useEffect(() => {
+    if (!processed || !code) return;
+    let stop = false;
+    fetch(`/api/gallery?code=${code}`, { cache: "no-store" })
+      .then((x) => x.json())
+      .then((g) => !stop && setCounts({ ready: g.photos?.length ?? 0, held: g.held ?? 0 }))
+      .catch(() => {});
+    return () => {
+      stop = true;
+    };
+  }, [processed, uploaded, code]);
+
   if (r === undefined) return <Page title="Your photographer" back tabs="driver">{null}</Page>;
   if (!r)
     return (
@@ -54,14 +71,16 @@ function RequestStatus() {
       </Page>
     );
 
-  const ready = r.processed;
+  // Ready only once the counts are in, so the page never says "ready" about photos the driver can't see.
+  const ready = r.processed && !!counts && counts.ready > 0;
+  const noneFound = r.processed && !!counts && counts.ready === 0 && counts.held > 0;
   const steps: [string, boolean][] = [
     ["Waiting for a photographer", true],
     [r.accepted_name ? `${r.accepted_name} accepted` : "A photographer accepts", r.status !== "waiting"],
     ["Being photographed", ["shooting", "uploading", "done"].includes(r.status) || r.photos > 0],
     ["Photos uploading", r.status === "uploading" || r.status === "done" || r.photos > 0],
-    ["Removing other cars", r.status === "done" || ready],
-    ["Your photos are ready", ready],
+    ["Removing other cars", r.status === "done" || r.processed],
+    [counts && r.processed ? readyTitle(counts.ready, counts.held) : "Your photos are ready", ready || noneFound],
   ];
   const current = steps.map(([, d]) => d).lastIndexOf(true);
   const waitedTooLong = r.status === "waiting" && now - new Date(r.created_at).getTime() > NO_ANSWER_MS;
@@ -70,9 +89,11 @@ function RequestStatus() {
     ? "No photographer has accepted yet. Your request stays open, and this page updates when one does. You can also drive to the booth at the foot of the dune and show your code."
     : r.status === "accepted"
       ? `${r.accepted_name} will photograph your climb from the foot of the dune. Drive up when you are ready.`
-      : r.status === "done" && !ready
-        ? `${r.photos} ${r.photos === 1 ? "photo is" : "photos are"} being prepared. This takes about 2 minutes, and this page updates by itself.`
-        : "This page updates by itself.";
+      : r.processed && counts && counts.held > 0
+        ? heldNote(counts.ready, counts.held)
+        : r.status === "done" && !r.processed
+          ? `${r.photos} ${r.photos === 1 ? "photo is" : "photos are"} being prepared. This takes about 2 minutes, and this page updates by itself.`
+          : "This page updates by itself.";
 
   return (
     <Page title="Your photographer" back tabs="driver">
