@@ -3,7 +3,7 @@
 // No money moves. The server only unlocks the photo after Stripe confirms the test payment.
 import { loadStripe, type Stripe, type StripeElements } from "@stripe/stripe-js";
 import { useEffect, useRef, useState } from "react";
-import { track, uid } from "@/lib/beta";
+import { isInternal, track, uid } from "@/lib/beta";
 
 type Props = { code: string; id: string; price: number; share: number; pk: string; onPaid: (inAlbum: boolean) => void; onClose: () => void };
 
@@ -32,7 +32,7 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
     try {
       const sub = await elements.submit();
       if (sub.error) throw new Error(sub.error.message);
-      const intent = await post({ action: "intent", code, id });
+      const intent = await post({ action: "intent", code, id, team: isInternal() });
       if (!intent.ok || !intent.clientSecret) throw new Error(intent.error || "Couldn't start the payment. Please try again.");
       const r = await s.stripe.confirmPayment({
         elements,

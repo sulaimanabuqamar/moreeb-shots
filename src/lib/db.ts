@@ -66,6 +66,8 @@ const SCHEMA = [
     price_aed int not null, share_aed numeric not null, test boolean not null default true,
     at timestamptz not null default now())`,
   `create index if not exists ms_sales_pid_at on ms_sales (pid, at)`,
+  // A team test purchase (?t=internal), kept out of every count.
+  `alter table ms_sales add column if not exists internal boolean not null default false`,
   // Feedback, 22 Dec: "Would you come back to Tal Moreeb outside the festival to get photos like this?" yes / maybe / no.
   `alter table beta_feedback add column if not exists come_back text`,
   // The album: a driver's bought photos, kept together across visits once they agree (one tap, per account).

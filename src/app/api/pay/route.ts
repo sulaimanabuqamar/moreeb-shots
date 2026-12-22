@@ -7,7 +7,8 @@ import { json, listAll, photosFor, putOnce } from "@/lib/store";
 
 // Stripe TEST mode only (see src/lib/pay.ts). No money moves.
 // GET                                   is the test checkout on, and the publishable key
-// POST { action: "intent", code, id }   a PaymentIntent for one photo (AED price, card / Apple Pay / Google Pay)
+// POST { action: "intent", code, id, team }   a PaymentIntent for one photo (AED price, card / Apple Pay / Google Pay);
+//                                       team = a team test (?t=internal), kept out of every count
 // POST { action: "done", pi }           checks the PaymentIntent with Stripe, then unlocks the photo and records the sale
 export async function GET() {
   return json({ enabled: payTestMode, test: true, pk: publishableKey });
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
       currency: "aed",
       allowed_payment_method_types: ["card"],
       description: `Moreeb Shots photo for ${code} (test payment)`,
-      metadata: { app: "moreeb-shots", code, photo: id, pid: f.photo.pid },
+      metadata: { app: "moreeb-shots", code, photo: id, pid: f.photo.pid, team: b?.team === true ? "1" : "0" },
     });
     return json({ clientSecret: pi.client_secret });
   }
@@ -54,9 +55,11 @@ export async function POST(req: Request) {
     const f = await photoFor(code, id);
     if ("error" in f) return json({ error: f.error }, f.status);
     const share = PRICE_AED * PHOTOGRAPHER_SHARE;
+    const team = pi.metadata?.team === "1";
     if (!(await listAll(`sold/${code}/${id}__`)).length) {
       await putOnce(`sold/${code}/${id}__${f.photo.pid}.json`, {
         test: true,
+        team,
         stripe: pi.id,
         priceAED: PRICE_AED,
         photographerShareAED: share,
@@ -68,9 +71,9 @@ export async function POST(req: Request) {
     }
     await ensureSchema();
     await sql.query(
-      `insert into ms_sales (pi, code, photo, pid, price_aed, share_aed, test) values ($1, $2, $3, $4, $5, $6, true)
+      `insert into ms_sales (pi, code, photo, pid, price_aed, share_aed, test, internal) values ($1, $2, $3, $4, $5, $6, true, $7)
        on conflict (pi) do nothing`,
-      [pi.id, code, id, f.photo.pid, PRICE_AED, share],
+      [pi.id, code, id, f.photo.pid, PRICE_AED, share, team],
     );
     // If the buyer keeps an album, the photo goes in (and is kept while it's there).
     const inAlbum = await afterSale(UID_RE.test(String(b?.uid ?? "")) ? String(b.uid) : null, code, id).catch(() => false);
