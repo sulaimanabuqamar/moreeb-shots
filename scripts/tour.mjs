@@ -96,13 +96,13 @@ await step("upload", async () => {
 });
 const up = Date.now();
 await step("erase + ready", async () => {
-  await D.locator("a").filter({ hasText: "See your photos" }).waitFor({ timeout: 15 * 60 * 1000 });
+  await D.locator("a").filter({ hasText: rx("See your photos") }).waitFor({ timeout: 15 * 60 * 1000 });
   log("ready", Math.round((Date.now() - up) / 1000), "s after upload");
   await shot(D, "09-driver-ready");
 });
 await step("gallery", async () => {
-  await D.locator("a").filter({ hasText: "See your photos" }).click();
-  await D.locator('img[alt="Your car on the dune"]').first().waitFor();
+  await D.locator("a").filter({ hasText: rx("See your photos") }).click();
+  await D.locator(`img[alt="${tr("Your car on the dune")}"]`).first().waitFor();
   await shot(D, "10-gallery");
 });
 await step("feedback", async () => {
