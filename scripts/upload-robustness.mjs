@@ -85,8 +85,14 @@ await test("app closed during upload", async () => {
   await pick(["suv-madeup.jpg", "two-cars-madeup.jpg"]); await tapUpload(); await sleep(1200);
   await P.close(); P = await cP.newPage(); await P.goto(BASE + "/photographer", { waitUntil: "networkidle" });
   await sleep(3000); const after = await P.evaluate(() => document.body.innerText.slice(0, 500));
-  const g1 = await settle(code, 1);
-  return { code, ...g1, expected: 2, ok: g1.shown + g1.held === 2, note: "what reached the driver after the app was closed 1.2 s into the upload", reopened: after.replace(/\s+/g, " ").slice(0, 160) };
+  const offered = after.includes("Didn't finish uploading");
+  if (offered) {  // the app's own way back: send what didn't go
+    await btn(P, "Upload them now").click();
+    await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
+    await tapUpload(); await sent();
+  }
+  const g1 = await settle(code, 2);
+  return { code, offered, ...g1, expected: 2, ok: g1.shown + g1.held === 2, reopened: after.replace(/\s+/g, " ").slice(0, 200) };
 });
 await test("same photo sent twice", async () => {
   const { code } = await newDriver();
