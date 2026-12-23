@@ -18,7 +18,7 @@ const dark = process.env.DARK === "1";
 // THEME=dark | auto = the choice made on Home (default: none made, so the app must be light even with DARK=1, a phone in dark mode).
 // Every screenshot also checks that the page, its top bar and every frame drawn since it opened have the right colours.
 const THEME = process.env.THEME || "", WANT = THEME === "dark" || (THEME === "auto" && dark) ? "dark" : "light";
-const BG = { light: "rgb(242, 242, 247)", dark: "rgb(0, 0, 0)" }, BAR = { light: "#f2f2f7", dark: "#000000" };
+const BG = { light: "rgb(255, 255, 255)", dark: "rgb(28, 24, 20)" }, BAR = { light: "#ffffff", dark: "#1c1814" };
 const DEV = devices[process.env.DEVICE || "iPhone 15"];
 // ZOOM=1.5 = Safari's page zoom (aA menu, "larger text" for web pages): the page lays out in a viewport 1.5x narrower, drawn 1.5x bigger
 const Z = +(process.env.ZOOM || 1), ZV = Z === 1 ? {} : { viewport: { width: Math.round(DEV.viewport.width / Z), height: Math.round(DEV.viewport.height / Z) }, deviceScaleFactor: DEV.deviceScaleFactor * Z };
@@ -124,7 +124,7 @@ await step("feedback", async () => {
 await step("buy with test card", async () => {
   const g = await D.evaluate(async (c) => (await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json()), code);
   id = g.photos[0].id;
-  await btn(D, "Buy for AED").click();
+  await btn(D, "Buy this photo").click();
   await txt(D, "Test payment, no money moves.").waitFor();
   await sleep(4000);
   const sc = txt(D, "Pay with a test card instead"); if (await sc.count()) await sc.click();
@@ -159,7 +159,7 @@ await step("shared page", async () => {
   await shot(S, "17-shared-page");
 });
 await step("book", async () => {
-  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await txt(D, "Weekends").first().waitFor();
+  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await D.locator("button[aria-pressed]").first().waitFor();
   await D.locator("button[aria-pressed]").first().click();
   for (const [id, v] of [["#b-colour", "White"], ["#b-model", "Land Cruiser"]]) { const f = D.locator(id); if (await f.count() && !(await f.inputValue())) await f.fill(v); }
   await btn(D, "Sunset").click().catch(() => {});
@@ -179,7 +179,7 @@ await step("how it works", async () => { await D.goto(BASE + "/demo", { waitUnti
 await step("deck shots", async () => {
   await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await txt(P, "You are on duty").first().waitFor(); await P.evaluate(() => scrollTo(0, 0)); await shot(P, "deck-duty");
   await D.goto(BASE + "/album", { waitUntil: "networkidle" }); await D.getByText(/Climb on|صعود يوم/).first().waitFor(); await D.waitForFunction(() => [...document.images].every((i) => i.complete)); await shot(D, "deck-album");
-  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await txt(D, "Weekends").first().waitFor(); await D.locator("button[aria-pressed]").first().click(); await btn(D, "Sunset").click().catch(() => {}); await D.evaluate(() => scrollTo(0, 0)); await shot(D, "deck-book");
+  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await D.locator("button[aria-pressed]").first().waitFor(); await D.locator("button[aria-pressed]").first().click(); await btn(D, "Sunset").click().catch(() => {}); await D.evaluate(() => scrollTo(0, 0)); await shot(D, "deck-book");
 });
 if (false) await step("admin", async () => {
   const env = readFileSync(REPO + ".env.local", "utf8"); const pw = env.match(/^ADMIN_PASSWORD="?([^"\n]+)"?/m)[1];

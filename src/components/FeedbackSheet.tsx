@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { sendFeedback, track } from "@/lib/beta";
 import { WHO } from "@/lib/who";
-import { Row, Section, Segmented, Sheet } from "@/components/ios";
+import { Section, Segmented, Sheet } from "@/components/ios";
 import { useT } from "@/lib/i18n";
 
 // Asked once: a driver after their photos first show, a photographer after their first upload.
@@ -40,16 +40,20 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
   return (
     <Sheet title={sent ? "" : title} onClose={sent ? undefined : skip} closeLabel="Not now" privateData>
       {sent ? (
-        <p className="t-title2 py-12 text-center">{t("Thank you")}</p>
+        <p className="t-large py-12 text-center">{t("Thank you")}</p>
       ) : (
         <>
           <Section header="Who are you?">
-            {WHO.map((w) => (
-              <Row key={w} label={w} pressed={who === w} checked={who === w} onClick={() => (setWho(w), track("tap", { label: `Who: ${w}`, el: "button" }))} />
-            ))}
+            <div className="grid gap-2.5 pt-1">
+              {WHO.map((w) => (
+                <button key={w} type="button" className="ios-choice" aria-pressed={who === w} onClick={() => (setWho(w), track("tap", { label: `Who: ${w}`, el: "button" }))}>
+                  {t(w)}
+                </button>
+              ))}
+            </div>
           </Section>
           <Section header="Are you from Al Dhafra?">
-            <div className="ios-seg-row">
+            <div className="pt-1">
               <Segmented
                 label="Are you from Al Dhafra?"
                 options={[[true, "Yes"], [false, "No"]]}
@@ -59,10 +63,10 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
             </div>
           </Section>
           <Section header="How was it, from 1 to 5?">
-            <div className="ios-seg-row">
+            <div className="pt-1">
               <div className="ios-seg" role="group" aria-label={t("Rating")}>
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} type="button" aria-label={t("Rating {n}", { n })} aria-pressed={rating === n} onClick={() => (setRating(n), track("tap", { label: `Rating ${n}`, el: "button" }))}>
+                  <button key={n} type="button" className="ios-choice" aria-label={t("Rating {n}", { n })} aria-pressed={rating === n} onClick={() => (setRating(n), track("tap", { label: `Rating ${n}`, el: "button" }))}>
                     {n}
                   </button>
                 ))}
@@ -70,7 +74,7 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
             </div>
           </Section>
           <Section header="Would you come back to Tal Moreeb outside the festival to get photos like this?">
-            <div className="ios-seg-row">
+            <div className="pt-1">
               <Segmented
                 label="Would you come back"
                 options={[["yes", "Yes"], ["maybe", "Maybe"], ["no", "No"]]}
@@ -85,7 +89,7 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
           <Section header={<label htmlFor="fb-add">{t("What would you add?")}</label>}>
             <textarea id="fb-add" className="ios-textarea" placeholder={t("Optional")} value={wouldAdd} onChange={(e) => setWouldAdd(e.target.value)} />
           </Section>
-          {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
+          {error && <p className="t-foot mt-3 text-alert">{error}</p>}
           <button className="ios-btn mt-8" disabled={busy || (!who && fromDhafra === null && !rating && !comeBack && !wentWrong.trim() && !wouldAdd.trim())} onClick={send}>
             {busy ? t("Sending") : t("Send")}
           </button>

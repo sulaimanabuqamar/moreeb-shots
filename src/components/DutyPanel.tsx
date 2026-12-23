@@ -125,7 +125,7 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
           <FieldRow label="Your name" id="duty-name" placeholder="Hamdan" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} />
         )}
       </Section>
-      {msg && <p className="t-foot mt-3 px-4 font-semibold text-alert">{t(msg)}</p>}
+      {msg && <p className="t-foot mt-3 font-semibold text-alert">{t(msg)}</p>}
 
       {sales && sales.count > 0 && (
         <Section footer={`You have earned AED ${sales.earned} from ${sales.count} ${sales.count === 1 ? "photo" : "photos"}. Test payments, no money moves.`}>
@@ -138,16 +138,29 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
       )}
 
       {mine.map((r, k) => (
-        <Section key={r.code} header={k === 0 ? "Your drivers" : undefined} footer={r.status === "accepted" ? "Accepted. Find the car at the foot of the dune." : "Shooting."}>
-          <Row label={<span className="font-semibold">{r.colour} {r.model}</span>} sub={<>{t("Code")} <span className="mono-code">{r.code}</span></>} />
-          {plates[r.code] && <Row label="Plate" detail={<span className="mono-code text-char">{plates[r.code]}</span>} />}
-          {r.status === "accepted" && <Row label="Start shooting" tone="tinted" disabled={busy === r.code} onClick={() => shoot(r.code)} />}
-          <Row label="Upload photos" tone="tinted" onClick={() => onUpload(r)} />
+        <Section key={r.code} prominent header={k === 0 ? "Your drivers" : undefined} footer={r.status === "accepted" ? "Accepted. Find the car at the foot of the dune." : "Shooting."}>
+          <Row label={<span className="font-semibold">{r.colour} {r.model}</span>} sub={<>{t("Code")} <span className="font-semibold">{r.code}</span></>} />
+          {plates[r.code] && (
+            <div className="border-b border-line py-3">
+              <p className="t-foot text-stone">{t("Plate")}</p>
+              <p className="mono-code text-[26px] leading-8 text-char">{plates[r.code]}</p>
+            </div>
+          )}
+          <div className={`mt-4 grid gap-2.5 ${r.status === "accepted" ? "grid-cols-2" : ""}`}>
+            {r.status === "accepted" && (
+              <button type="button" className="btn-outline" disabled={busy === r.code} onClick={() => shoot(r.code)}>
+                {t("Start shooting")}
+              </button>
+            )}
+            <button type="button" className="ios-btn" onClick={() => onUpload(r)}>
+              {t("Upload photos")}
+            </button>
+          </div>
         </Section>
       ))}
 
       {booked.mine.length > 0 && (
-        <Section header="Your booked climbs">
+        <Section prominent header="Your booked climbs">
           {booked.mine.map((b) => (
             <Row key={b.id} label={`${dayLabel(b.climbOn, false)}, ${b.part.toLowerCase()}`} sub={`${b.colour} ${b.model}`} />
           ))}
@@ -155,14 +168,14 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
       )}
 
       {on && booked.open.length > 0 && (
-        <Section header="Climbs booked ahead">
+        <Section prominent header="Climbs booked ahead">
           {booked.open.map((b) => (
             <Row
               key={b.id}
               label={`${dayLabel(b.climbOn, false)}, ${b.part.toLowerCase()}`}
               sub={`${b.colour} ${b.model}`}
               trailing={
-                <button type="button" className="ios-plain bold shrink-0" disabled={busy === `b${b.id}`} onClick={() => acceptBooking(b.id)}>
+                <button type="button" className="ios-btn compact shrink-0" disabled={busy === `b${b.id}`} onClick={() => acceptBooking(b.id)}>
                   {t("Accept")}
                 </button>
               }
@@ -172,14 +185,14 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
       )}
 
       {on && (
-        <Section header="Drivers asking now" footer={open.length === 0 ? "Nobody is asking right now. This list updates by itself." : undefined}>
+        <Section prominent header="Drivers asking now" footer={open.length === 0 ? "Nobody is asking right now. This list updates by itself." : undefined}>
           {open.length > 0 && open.map((r) => (
             <Row
               key={r.code}
-              label={`${r.colour} ${r.model}`}
+              label={<span className="font-semibold">{r.colour} {r.model}</span>}
               sub={<><span className="mono-code">{r.code}</span>, {t(`asked ${ago(r.created_at)}`)}</>}
               trailing={
-                <button type="button" className="ios-plain bold shrink-0" disabled={busy === r.code} onClick={() => acceptReq(r.code)}>
+                <button type="button" className="ios-btn compact shrink-0" disabled={busy === r.code} onClick={() => acceptReq(r.code)}>
                   {t("Accept")}
                 </button>
               }

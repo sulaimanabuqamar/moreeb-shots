@@ -9,6 +9,7 @@ const sections: [string, string[]][] = [
     [
       "No one photographs your car until you agree and get a code.",
       "Photographers can only upload photos to a code that has your consent behind it. Without a code, uploads are refused.",
+      "You agree to two things, one at a time: how we use your data when you sign up, and being photographed when you get a code.",
     ],
   ],
   [
@@ -49,6 +50,7 @@ const sections: [string, string[]][] = [
     "While we test",
     [
       "Moreeb Shots is being tested with a small group. Before you use it, as a driver or a photographer, we ask for your name and email.",
+      "When you sign up you agree to this: while the test runs, Moreeb Shots records your name, your email, how you use the app and any errors, to run the test.",
       "We also record how the app is used: which screens you open and for how long, what you tap, codes created, uploads, processing results, demo purchases, errors and any feedback you send. With it we keep your country and region, your type of device, its system and browser, and the app version. We never keep your IP address.",
       "Your name and email are kept apart from your photos and your plate. They never appear in the app, in photos or in galleries. Only the Moreeb Shots team can see this information, behind a password, and it is used only to run the test.",
       "Inside the app you are still known by your code only.",
@@ -101,13 +103,13 @@ const sections: [string, string[]][] = [
 export default function Privacy() {
   return (
     <Page title="Privacy" back>
-      <p className="ios-intro t-sub mt-1 px-1 text-stone">
+      <p className="ios-intro t-sub text-stone">
         <Tx s="What happens to your photos, in plain words." />
       </p>
       {sections.map(([title, lines]) => (
         <Section key={title} header={title} prominent>
           {lines.map((l) => (
-            <p key={l} className="ios-row t-sub block">
+            <p key={l} className="t-sub mt-2">
               <Tx s={l} />
             </p>
           ))}

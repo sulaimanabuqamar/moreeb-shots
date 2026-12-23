@@ -10,5 +10,5 @@ export function heldNote(ready: number, held: number): string {
   if (held <= 0) return "";
   const n = `${held} ${held === 1 ? "photo" : "photos"}`;
   if (ready > 0) return `We couldn't find your car in ${n}, so ${held === 1 ? "it isn't" : "they aren't"} shown.`;
-  return `We couldn't find your car in ${n}, so none are shown. Ask the photographer for another shot with your number plate in view.`;
+  return `We couldn't find your car in ${n}, so none are shown. Ask for another shot with your plate in view.`;
 }

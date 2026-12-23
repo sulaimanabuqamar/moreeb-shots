@@ -3,7 +3,7 @@ import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { useState } from "react";
 import { track } from "@/lib/beta";
-import { Page, Row, Section } from "@/components/ios";
+import { Page } from "@/components/ios";
 import { useT } from "@/lib/i18n";
 
 function NewPhotographer() {
@@ -33,12 +33,9 @@ function NewPhotographer() {
 
   if (pid)
     return (
-      <Page title="Your code" back>
-        <div className="ios-group mt-2 px-4 py-5 text-center">
-          <p className="t-foot text-stone">Your photographer code</p>
-          <p className="mono-code mt-2 text-[48px] leading-none font-bold">{pid}</p>
-          <p className="t-sub mt-3 text-stone">Keep it. Your sales and earnings are tracked under this code.</p>
-        </div>
+      <Page title="Your photographer code" back>
+        <p className="mono-code mt-3 text-[min(52px,13vw)] leading-none">{pid}</p>
+        <p className="t-sub mt-3 text-stone">{t("Keep it. Your sales and earnings are tracked under this code.")}</p>
         <Link href="/photographer" className="ios-btn mt-8">
           {t("Start shooting")}
         </Link>
@@ -47,10 +44,8 @@ function NewPhotographer() {
 
   return (
     <Page title="Become a photographer" back>
-      <Section footer="Drivers buy their photos, and you keep 80% of every sale.">
-        <Row label="You shoot cars on the dune." />
-      </Section>
-      {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
+      <p className="t-body mt-1 text-stone">{t("You shoot cars on the dune. Drivers buy their photos, and you keep 80% of every sale.")}</p>
+      {error && <p className="t-foot mt-3 text-alert">{t(error)}</p>}
       <button className="ios-btn mt-8" disabled={busy} onClick={create}>
         {busy ? t("Creating your code") : t("Get a photographer code")}
       </button>

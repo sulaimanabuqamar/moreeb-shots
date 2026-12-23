@@ -118,7 +118,7 @@ await line("Payment sheet, Stripe test mode", async () => {
   try { await D.getByText("How were your photos?").waitFor({ timeout: 9000 }); await sleep(800); await btn(D, "Not now").click(); await sleep(700); } catch {}
   const pay = await D.evaluate(async () => (await (await fetch("/api/pay", { cache: "no-store" })).json()));
   if (!pay.enabled || !pay.test) throw new Error(`pay enabled=${pay.enabled} test=${pay.test}`);
-  await btn(D, "Buy for AED").click();
+  await btn(D, "Buy this photo").click();
   await D.getByText("Test payment, no money moves.", { exact: true }).waitFor({ timeout: 15000 });
   await sleep(3000);
   const sc = D.getByText("Pay with a test card instead");

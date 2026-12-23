@@ -3,13 +3,13 @@ import BetaGate from "@/components/BetaGate";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isInternal, track, uid } from "@/lib/beta";
 import { addDays, dayLabel, dubaiToday, nextWeekendDays } from "@/lib/days";
-import { Alert, Page, Row, Section, Segmented } from "@/components/ios";
+import { Alert, DoneMark, FieldRow, Page, Row, Section, Segmented } from "@/components/ios";
 import { useT } from "@/lib/i18n";
 
 type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null };
 const PARTS = ["Morning", "Afternoon", "Sunset"] as const;
 
-// Book a climb for a future day: weekends first, any day of the year. Photographers on duty can accept it ahead.
+// Book a climb for a future day: the next 4 weekends, or any other day. Photographers on duty can accept it ahead.
 function Book() {
   const t = useT();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
@@ -22,7 +22,7 @@ function Book() {
   const [error, setError] = useState("");
   const [done, setDone] = useState<Booking | null>(null);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
-  const weekends = useMemo(() => nextWeekendDays(6), []);
+  const weekends = useMemo(() => nextWeekendDays(4), []);
 
   const load = useCallback(async () => {
     const j = await fetch(`/api/book?uid=${uid()}`, { cache: "no-store" }).then((r) => r.json()).catch(() => null);
@@ -72,71 +72,58 @@ function Book() {
   }
 
   return (
-    <Page title="Book a climb" tabs="driver">
-      <p className="ios-intro t-sub mt-1 px-1 text-stone">Tal Moreeb is there all year. Pick a day and a photographer will be waiting at the foot of the dune.</p>
-
+    <Page title="Book your next climb" tabs="driver">
       {done && (
-        <Section footer="Photographers on duty can see it now. On the day, get your code and tap Request a photographer as usual.">
-          <Row
-            icon={<span className="flex size-6 items-center justify-center rounded-full bg-[var(--ms-green)] text-white">{"\u2713"}</span>}
-            label={`Booked: ${dayLabel(done.climbOn)}, ${done.part.toLowerCase()}`}
-          />
+        <Section footer="Photographers can see it now. On the day, get your code and tap Request a photographer.">
+          <Row icon={<DoneMark />} label={`Booked: ${dayLabel(done.climbOn)}, ${done.part.toLowerCase()}`} />
         </Section>
       )}
 
-      <form onSubmit={submit}>
-        <Section header="Weekends">
+      <form onSubmit={submit} className="mt-3.5">
+        <div className="grid grid-cols-2 gap-2.5" role="group" aria-label={t("Weekends")}>
           {weekends.map((d) => (
-            <Row
+            <button
               key={d}
-              label={dayLabel(d, false)}
-              pressed={day === d && !other}
-              checked={day === d && !other}
+              type="button"
+              className="ios-choice"
+              aria-pressed={day === d && !other}
               onClick={() => (setDay(d), setOther(""), track("tap", { label: "Book: weekend day", el: "button" }))}
-            />
+            >
+              {t(dayLabel(d, false))}
+            </button>
           ))}
-          <label htmlFor="other-day" className="ios-row">
-            <span className="ios-field-label">{t("Another day")}</span>
-            <span className="ios-date-wrap">
-              <input
-                id="other-day"
-                type="date"
-                className={other ? "ios-input" : "ios-input ios-date-empty"}
-                min={addDays(dubaiToday(), 1)}
-                max={addDays(dubaiToday(), 180)}
-                value={other}
-                onChange={(e) => setOther(e.target.value)}
-              />
-              {!other && <span className="ios-date-hint">{t("Pick a date")}</span>}
-            </span>
+          <label htmlFor="other-day" className={`ios-choice ios-date col-span-2 ${other ? "picked" : ""}`}>
+            <span>{other ? t(dayLabel(other, false)) : t("Another day")}</span>
+            <input
+              id="other-day"
+              type="date"
+              aria-label={t("Another day")}
+              min={addDays(dubaiToday(), 1)}
+              max={addDays(dubaiToday(), 180)}
+              value={other}
+              onChange={(e) => setOther(e.target.value)}
+            />
           </label>
-        </Section>
+        </div>
 
-        <Section header="Time of day">
-          <div className="ios-seg-row">
-            <Segmented label="Time of day" options={PARTS.map((p) => [p, p] as [(typeof PARTS)[number], string])} value={part} onChange={setPart} />
-          </div>
-        </Section>
+        <div className="mt-6">
+          <Segmented fit label="Time of day" options={PARTS.map((p) => [p, p] as [(typeof PARTS)[number], string])} value={part} onChange={setPart} />
+        </div>
 
-        <Section header="Your car" footer="Photographers see the day, the time and your car's colour and model. Never your name or plate.">
-          <label htmlFor="b-colour" className="ios-row">
-            <span className="ios-field-label">{t("Colour")}</span>
-            <input id="b-colour" className="ios-input" placeholder={t("White")} value={colour} onChange={(e) => setColour(e.target.value)} />
-          </label>
-          <label htmlFor="b-model" className="ios-row">
-            <span className="ios-field-label">{t("Model")}</span>
-            <input id="b-model" className="ios-input" placeholder="Land Cruiser" value={model} onChange={(e) => setModel(e.target.value)} />
-          </label>
-        </Section>
+        <div className="mt-3 grid grid-cols-2 gap-5">
+          <FieldRow label="Colour" id="b-colour" placeholder="White" autoComplete="off" value={colour} onChange={(e) => setColour(e.target.value)} />
+          <FieldRow label="Model" id="b-model" placeholder="Land Cruiser" autoComplete="off" value={model} onChange={(e) => setModel(e.target.value)} />
+        </div>
 
-        {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
-        <button className="ios-btn mt-8" disabled={busy || !date || !part || !colour.trim() || !model.trim()}>
+        {error && <p className="t-foot mt-3 text-alert">{t(error)}</p>}
+        <button className="ios-btn mt-6" disabled={busy || !date || !part || !colour.trim() || !model.trim()}>
           {busy ? t("Booking") : date && part ? t(`Book ${dayLabel(date, false)}, ${part.toLowerCase()}`) : t("Book this climb")}
         </button>
+        <p className="t-foot mt-3 text-stone">{t("Photographers see the day, the time and your car's colour and model. Never your name or plate.")}</p>
       </form>
 
       {bookings && bookings.length > 0 && (
-        <Section header="Your booked climbs">
+        <Section prominent header="Your booked climbs">
           {bookings.map((b) => (
             <Row
               key={b.id}

@@ -43,7 +43,7 @@ var res = { code, files: FILES, readyS: +((Date.now() - t1) / 1000).toFixed(1), 
 if (g.photos.length) {
   await D.goto(`${BASE}/c/${code}`, { waitUntil: "networkidle" });
   try { await D.getByText("How were your photos?").waitFor({ timeout: 9000 }); await btn(D, "Not now").click(); } catch {}
-  await btn(D, "Buy for AED").click(); await D.getByText("Test payment, no money moves.", { exact: true }).first().waitFor();
+  await btn(D, "Buy this photo").click(); await D.getByText("Test payment, no money moves.", { exact: true }).first().waitFor();
   await new Promise((r) => setTimeout(r, 3500));
   const sc = D.getByText("Pay with a test card instead"); if (await sc.count()) await sc.click();
   const f = D.frameLocator('iframe[title*="Secure payment input"]').first();

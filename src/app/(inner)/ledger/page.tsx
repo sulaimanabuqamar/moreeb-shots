@@ -3,6 +3,7 @@ import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PID_RE } from "@/lib/codes";
+import { dayLabel } from "@/lib/days";
 import { Page, Row, Section } from "@/components/ios";
 import { useT } from "@/lib/i18n";
 
@@ -42,7 +43,7 @@ function Ledger() {
   if (!pid)
     return (
       <Page title="Earnings" tabs="photographer">
-        <p className="ios-intro t-body mt-2 px-1">Enter your photographer code first.</p>
+        <p className="t-body mt-2">{t("Enter your photographer code first.")}</p>
         <Link href="/photographer" className="ios-btn mt-6">
           {t("Go to photographer")}
         </Link>
@@ -51,28 +52,26 @@ function Ledger() {
 
   return (
     <Page title="Earnings" tabs="photographer">
-      <p className="ios-intro t-sub mt-1 px-1 text-stone">
-        Photographer code <span className="mono-code text-char">{pid}</span>
+      <p className="ios-intro t-sub text-stone">
+        {t("Photographer code")} <span className="mono-code text-char">{pid}</span>
       </p>
       {l && (
         <>
+          <p className="mono-code mt-5 text-[clamp(44px,14.6vw,58px)] leading-[1.12]">{t(`AED ${l.earnedAED}`)}</p>
+          <p className="t-sub text-stone">{t("Earned")}</p>
           <Section footer={`These are demo figures. You keep ${Math.round(l.share * 100)}% of AED ${l.priceAED} for every photo sold.`}>
-            <div className="ios-row block py-4">
-              <p className="t-foot text-stone">Earned</p>
-              <p className="t-large mt-0.5">AED {l.earnedAED}</p>
-            </div>
             <Row label="Uploaded" detail={l.photosUploaded} />
             <Row label="Sold" detail={l.photosSold} />
             <Row label="Sell rate" detail={`${l.photosUploaded ? Math.round((100 * l.photosSold) / l.photosUploaded) : 0}%`} />
           </Section>
-          <Section header="Sales" footer={l.sales.length === 0 ? "You haven't sold a photo yet." : undefined}>
+          <Section prominent header="Sales" footer={l.sales.length === 0 ? "You haven't sold a photo yet." : undefined}>
             {l.sales.length > 0 &&
               l.sales.map((s, i) => (
                 <Row
                   key={i}
                   label={<span className="mono-code">{s.code}</span>}
-                  sub={new Date(s.at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
-                  detail={`+AED ${l.priceAED * l.share}`}
+                  sub={`${t(dayLabel(new Date(Date.parse(s.at) + 4 * 3600e3).toISOString().slice(0, 10)))} ${new Date(s.at).toLocaleTimeString("en-GB", { timeStyle: "short", timeZone: "Asia/Dubai" })}`}
+                  detail={`AED ${l.priceAED * l.share}`}
                 />
               ))}
           </Section>

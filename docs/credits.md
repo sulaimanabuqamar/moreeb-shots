@@ -22,3 +22,10 @@ Payments in the video are simulated. No money moves.
 | Slide 2 photo of a car on the dunes (docs/deck/img/liwa.jpg) | Liwa Desert Safari Abu Dhabi on Unsplash | Unsplash License |
 | Slide 7 toy car photo (docs/deck/img/toy-before.jpg and toy-after.jpg) | "Rc car racing - Cars racing on my Targa style Magracing circuit..JPG" by Wesray, Wikimedia Commons; made-up plates added, the second car erased by our app | CC BY-SA 4.0 |
 | Slide 4 video, drone scene: the 4 photos on the phone screen | Wikimedia Commons: "Dune bashing, Dubai, 2007" (08), (13) and (14) by Bahnfrend; "Dune Bashing Qatar" by Christine und Hagen Graf; made-up plates added (docs/demo-assets/drone-flight) | CC BY-SA 4.0; CC BY 2.0 |
+
+## The app's fonts
+
+| Part | Source | Licence / terms |
+|---|---|---|
+| Latin text: Archivo (src/fonts) | The Archivo Project Authors (Omnibus-Type), Google Fonts | SIL Open Font License 1.1, copy in src/fonts/OFL-Archivo.txt |
+| Arabic text: Alexandria (src/fonts) | The Alexandria Project Authors, Google Fonts | SIL Open Font License 1.1, copy in src/fonts/OFL-Alexandria.txt |

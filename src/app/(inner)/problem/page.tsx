@@ -37,7 +37,7 @@ export default function Problem() {
   if (sent)
     return (
       <Page title="Thanks, we got it" back>
-        <p className="ios-intro t-body mt-2 px-1">{t("We'll look at what happened before the next test.")}</p>
+        <p className="ios-intro t-body mt-2">{t("We'll look at what happened before the next test.")}</p>
         <Link href="/" className="ios-btn mt-6">
           {t("Back to the start")}
         </Link>
@@ -49,11 +49,11 @@ export default function Problem() {
       <form onSubmit={send} data-beta-private>
         <Section
           header={<label htmlFor="problem">{t("What went wrong?")}</label>}
-          footer="We also send the last few things you tapped, so we can see where it happened. Please don't write your plate here."
+          footer="We also send the last few things you tapped. Please don't write your plate here."
         >
           <textarea id="problem" className="ios-textarea min-h-40" value={text} onChange={(e) => setText(e.target.value)} />
         </Section>
-        {error && <p className="t-foot mt-3 px-4 text-alert">{t(error)}</p>}
+        {error && <p className="t-foot mt-3 text-alert">{t(error)}</p>}
         <button className="ios-btn mt-8" disabled={busy || !text.trim()}>
           {busy ? t("Sending") : t("Send")}
         </button>

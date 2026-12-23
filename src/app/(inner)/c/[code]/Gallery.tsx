@@ -194,7 +194,7 @@ export default function Gallery({ code: raw }: { code: string }) {
   if (!g.exists)
     return (
       <Page title="Code not found" back tabs="driver">
-        <p className="ios-intro t-body mt-2 px-1">
+        <p className="ios-intro t-body mt-2">
           {t("There's no")} <span className="mono-code">{raw}</span>. {t("Check the code on your phone and try again.")}
         </p>
         <Link href="/driver" className="ios-btn mt-6">
@@ -208,8 +208,8 @@ export default function Gallery({ code: raw }: { code: string }) {
 
   return (
     <Page title="Your photos" back tabs="driver">
-      <p className="ios-intro t-sub mt-1 px-1 text-stone">
-        {t("Taken for code")} <span className="mono-code text-char">{code}</span>
+      <p className="ios-intro t-sub text-stone">
+        {t("Taken for")} <span className="mono-code text-char">{code}</span>
       </p>
 
       {photos.length === 0 ? (
@@ -219,71 +219,74 @@ export default function Gallery({ code: raw }: { code: string }) {
               ? `Your ${g.waiting === 1 ? "photo is" : `${g.waiting} photos are`} being prepared. This usually takes under a minute, and this page updates by itself.`
               : g.held
                 ? heldNote(0, g.held)
-                : `There are no photos yet. They usually show here under a minute after the photographer uploads them, and this page updates by itself.`
+                : `No photos yet. They usually show here under a minute after the upload.`
           }
         >
           <Row label="Check again" tone="tinted" onClick={load} />
         </Section>
       ) : (
         <>
-          {(g.held ?? 0) > 0 && <p className="t-foot mt-3 px-4 text-stone">{t(heldNote(photos.length, g.held ?? 0))}</p>}
+          {(g.held ?? 0) > 0 && <p className="t-foot mt-3 text-stone">{t(heldNote(photos.length, g.held ?? 0))}</p>}
           {(g.waiting ?? 0) > 0 && (
-            <p className="t-foot mt-3 px-4 text-stone">
+            <p className="t-foot mt-3 text-stone">
               {t(`${g.waiting} more ${g.waiting === 1 ? "photo is" : "photos are"} being prepared. This usually takes under a minute.`)}
             </p>
           )}
           {photos.map((p) => (
-            <Section
-              key={p.id}
-              footer={
-                !p.sold && p.deletesAt
-                  ? `${pay?.enabled ? t("Test payment, no money moves.") : t("This is a demo price.")} ${t("The photo is deleted in {time} if nobody buys it.", { time: t(hoursLeft(p.deletesAt)) })}`
-                  : undefined
-              }
-            >
+            <section key={p.id} className="mt-5 mb-10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src(p, p.sold ? "full" : "preview")}
                 alt={t("Your car on the dune")}
-                className={`block w-full bg-sand ${revealing?.id === p.id ? "cursor-crosshair outline-2 outline-tint" : ""}`}
+                className={`ios-bleed min-h-40 ${revealing?.id === p.id ? "cursor-crosshair outline-2 outline-char" : ""}`}
                 onClick={(e) => tapPhoto(p, e)}
               />
               {revealing?.id === p.id && (
-                <Row label={revealing.part === "face" ? "Tap your own face on the photo." : "Tap your own number plate on the photo."} trailing={<button className="ios-plain" onClick={() => setRevealing(null)}>{t("Cancel")}</button>} />
+                <Row label={revealing.part === "face" ? "Tap your own face on the photo." : "Tap your own number plate on the photo."} trailing={<button className="ios-plain bold" onClick={() => setRevealing(null)}>{t("Cancel")}</button>} />
               )}
               {revealMsg && revealing?.id === p.id && <Row label={<span className="text-alert">{t(revealMsg)}</span>} />}
               {p.sold ? (
                 <>
-                  <Row label="Download photo" tone="tinted" href={`${src(p, "full")}&dl=1`} external onClick={() => track("photo_downloaded", { code, photo: p.id })} />
-                  <Row label="Share a link" tone="tinted" onClick={() => share(p)} />
-                  <Row label={cardBusy === p.id ? "Making your card…" : "Make my climb card"} tone="tinted" disabled={!!cardBusy} onClick={() => climbCard(p)} />
-                  {(["face", "plate"] as PartName[])
-                    .filter((part) => p.canShow?.[part])
-                    .map((part) =>
-                      p.shown?.[part] ? (
-                        <Row key={part} label={part === "face" ? "Blur my face again" : "Blur my plate again"} tone="tinted" onClick={() => reveal(p, part, false)} />
-                      ) : (
-                        <Row
-                          key={part}
-                          label={part === "face" ? "Show my face" : "Show my plate"}
-                          tone="tinted"
-                          onClick={() => {
-                            setRevealMsg("");
-                            setRevealing({ id: p.id, part });
-                          }}
-                        />
-                      ),
-                    )}
+                  <a href={`${src(p, "full")}&dl=1`} className="ios-btn mt-5" onClick={() => track("photo_downloaded", { code, photo: p.id })}>
+                    {t("Download photo")}
+                  </a>
+                  <div className="mt-1.5">
+                    <Row label="Share a link" tone="tinted" onClick={() => share(p)} />
+                    <Row label={cardBusy === p.id ? "Making your card…" : "Make my climb card"} tone="tinted" disabled={!!cardBusy} onClick={() => climbCard(p)} />
+                    {(["face", "plate"] as PartName[])
+                      .filter((part) => p.canShow?.[part])
+                      .map((part) =>
+                        p.shown?.[part] ? (
+                          <Row key={part} label={part === "face" ? "Blur my face again" : "Blur my plate again"} tone="tinted" onClick={() => reveal(p, part, false)} />
+                        ) : (
+                          <Row
+                            key={part}
+                            label={part === "face" ? "Show my face" : "Show my plate"}
+                            tone="tinted"
+                            onClick={() => {
+                              setRevealMsg("");
+                              setRevealing({ id: p.id, part });
+                            }}
+                          />
+                        ),
+                      )}
+                  </div>
                 </>
               ) : (
-                <Row
-                  label={<span className="font-semibold">{t("Buy for AED {price}", { price })}</span>}
-                  tone="tinted"
-                  disabled={!pay}
-                  onClick={() => (setBuying(p), track("buy_opened", { code, photo: p.id, test: !!pay?.enabled }))}
-                />
+                <>
+                  <p className="t-price mt-5">{t(`AED ${price}`)}</p>
+                  <p className="text-[15px] leading-5 text-stone">{t(`AED ${price * PHOTOGRAPHER_SHARE} goes to your photographer`)}</p>
+                  <button className="ios-btn mt-4" disabled={!pay} onClick={() => (setBuying(p), track("buy_opened", { code, photo: p.id, test: !!pay?.enabled }))}>
+                    {t("Buy this photo")}
+                  </button>
+                  {p.deletesAt && (
+                    <p className="t-foot mt-3 text-stone">
+                      {pay?.enabled ? t("Test payment, no money moves.") : t("This is a demo price.")} {t("Deleted in {time} if nobody buys it.", { time: t(hoursLeft(p.deletesAt)) })}
+                    </p>
+                  )}
+                </>
               )}
-            </Section>
+            </section>
           ))}
         </>
       )}
@@ -293,7 +296,7 @@ export default function Gallery({ code: raw }: { code: string }) {
           footer={
             album.consent
               ? "Every photo you buy stays in your album, with the date of each climb."
-              : "Your bought photos stay together across visits, with the date of each climb. You can remove them any time."
+              : "Your bought photos together, with the date of each climb. Remove them any time."
           }
         >
           {album.consent ? (
@@ -304,7 +307,7 @@ export default function Gallery({ code: raw }: { code: string }) {
           <Row label="Book your next climb" href="/book" onClick={() => track("book_opened", { from: "gallery" })} />
         </Section>
       )}
-      {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
+      {error && <p className="t-foot mt-3 text-alert">{error}</p>}
 
       {buying && pay?.enabled && pay.pk && (
         <PaySheet
@@ -340,8 +343,8 @@ export default function Gallery({ code: raw }: { code: string }) {
       {card && (
         <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-bg p-6 pb-[max(24px,env(safe-area-inset-bottom))]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={card.url} alt={t("My climb card")} className="max-h-[72svh] rounded-xl" />
-          <div className="grid w-full max-w-sm gap-1">
+          <img src={card.url} alt={t("My climb card")} className="max-h-[72svh] rounded-xl border border-line" />
+          <div className="grid w-full max-w-sm gap-3">
             <button className="ios-btn" onClick={shareCard}>
               {t("Share")}
             </button>

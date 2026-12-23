@@ -1,7 +1,7 @@
 "use client";
 // "My climb" story card, 1080x1920. Flat: photo, type, nothing else.
 
-const WARM = "#faf7f2";
+const WARM = "#ffffff";
 const CHAR = "#262320";
 const STONE = "#6f6860";
 const LINE = "#e4dacb";

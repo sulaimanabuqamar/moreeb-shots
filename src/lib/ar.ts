@@ -5,10 +5,6 @@
 export const AR: Record<string, string> = {
   "Our server reads the plate. If it can't, Claude looks at the photo (Claude is an AI model by Anthropic). Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.": "يقرأ خادمنا اللوحة. وإن لم يستطع، ينظر Claude إلى الصورة (وClaude نموذج ذكاء اصطناعي من Anthropic). ثم تُزال كل السيارات الأخرى بأداة LaMa، وهي أداة صور مفتوحة المصدر، ويُملأ مكانها بالرمل.",
   "Your photos usually appear under a minute after the photographer uploads them.": "تظهر صورك عادةً بعد أقل من دقيقة من رفع المصوّر لها.",
-  "Our server reads the plate. If it can't, Claude looks at the photo. Every other car is erased. The driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.": "يقرأ خادمنا اللوحة. وإن لم يستطع، ينظر Claude إلى الصورة. ثم تُزال كل السيارات الأخرى. يُدخل السائق الرمز ويرى معاينات عليها علامة مائية. وتُحذف الصور غير المشتراة بعد 24 ساعة.",
-  "There are no photos yet. They usually show here under a minute after the photographer uploads them, and this page updates by itself.": "لا توجد صور بعد. تظهر هنا عادةً بعد أقل من دقيقة من رفع المصوّر لها، وتتحدّث هذه الصفحة تلقائيًا.",
-  "Usually in a few minutes, each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted.": "عادةً خلال بضع دقائق تُرسل كل صورة إلى السائق الذي تظهر لوحته فيها، وتُحذف الصور التي لا تطابق أي لوحة.",
-  "The driver usually sees them with their code in under a minute, once other cars are removed. Photos nobody buys are deleted after 24 hours.": "يراها السائق برمزه عادةً خلال أقل من دقيقة، بعد إزالة السيارات الأخرى. وتُحذف الصور التي لا يشتريها أحد بعد 24 ساعة.",
   "Your photo is being prepared. This usually takes under a minute, and this page updates by itself.": "جارٍ تجهيز صورتك. يستغرق ذلك عادةً أقل من دقيقة، وتتحدّث هذه الصفحة تلقائيًا.",
   // ---- tabs, navigation, common buttons
   Tabs: "التبويبات",
@@ -47,6 +43,9 @@ export const AR: Record<string, string> = {
   "See how it works": "شاهد كيف يعمل",
 
   // ---- home and sign-up
+  "Who's climbing?": "من سيصعد؟",
+  "Who's shooting?": "من سيصوّر؟",
+  "I agree to how Moreeb Shots uses my data.": "أوافق على طريقة استخدام «Moreeb Shots» لبياناتي.",
   Appearance: "المظهر",
   Light: "فاتح",
   Dark: "داكن",
@@ -55,19 +54,10 @@ export const AR: Record<string, string> = {
   "Your climb, shot by a local photographer.": "صعودك على التل، بعدسة مصوّر من المنطقة.",
   "I'm a driver": "أنا سائق",
   "I'm a photographer": "أنا مصوّر",
-  "Testing on your own? Tap I'm a driver to get a code, then use test mode to take the photos yourself.":
-    "تجرّب التطبيق وحدك؟ اضغط «أنا سائق» لتحصل على رمز، ثم استخدم وضع التجربة لتلتقط الصور بنفسك.",
   "A white 4x4 throwing up sand on a dune in the Liwa desert": "سيارة دفع رباعي بيضاء تثير الرمل على كثيب في صحراء ليوا",
-  "Join the test": "انضم إلى التجربة",
-  "We're testing Moreeb Shots with a small group. Tell us who you are before you start.":
-    "نجرّب «Moreeb Shots» مع مجموعة صغيرة. عرّفنا بنفسك قبل أن تبدأ.",
   Name: "الاسم",
   Email: "البريد",
   "Your name": "اسمك",
-  "I agree to be photographed, for myself and everyone in my car. Photos are found only with my code.":
-    "أوافق على التصوير، عن نفسي وعن كل من في سيارتي. لا يمكن الوصول إلى الصور إلا برمزي.",
-  "While this test runs, Moreeb Shots records my name, email, how I use the app and any errors, to run the test.":
-    "خلال فترة التجربة، يسجّل «Moreeb Shots» اسمي وبريدي وطريقة استخدامي للتطبيق وأي أخطاء، لإدارة التجربة فقط.",
   "Enter your name.": "اكتب اسمك.",
   "Enter a valid email address.": "اكتب بريدًا إلكترونيًا صحيحًا.",
   "Please tick the box to continue.": "ضع علامة في المربع للمتابعة.",
@@ -75,6 +65,9 @@ export const AR: Record<string, string> = {
   "Sign up first.": "سجّل أولًا.",
 
   // ---- driver: get a code, ask for a photographer
+  "I agree to be photographed, with everyone in my car.": "أوافق على التصوير، أنا وكل من في سيارتي.",
+  "Stay in your car. Only the photographer who accepts sees your plate.": "ابقَ في سيارتك. لا يرى لوحتك إلا المصوّر الذي يقبل طلبك.",
+  "Testing on your own? Get a code, then use test mode to take the photos yourself.": "تجرّب التطبيق وحدك؟ احصل على رمز، ثم استخدم وضع التجربة لتلتقط الصور بنفسك.",
   "Get a code": "احصل على رمز",
   "Get my code": "أعطني رمزي",
   "Creating your code": "جارٍ إنشاء رمزك",
@@ -91,8 +84,6 @@ export const AR: Record<string, string> = {
   "Tap to close": "اضغط للإغلاق",
   "Close full screen code": "إغلاق الرمز المعروض بملء الشاشة",
   "Ask for a photographer": "اطلب مصوّرًا",
-  "Stay in your car. Photographers on duty see your car's colour and model. Only the one who accepts sees your plate, to find your car.":
-    "ابقَ في سيارتك. يرى المصوّرون المناوبون لون سيارتك وطرازها فقط. ولا يرى اللوحة إلا المصوّر الذي يقبل طلبك، ليجد سيارتك.",
   Colour: "اللون",
   Model: "الطراز",
   White: "أبيض",
@@ -110,11 +101,12 @@ export const AR: Record<string, string> = {
   "Test mode: take the photos myself": "وضع التجربة: سألتقط الصور بنفسي",
 
   // ---- driver: home and request status
+  "No photographer yet. Your request stays open, or show your code at the booth at the foot of the dune.": "لا يوجد مصوّر بعد. يبقى طلبك مفتوحًا، أو أظهر رمزك عند الكشك أسفل الكثيب.",
   "Your climb": "صعودك",
   "Your photos": "صورك",
   "Have a code?": "لديك رمز؟",
   Code: "الرمز",
-  code: "الرمز",
+  code: "الرمز", ", code": "، الرمز",
   "this code": "هذا الرمز",
   "Show my photos": "اعرض صوري",
   "Your photos are found with your code, and only with it.": "تُعرض صورك برمزك فقط، ولا شيء غيره.",
@@ -136,16 +128,18 @@ export const AR: Record<string, string> = {
   "We couldn't find your car": "لم نتمكن من العثور على سيارتك",
   "See your photos": "شاهد صورك",
   "This page updates by itself.": "تتحدّث هذه الصفحة تلقائيًا.",
-  "No photographer has accepted yet. Your request stays open, and this page updates when one does. You can also drive to the booth at the foot of the dune and show your code.":
-    "لم يقبل أي مصوّر طلبك بعد. يبقى طلبك مفتوحًا، وتتحدّث هذه الصفحة عندما يقبله أحد. ويمكنك أيضًا التوجّه إلى الكشك أسفل الكثيب وإظهار رمزك.",
   "There is no request for {code}. Get a code first, then ask for a photographer.": "لا يوجد طلب للرمز {code}. احصل على رمز أولًا، ثم اطلب مصوّرًا.",
 
   // ---- gallery, buying, sharing
+  "No photos yet. They usually show here under a minute after the upload.": "لا توجد صور بعد. تظهر هنا عادةً بعد أقل من دقيقة من الرفع.",
+  "Deleted in {time} if nobody buys it.": "تُحذف خلال {time} إذا لم يشترِها أحد.",
+  "Your bought photos together, with the date of each climb. Remove them any time.": "صورك المشتراة معًا، مع تاريخ كل صعود. احذفها متى شئت.",
+  "We couldn't find a number plate, so nothing is blurred in the shared copy.": "لم نجد لوحة أرقام، لذلك لم نطمس شيئًا في النسخة المشاركة.",
   "Code not found": "الرمز غير موجود",
   "There's no": "لا يوجد",
   "Check the code on your phone and try again.": "تحقّق من الرمز على هاتفك وحاول مرة أخرى.",
   "Enter another code": "أدخل رمزًا آخر",
-  "Taken for code": "التُقطت للرمز",
+  "Taken for": "التُقطت للرمز",
   "Check again": "تحقّق مرة أخرى",
   "Your car on the dune": "سيارتك على الكثيب",
   "Test payment, no money moves.": "دفع تجريبي، لا تنتقل أي أموال.",
@@ -168,8 +162,6 @@ export const AR: Record<string, string> = {
   "Keep my photos in an album": "احفظ صوري في ألبوم",
   "In your album": "في ألبومك",
   "Every photo you buy stays in your album, with the date of each climb.": "كل صورة تشتريها تبقى في ألبومك، مع تاريخ كل صعود.",
-  "Your bought photos stay together across visits, with the date of each climb. You can remove them any time.":
-    "تبقى صورك المشتراة معًا في كل زيارة، مع تاريخ كل صعود. ويمكنك حذفها متى شئت.",
   "Book your next climb": "احجز صعودك القادم",
   "Full photo, no watermark": "الصورة كاملة، بلا علامة مائية",
   "To the Al Dhafra photographer who shot it": "لمصوّر الظفرة الذي التقطها",
@@ -199,8 +191,6 @@ export const AR: Record<string, string> = {
   "Your plate is blurred in the shared copy. Your own download stays sharp.": "تظهر لوحتك مطموسة في النسخة المشاركة. أما نسختك المنزّلة فتبقى واضحة.",
   "The shared copy shows your plate.": "النسخة المشاركة تُظهر لوحتك.",
   "No plate found": "لم نجد لوحة",
-  "We couldn't find a number plate in this photo, so nothing is blurred. The shared copy is the photo as you bought it.":
-    "لم نجد لوحة أرقام في هذه الصورة، لذلك لم نطمس شيئًا. النسخة المشاركة هي الصورة كما اشتريتها.",
   "The link shows the photo and a button to book a climb. It never shows your name or code.": "يعرض الرابط الصورة وزرًا لحجز صعود، ولا يُظهر اسمك أو رمزك أبدًا.",
   "Looking for your number plate…": "جارٍ البحث عن لوحة سيارتك…",
   "Share link": "شارك الرابط",
@@ -232,13 +222,12 @@ export const AR: Record<string, string> = {
   "Couldn't send. Please try again.": "تعذّر الإرسال. حاول مرة أخرى.",
 
   // ---- album and booking
+  "Album photos stay until you remove them. Without an album they're deleted after 7 days.": "تبقى صور الألبوم حتى تحذفها. ومن دون ألبوم تُحذف بعد 7 أيام.",
+  "Every photo you buy, in one album, with the date of each climb.": "كل صورة تشتريها في ألبوم واحد، مع تاريخ كل صعود.",
+  "Photographers can see it now. On the day, get your code and tap Request a photographer.": "يراه المصوّرون الآن. وفي يوم الصعود، احصل على رمزك واضغط «اطلب مصوّرًا».",
   "Your album": "ألبومك",
   "Your next climb": "صعودك القادم",
   "Waiting for a photographer to accept.": "بانتظار أن يقبل مصوّر.",
-  "Keep every photo you buy in one album, with the date of each climb, so it's here next time you come back.":
-    "احفظ كل صورة تشتريها في ألبوم واحد، مع تاريخ كل صعود، لتجدها هنا عندما تعود.",
-  "Bought photos in your album are kept until you remove them. Without an album they are deleted after 7 days.":
-    "تبقى الصور المشتراة في ألبومك حتى تحذفها. ومن دون ألبوم تُحذف بعد 7 أيام.",
   "Photos you buy show here, with the date of each climb.": "تظهر هنا الصور التي تشتريها، مع تاريخ كل صعود.",
   "No photos yet": "لا توجد صور بعد",
   "Buy a photo from your gallery and it comes here.": "اشترِ صورة من معرضك وستظهر هنا.",
@@ -247,11 +236,8 @@ export const AR: Record<string, string> = {
   "Couldn't load your album. Please try again.": "تعذّر تحميل ألبومك. حاول مرة أخرى.",
   "Couldn't change that. Please try again.": "تعذّر إجراء التغيير. حاول مرة أخرى.",
   "Book a climb": "احجز صعودًا",
-  "Tal Moreeb is there all year. Pick a day and a photographer will be waiting at the foot of the dune.":
-    "تل مرعب موجود طوال السنة. اختر يومًا وسيكون المصوّر بانتظارك أسفل الكثيب.",
   Weekends: "عطلات نهاية الأسبوع",
   "Another day": "يوم آخر",
-  "Pick a date": "اختر تاريخًا",
   "Time of day": "وقت اليوم",
   Morning: "الصباح",
   Afternoon: "بعد الظهر",
@@ -269,8 +255,6 @@ export const AR: Record<string, string> = {
   "Pick a time of day.": "اختر وقتًا من اليوم.",
   "Couldn't book. Please try again.": "تعذّر الحجز. حاول مرة أخرى.",
   "You already have 3 climbs booked. Cancel one to book another.": "لديك 3 صعودات محجوزة. ألغِ واحدًا لتحجز آخر.",
-  "Photographers on duty can see it now. On the day, get your code and tap Request a photographer as usual.":
-    "يمكن للمصوّرين المناوبين رؤيته الآن. وفي يوم الصعود، احصل على رمزك واضغط «اطلب مصوّرًا» كالمعتاد.",
   "Booked. A photographer will see it.": "تم الحجز. سيراه المصوّرون.",
 
   // ---- shared page
@@ -282,13 +266,19 @@ export const AR: Record<string, string> = {
   "Book your own climb": "احجز صعودك",
 
   // ---- photographer
+  "Your photographer code": "رمزك كمصوّر",
+  "Keep it. Your sales and earnings are tracked under this code.": "احتفظ به. تُسجَّل مبيعاتك وأرباحك تحت هذا الرمز.",
+  "You shoot cars on the dune. Drivers buy their photos, and you keep 80% of every sale.": "تصوّر السيارات على الكثيب. يشتري السائقون صورهم، ولك 80% من كل عملية بيع.",
+  "Enter your photographer code first.": "أدخل رمز المصوّر أولًا.",
+  "Within minutes, each photo goes to the driver whose plate is in it. The rest are deleted.": "خلال دقائق، تذهب كل صورة إلى السائق الذي تظهر لوحته فيها. ويُحذف الباقي.",
+  "Usually in a few minutes, each photo goes to the driver whose plate is in it. The rest are deleted.": "عادةً خلال بضع دقائق، تذهب كل صورة إلى السائق الذي تظهر لوحته فيها. ويُحذف الباقي.",
+  "The driver usually sees them in under a minute. Photos nobody buys are deleted after 24 hours.": "يراها السائق عادةً خلال أقل من دقيقة. وتُحذف الصور غير المشتراة بعد 24 ساعة.",
+  "For photos of many cars at once. Each one goes to the driver whose plate is in it.": "لصور سيارات كثيرة دفعة واحدة. تذهب كل صورة إلى السائق الذي تظهر لوحته فيها.",
   "The code you got when you signed up as a photographer.": "الرمز الذي حصلت عليه عند تسجيلك كمصوّر.",
   "I don't have one": "ليس لدي رمز",
   "Get a photographer code": "احصل على رمز مصوّر",
   "Unknown photographer code.": "رمز المصوّر غير معروف.",
   "Become a photographer": "كن مصوّرًا",
-  "You shoot cars on the dune.": "تصوّر السيارات على الكثيب.",
-  "Drivers buy their photos, and you keep 80% of every sale.": "يشتري السائقون صورهم، ولك 80% من كل عملية بيع.",
   "Start shooting": "ابدأ التصوير",
   "Photographer code": "رمز المصوّر",
   "You are on duty": "أنت في المناوبة",
@@ -317,10 +307,6 @@ export const AR: Record<string, string> = {
   "No consent on record for this code.": "لا توجد موافقة مسجّلة لهذا الرمز.",
   "No consent on record for this claim code.": "لا توجد موافقة مسجّلة لهذا الرمز.",
   "Upload drone shots": "ارفع صور الدرون",
-  "For photos of many cars at once. Within minutes, each photo goes to the driver whose plate is in it. Photos with no matching plate are deleted.":
-    "لصور كثير من السيارات دفعة واحدة. خلال دقائق، تذهب كل صورة إلى السائق الذي تظهر لوحته فيها. وتُحذف الصور التي لا تطابق أي لوحة.",
-  "Within minutes, each photo goes to the driver whose plate is in it. Photos with no matching plate are deleted.":
-    "خلال دقائق، تذهب كل صورة إلى السائق الذي تظهر لوحته فيها. وتُحذف الصور التي لا تطابق أي لوحة.",
   "Switch code": "بدّل الرمز",
   "Switch photographer code?": "تبديل رمز المصوّر؟",
   Upload: "الرفع",
@@ -350,15 +336,16 @@ export const AR: Record<string, string> = {
   Earned: "الأرباح",
 
   // ---- report a problem
+  "We also send the last few things you tapped. Please don't write your plate here.": "نرسل معها آخر ما ضغطت عليه. من فضلك لا تكتب رقم لوحتك هنا.",
   "What happened?": "ماذا حدث؟",
-  "We also send the last few things you tapped, so we can see where it happened. Please don't write your plate here.":
-    "نرسل معها آخر ما ضغطت عليه لنعرف أين حدثت المشكلة. من فضلك لا تكتب رقم لوحتك هنا.",
   "Tell us what went wrong.": "أخبرنا بما حدث.",
   "Thanks, we got it": "شكرًا، وصلتنا",
   "We'll look at what happened before the next test.": "سنراجع ما حدث قبل التجربة القادمة.",
   "Back to the start": "العودة إلى البداية",
 
   // ---- privacy
+  "You agree to two things, one at a time: how we use your data when you sign up, and being photographed when you get a code.": "توافق على أمرين، كلٌّ في وقته: طريقة استخدامنا لبياناتك عند التسجيل، والتصوير عندما تحصل على رمز.",
+  "When you sign up you agree to this: while the test runs, Moreeb Shots records your name, your email, how you use the app and any errors, to run the test.": "عند التسجيل توافق على ما يلي: خلال فترة التجربة، يسجّل «Moreeb Shots» اسمك وبريدك وطريقة استخدامك للتطبيق وأي أخطاء، لإدارة التجربة فقط.",
   "What happens to your photos, in plain words.": "ما يحدث لصورك، بكلمات بسيطة.",
   "Consent comes first": "الموافقة أولًا",
   "No one photographs your car until you agree and get a code.": "لا أحد يصوّر سيارتك قبل أن توافق وتحصل على رمز.",
@@ -422,6 +409,13 @@ export const AR: Record<string, string> = {
     "صُمّم وفق المرسوم بقانون اتحادي رقم 34 لسنة 2021 (المادة 44، تصوير الأشخاص دون موافقتهم) وقانون حماية البيانات الشخصية، المرسوم بقانون اتحادي رقم 45 لسنة 2021.",
 
   // ---- how it works (demo)
+  "The driver scans the sign at the dune, types their plate and agrees for everyone in the car.": "يمسح السائق اللافتة عند الكثيب، ويكتب لوحته، ويوافق عن كل من في السيارة.",
+  "The code goes full screen on the windscreen. The photographer never sees a name.": "يظهر الرمز بملء الشاشة على الزجاج الأمامي. ولا يرى المصوّر أي اسم.",
+  "A young Al Dhafra photographer types the code. Without the driver's consent, nothing uploads.": "يكتب مصوّر شاب من الظفرة الرمز. ومن دون موافقة السائق لا يُرفع شيء.",
+  "The photographer uploads the shots under the driver's code. Full photos stay private until bought.": "يرفع المصوّر اللقطات تحت رمز السائق. وتبقى الصور الكاملة خاصة حتى تُشترى.",
+  "The AI keeps the driver's car and erases the others. Unbought photos go after 24 hours.": "يُبقي الذكاء الاصطناعي سيارة السائق ويزيل البقية. وتُحذف الصور غير المشتراة بعد 24 ساعة.",
+  "The full photo has no watermark, and comes with a story card for WhatsApp or Instagram.": "الصورة الكاملة بلا علامة مائية، ومعها بطاقة جاهزة لواتساب أو إنستغرام.",
+  "Every sale shows in the photographer's earnings. In this demo the figures are made up.": "تظهر كل عملية بيع في أرباح المصوّر. الأرقام في هذا العرض غير حقيقية.",
   "This is a demo with sample photos. Nothing here is saved or counted.": "هذا عرض بصور نموذجية. لا يُحفظ أو يُحتسب شيء هنا.",
   "Both sides": "الطرفان",
   Driver: "السائق",
@@ -429,31 +423,20 @@ export const AR: Record<string, string> = {
   "Previous step": "الخطوة السابقة",
   "Next step": "الخطوة التالية",
   "Get a code before you drive": "احصل على رمز قبل الصعود",
-  "The driver scans the sign at the dune, types their plate number so the car can be recognised, and ticks one box, agreeing for everyone in the car.":
-    "يمسح السائق اللافتة عند الكثيب، ويكتب رقم لوحته ليُتعرّف على سيارته، ويضع علامة في مربع واحد موافقًا عن كل من في السيارة.",
   "Show the code to the photographer": "أظهر الرمز للمصوّر",
-  "No name or phone is stored. The driver can put the code full screen on the windscreen so the photographer can read it.":
-    "لا يُحفظ اسم ولا رقم هاتف. يمكن للسائق عرض الرمز بملء الشاشة على الزجاج الأمامي ليقرأه المصوّر.",
   "Full screen for the windscreen": "ملء الشاشة للزجاج الأمامي",
   "Check the driver's code": "تحقّق من رمز السائق",
-  "A young Al Dhafra photographer types the code. Without a code that has the driver's consent behind it, nothing can be uploaded.":
-    "يكتب مصوّر شاب من الظفرة الرمز. ومن دون رمز وراءه موافقة السائق، لا يمكن رفع أي صورة.",
   "The driver's code": "رمز السائق",
   "Shoot, then upload": "صوّر، ثم ارفع",
-  "The photographer takes as many photos as they like and uploads them under the driver's code when they're done. The phone makes a watermarked preview; the full photo stays private until it's bought.":
-    "يلتقط المصوّر ما يشاء من الصور ويرفعها تحت رمز السائق عندما ينتهي. يصنع الهاتف معاينة بعلامة مائية، وتبقى الصورة الكاملة خاصة حتى تُشترى.",
   "Upload 2 photos": "ارفع صورتين",
   "Find your photos with your code": "اعثر على صورك برمزك",
   "Within a few minutes of the upload, Claude picks out the driver's car by its plate, then by its look, and every other car is erased. The driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.":
     "خلال دقائق من الرفع، يتعرّف Claude على سيارة السائق من لوحتها ثم من شكلها، وتُمسح كل سيارة أخرى. يُدخل السائق الرمز فيرى معاينات بعلامة مائية. وتُحذف الصور غير المشتراة بعد 24 ساعة.",
-  "Buy for AED 25": "اشترِ بـ 25 درهم",
   "Buy the photo": "اشترِ الصورة",
   "In the demo the payment is simulated. AED 20 of every AED 25 goes to the photographer.": "في العرض يكون الدفع تجريبيًا. يذهب 20 درهمًا من كل 25 درهمًا إلى المصوّر.",
   "This is a demo, so no money is charged.": "هذا عرض تجريبي، لذلك لا يُخصم أي مبلغ.",
   "Download it and share the climb card": "نزّلها وشارك بطاقة الصعود",
-  "The full photo comes without the watermark, plus a story card ready for WhatsApp or Instagram.": "تأتي الصورة الكاملة بلا علامة مائية، ومعها بطاقة جاهزة لواتساب أو إنستغرام.",
   "The photographer gets paid": "المصوّر يحصل على أجره",
-  "Every sale shows up in the photographer's earnings. In this demo the figures are made up.": "تظهر كل عملية بيع في أرباح المصوّر. الأرقام في هذا العرض غير حقيقية.",
   "My earnings": "أرباحي",
   "These are demo figures. You keep 80% of AED 25 for every photo sold.": "هذه أرقام تجريبية. لك 80% من 25 درهمًا عن كل صورة تُباع.",
   "Sample photo of the car on the dune": "صورة نموذجية للسيارة على الكثيب",
@@ -476,6 +459,7 @@ export const AR: Record<string, string> = {
 const photos = (n: number) => (n === 1 ? "صورة واحدة" : n === 2 ? "صورتان" : n <= 10 ? `${n} صور` : `${n} صورة`);
 const minutes = (n: number) => (n === 1 ? "دقيقة واحدة" : n === 2 ? "دقيقتين" : n <= 10 ? `${n} دقائق` : `${n} دقيقة`);
 const hours = (n: number) => (n === 1 ? "ساعة" : n === 2 ? "ساعتين" : n <= 10 ? `${n} ساعات` : `${n} ساعة`);
+const dirhams = (n: number) => `${n} ${n >= 3 && n <= 10 ? "دراهم" : n >= 11 && n <= 99 ? "درهمًا" : "درهم"}`;
 const PART: Record<string, string> = { morning: "الصباح", afternoon: "بعد الظهر", sunset: "الغروب", Morning: "الصباح", Afternoon: "بعد الظهر", Sunset: "الغروب" };
 const DAY: Record<string, string> = { Mon: "الإثنين", Tue: "الثلاثاء", Wed: "الأربعاء", Thu: "الخميس", Fri: "الجمعة", Sat: "السبت", Sun: "الأحد" };
 const MON: Record<string, string> = {
@@ -496,8 +480,8 @@ export const AR_PATTERNS: [RegExp, (...m: string[]) => string][] = [
     (n, c) => `توقّف رفع ${photos(+n)} ${c === "drone shots" ? "من صور الدرون" : "للرمز " + c} عند إغلاق التطبيق. ما زالت على هذا الهاتف.`],
   [/^(\d+) photos? (?:is|are) ready$/, (n) => `${photos(+n)} ${+n === 1 ? "جاهزة" : "جاهزة"}`],
   [/^We couldn't find your car in (\d+) photos?, so (?:it isn't|they aren't) shown\.$/, (n) => `لم نتمكن من العثور على سيارتك في ${photos(+n)}، لذلك لا تُعرض.`],
-  [/^We couldn't find your car in (\d+) photos?, so none are shown\. Ask the photographer for another shot with your number plate in view\.$/,
-    (n) => `لم نتمكن من العثور على سيارتك في ${photos(+n)}، لذلك لا تُعرض أي صورة. اطلب من المصوّر لقطة أخرى تظهر فيها لوحة سيارتك.`],
+  [/^We couldn't find your car in (\d+) photos?, so none are shown\. Ask for another shot with your plate in view\.$/,
+    (n) => `لم نتمكن من العثور على سيارتك في ${photos(+n)}، لذلك لا تُعرض أي صورة. اطلب لقطة أخرى تظهر فيها لوحتك.`],
   [/^Code (MS-[A-Z0-9]{4})$/, (c) => `الرمز ${c}`],
   [/^(\d+) photos?$/, (n) => photos(+n)],
   [/^(\d+) hours$/, (n) => hours(+n)],
@@ -515,9 +499,10 @@ export const AR_PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^The driver sees them with their code in about (\d+) minutes, once other cars are removed\. Photos nobody buys are deleted after 24 hours\.$/,
     (m) => `يراها السائق برمزه بعد نحو ${minutes(+m)}، بعد إزالة السيارات الأخرى. وتُحذف الصور التي لا يشتريها أحد بعد 24 ساعة.`],
   [/^Sold: a photo for (MS-[A-Z0-9]{4}), AED (\d+) to you\.$/, (c, a) => `بيعت صورة للرمز ${c}، ولك منها ${a} درهمًا.`],
-  [/^You have earned AED ([\d.]+) from (\d+) photos?\. Test payments, no money moves\.$/, (a, n) => `ربحت ${a} درهم من ${photos(+n)}. مدفوعات تجريبية، لا تنتقل أي أموال.`],
+  [/^You have earned AED ([\d.]+) from (\d+) photos?\. Test payments, no money moves\.$/, (a, n) => `ربحت ${dirhams(+a)} من ${photos(+n)}. مدفوعات تجريبية، لا تنتقل أي أموال.`],
   [/^These are demo figures\. You keep (\d+)% of AED (\d+) for every photo sold\.$/, (p, a) => `هذه أرقام تجريبية. لك ${p}% من ${a} درهمًا عن كل صورة تُباع.`],
-  [/^AED ([\d.]+)$/, (a) => `${a} درهم`],
+  [/^AED ([\d.]+) goes to your photographer$/, (a) => `يذهب ${a} درهمًا إلى مصوّرك`],
+  [/^AED ([\d.]+)$/, (a) => dirhams(+a)],
   [/^asked just now$/, () => "طلب الآن"],
   [/^asked 1 minute ago$/, () => "طلب قبل دقيقة"],
   [/^asked (\d+) minutes ago$/, (m) => `طلب قبل ${minutes(+m)}`],

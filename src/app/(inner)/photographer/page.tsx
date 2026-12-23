@@ -9,7 +9,7 @@ import { reportError, track } from "@/lib/beta";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import DutyPanel, { type Req } from "@/components/DutyPanel";
 import { listPending, removePending, savePending, type Pending } from "@/lib/pendingUploads";
-import { Alert, FieldRow, Icons, Page, Row, Section } from "@/components/ios";
+import { Alert, DoneMark, FieldRow, Icons, Page, Row, Section } from "@/components/ios";
 import { useT } from "@/lib/i18n";
 
 type Item = {
@@ -327,7 +327,7 @@ function Photographer() {
         <Section
           footer={
             drone
-              ? "Within minutes, each photo goes to the driver whose plate is in it. Photos with no matching plate are deleted."
+              ? "Within minutes, each photo goes to the driver whose plate is in it. The rest are deleted."
               : undefined
           }
         >
@@ -343,9 +343,9 @@ function Photographer() {
         </Section>
 
         {!allDone && (
-          <Section>
-            <label className={`ios-row tinted cursor-pointer ${processing > 0 || full ? "pointer-events-none opacity-40" : ""}`}>
-              <span className="ios-row-main">{processing > 0 ? t("Adding photos…") : items.length ? t("Add more photos") : t("Choose photos")}</span>
+          <div className="mt-6">
+            <label className={`btn-outline cursor-pointer ${processing > 0 || full ? "pointer-events-none opacity-40" : ""}`}>
+              <span>{processing > 0 ? t("Adding photos…") : items.length ? t("Add more photos") : t("Choose photos")}</span>
               <input
                 type="file"
                 accept="image/*"
@@ -358,17 +358,17 @@ function Photographer() {
                 }}
               />
             </label>
-          </Section>
+          </div>
         )}
-        {codeMsg && <p className="t-foot mt-3 px-4 font-semibold text-alert">{codeMsg}</p>}
+        {codeMsg && <p className="t-foot mt-3 font-semibold text-alert">{t(codeMsg)}</p>}
 
         {items.length > 0 && (
-          <div className="mt-4 grid grid-cols-3 gap-[2px] overflow-hidden rounded-[10px]">
+          <div className="mt-4 grid grid-cols-3 gap-1.5">
             {items.map((it) => (
-              <figure key={it.id} className="relative">
+              <figure key={it.id} className="relative overflow-hidden rounded-[12px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={it.view} alt={drone ? t("Drone shot") : t("Photo for {code}", { code })} className="aspect-square w-full object-cover" />
-                <figcaption className="t-caption absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/45 px-2 py-1 text-white">
+                <figcaption className="t-caption absolute inset-x-0 bottom-0 flex items-center justify-between bg-[#262320]/60 px-2 py-1 text-white">
                   <span>
                     {it.state === "ready" && t("Ready")}
                     {it.state === "uploading" && t("Uploading…")}
@@ -382,7 +382,7 @@ function Photographer() {
                     onClick={() => remove(it.id)}
                     aria-label={t("Remove this photo")}
                   >
-                    <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[15px] leading-none text-white">
+                    <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-[#262320]/75 text-[15px] leading-none text-white">
                       ×
                     </span>
                   </button>
@@ -403,12 +403,12 @@ function Photographer() {
             <Section
               footer={
                 drone
-                  ? "Usually in a few minutes, each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted."
-                  : "The driver usually sees them with their code in under a minute, once other cars are removed. Photos nobody buys are deleted after 24 hours."
+                  ? "Usually in a few minutes, each photo goes to the driver whose plate is in it. The rest are deleted."
+                  : "The driver usually sees them in under a minute. Photos nobody buys are deleted after 24 hours."
               }
             >
               <Row
-                icon={<span className="flex size-6 items-center justify-center rounded-full bg-[var(--ms-green)] text-white">{"\u2713"}</span>}
+                icon={<DoneMark />}
                 label={<span className="font-semibold">{t(`${doneCount} ${doneCount === 1 ? "photo" : "photos"} ${drone ? "uploaded" : `sent to ${code}`}`)}</span>}
               />
             </Section>
@@ -425,7 +425,7 @@ function Photographer() {
                 <Link href={`/c/${code}`} className="ios-btn mt-8">
                   {t("See the photos for {code}", { code })}
                 </Link>
-                <button className="ios-plain block mt-1" onClick={nextCar}>
+                <button className="btn-outline mt-3" onClick={nextCar}>
                   {t("Next car")}
                 </button>
               </>
@@ -440,7 +440,7 @@ function Photographer() {
   const cutGroup = cutOff.length ? cutOff.filter((p) => p.code === cutOff[0].code && p.drone === cutOff[0].drone) : [];
   return (
     <Page title="Shoot" tabs="photographer">
-      <p className="ios-intro t-sub mt-1 px-1 text-stone">
+      <p className="ios-intro t-sub text-stone">
         {t("Photographer code")} <span className="mono-code text-char">{pid}</span>
       </p>
       {cutOff.length > 0 && cutGroup.length > 0 && (
@@ -487,6 +487,7 @@ function Photographer() {
 
       <form onSubmit={checkCode}>
         <Section
+          prominent
           header="A driver at the booth?"
           footer={codeMsg ? <span className="font-semibold text-alert">{t(codeMsg)}</span> : "Only photograph a car whose driver shows you a code."}
         >
@@ -504,13 +505,13 @@ function Photographer() {
               setCodeMsg("");
             }}
           />
-          <button className="ios-row tinted" disabled={!codeInput.trim()}>
-            <span className={codeInput.trim() ? "" : "text-[var(--ms-label3)]"}>{t("Check code")}</span>
-          </button>
         </Section>
+        <button className="btn-outline mt-4" disabled={!codeInput.trim()}>
+          {t("Check code")}
+        </button>
       </form>
 
-      <Section footer="For photos of many cars at once. Within minutes, each photo goes to the driver whose plate is in it. Photos with no matching plate are deleted.">
+      <Section footer="For photos of many cars at once. Each one goes to the driver whose plate is in it.">
         <Row icon={Icons.camera} label="Upload drone shots" chevron onClick={() => (setDrone(true), track("drone_mode"))} />
       </Section>
 

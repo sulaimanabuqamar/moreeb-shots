@@ -1,54 +1,77 @@
 @import "tailwindcss";
 
-/* Moreeb Shots, built to Apple's Human Interface Guidelines: system font, system colours,
-   inset grouped lists, large titles, a floating translucent tab bar, sheets with a grabber. Light and dark. */
+/* Moreeb Shots: it works like an iPhone app (floating tab bar, sheets, back button, 44 pt tap areas) and looks like itself:
+   Archivo with its wide, heavy cut, plain white pages, dark buttons, sand for what's selected, thin lines instead of boxes. */
+
+/* Archivo's Latin letters come from next/font (layout.tsx). Turkish and other letters, and the Arabic, load only when used.
+   Alexandria is the Arabic match: a wide, heavy Arabic with the same proportions as Archivo's expanded cut. */
+@font-face {
+  font-family: "Archivo Ext";
+  src: url("../fonts/archivo-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "Alexandria";
+  src: url("../fonts/alexandria-arabic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
 :root {
-  --ms-bg: #f2f2f7; /* systemGroupedBackground */
-  --ms-cell: #ffffff; /* secondarySystemGroupedBackground */
-  --ms-label: #000000;
-  --ms-label2: rgb(60 60 67 / 0.6); /* secondaryLabel */
-  --ms-label3: rgb(60 60 67 / 0.3); /* tertiaryLabel */
-  --ms-sep: rgb(60 60 67 / 0.29); /* separator */
-  --ms-fill: rgb(118 118 128 / 0.12); /* tertiarySystemFill */
-  --ms-fill2: rgb(120 120 128 / 0.2);
-  --ms-tint: #9a5b13; /* dune amber: the app's accent */
+  --ms-bg: #ffffff;
+  --ms-cell: #ffffff;
+  --ms-label: #262320;
+  --ms-label2: #6f6860; /* secondary text */
+  --ms-label3: #a39a8e; /* placeholders, chevrons */
+  --ms-sep: #e4dacb; /* thin lines */
+  --ms-edge: #d8cdbb; /* outline of buttons and choices */
+  --ms-fill: #f0e7d8; /* soft sand: the selected tab, pressed rows */
+  --ms-fill2: #f0e7d8;
+  --ms-sand: #dcc7a4; /* selected */
+  --ms-on-sand: #262320;
+  --ms-tint: #262320; /* things you can tap */
+  --ms-amber: #9a5b13; /* the selected tab's icon and name */
+  --ms-btn: #262320; /* the main button */
   --ms-on-tint: #ffffff;
-  --ms-red: #ff3b30;
-  --ms-green: #34c759;
-  --ms-bar: rgb(249 249 249 / 0.9); /* chrome behind blur */
-  --ms-glass: rgb(250 250 252 / 0.9);
-  --ms-glass-edge: rgb(255 255 255 / 0.7);
-  --ms-shadow: 0 8px 30px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
-  --ms-sheet: #f2f2f7;
-  --ms-photo: #e5ddd0;
+  --ms-red: #9b2c1c;
+  --ms-bar: rgb(255 255 255 / 0.92);
+  --ms-shadow: 0 6px 24px rgb(38 35 32 / 0.14), 0 1px 3px rgb(38 35 32 / 0.08);
+  --ms-sheet: #ffffff;
+  --ms-photo: #dcc7a4; /* before a photo loads */
+  --ms-field: #ffffff; /* behind a text field, also under autofill */
   color-scheme: light;
 }
-/* data-theme is set before the first paint by THEME_BOOT: Light by default, or the choice made on Home. */
+/* data-theme is set before the first paint by THEME_BOOT: Light by default, or the choice made on Home.
+   Dark is the dune after sunset: warm browns, never grey or pure black. */
 :root[data-theme="dark"] {
-  --ms-bg: #000000;
-  --ms-cell: #1c1c1e;
-  --ms-label: #ffffff;
-  --ms-label2: rgb(235 235 245 / 0.6);
-  --ms-label3: rgb(235 235 245 / 0.3);
-  --ms-sep: rgb(84 84 88 / 0.6);
-  --ms-fill: rgb(118 118 128 / 0.24);
-  --ms-fill2: rgb(120 120 128 / 0.36);
-  --ms-tint: #e0a34e;
-  --ms-on-tint: #1d1206;
-  --ms-red: #ff453a;
-  --ms-green: #30d158;
-  --ms-bar: rgb(22 22 24 / 0.9);
-  --ms-glass: rgb(36 36 38 / 0.88);
-  --ms-glass-edge: rgb(255 255 255 / 0.14);
-  --ms-shadow: 0 8px 30px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
-  --ms-sheet: #1c1c1e;
-  --ms-photo: #2c2c2e;
+  --ms-bg: #1c1814;
+  --ms-cell: #1c1814;
+  --ms-label: #f6efe4;
+  --ms-label2: #b9ad9d;
+  --ms-label3: #857a6c;
+  --ms-sep: #3d352c;
+  --ms-edge: #574b3e;
+  --ms-fill: #3a3128;
+  --ms-fill2: #3a3128;
+  --ms-tint: #f6efe4;
+  --ms-amber: #ecc88f;
+  --ms-btn: #f0e7d8;
+  --ms-on-tint: #262320;
+  --ms-red: #f0907c;
+  --ms-bar: rgb(28 24 20 / 0.92);
+  --ms-shadow: 0 6px 24px rgb(0 0 0 / 0.45), 0 0 0 1px #3d352c;
+  --ms-sheet: #26211b;
+  --ms-photo: #3a3128;
+  --ms-field: #1c1814;
   color-scheme: dark;
 }
 
-/* Old names, mapped onto the system colours so every screen follows light and dark. */
 @theme {
-  --color-warm: var(--ms-cell);
+  --color-warm: var(--ms-on-tint);
   --color-sand: var(--ms-photo);
   --color-sand-soft: var(--ms-fill);
   --color-char: var(--ms-label);
@@ -58,7 +81,7 @@
   --color-tint: var(--ms-tint);
   --color-bg: var(--ms-bg);
   --color-cell: var(--ms-cell);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-archivo), "Archivo Ext", "Alexandria", system-ui, -apple-system, sans-serif;
 }
 
 html,
@@ -67,38 +90,49 @@ body {
   color: var(--ms-label);
   font-family: var(--font-sans);
   font-size: 17px;
-  line-height: 1.29;
-  letter-spacing: -0.41px; /* SF Pro Text at 17 pt */
+  line-height: 1.35;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   overflow-wrap: break-word;
 }
 
-/* Text styles (iOS Dynamic Type, default size). */
-.t-large { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: 0.37px; }
-.t-title1 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: 0.36px; }
-.t-title2 { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: 0.35px; }
-.t-title3 { font-size: 20px; line-height: 25px; font-weight: 600; letter-spacing: 0.38px; }
-.t-headline { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.41px; }
-.t-body { font-size: 17px; line-height: 22px; letter-spacing: -0.41px; }
-.t-sub { font-size: 15px; line-height: 20px; letter-spacing: -0.24px; }
-.t-foot { font-size: 13px; line-height: 18px; letter-spacing: -0.08px; }
+/* Text styles. The display cut is the same face stretched wide and heavy: titles, codes and prices. */
+.t-hero, .t-large, .t-title1, .t-title2, .t-title3, .t-price, .display, .mono-code {
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.01em;
+}
+.t-hero { font-size: clamp(33px, 10.8vw, 42px); line-height: 1.03; }
+.t-large { font-size: clamp(28px, 8.4vw, 33px); line-height: 1.06; }
+.t-price { font-size: 30px; line-height: 34px; }
+.t-title1 { font-size: 28px; line-height: 32px; }
+.t-title2 { font-size: 23px; line-height: 27px; }
+.t-title3 { font-size: 20px; line-height: 25px; }
+.t-headline { font-size: 17px; line-height: 22px; font-weight: 700; }
+.t-body { font-size: 17px; line-height: 24px; }
+.t-sub { font-size: 16px; line-height: 22px; }
+.t-foot { font-size: 14px; line-height: 20px; }
+.t-sub, .t-foot, .ios-section-footer { text-wrap: pretty; }
 .t-caption { font-size: 12px; line-height: 16px; }
-.mono-code { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; font-weight: 600; }
+.mono-code { font-variant-numeric: tabular-nums; }
+.wide { font-variation-settings: "wdth" 115; }
+.link, .ios-link { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
-/* ---------- navigation bar with a large title that collapses into it ---------- */
+/* ---------- navigation bar: the title moves into it on scroll ---------- */
 .ios-nav {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 30;
   padding-top: env(safe-area-inset-top);
-  transition: background-color 180ms, box-shadow 180ms;
+  pointer-events: none;
 }
+.ios-nav > * { pointer-events: auto; }
+.ios-nav.bare:not(.is-scrolled) > * { pointer-events: none; }
 .ios-nav.is-scrolled {
   background: var(--ms-bar);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: 0 0.33px 0 var(--ms-sep);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 var(--ms-sep);
 }
 .ios-nav-row {
   margin: 0 auto;
@@ -107,12 +141,11 @@ body {
   align-items: center;
   height: 44px;
   max-width: 640px;
-  padding: 0 8px;
+  padding: 0 12px;
 }
 .ios-nav-title {
   font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.41px;
+  font-weight: 700;
   opacity: 0;
   transition: opacity 160ms;
   white-space: nowrap;
@@ -123,237 +156,272 @@ body {
 .ios-nav.is-scrolled .ios-nav-title,
 .ios-nav.always .ios-nav-title { opacity: 1; }
 .ios-content {
+  --side: 22px;
   margin: 0 auto;
   max-width: 640px;
-  padding: calc(44px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+  padding: calc(44px + env(safe-area-inset-top)) var(--side) calc(40px + env(safe-area-inset-bottom));
 }
-.ios-content.has-tabs { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
-.ios-large-title { padding: 3px 4px 8px; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; } /* a long word in a big title wraps instead of widening the page (Safari page zoom, small iPhone) */
+.ios-content.bare { padding-top: calc(16px + env(safe-area-inset-top)); }
+.ios-content.has-tabs { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
+.ios-large-title { padding: 8px 0 8px; text-wrap: balance; overflow-wrap: anywhere; }
 
-/* ---------- floating translucent tab bar (navigation only) ---------- */
+/* A photo from one edge of the phone to the other. */
+.ios-bleed { display: block; width: calc(100% + 2 * var(--side, 0px)); max-width: none; margin-inline: calc(-1 * var(--side, 0px)); background: var(--ms-photo); }
+
+/* ---------- floating tab bar (navigation only) ---------- */
 .ios-tabbar {
   position: fixed;
   z-index: 30;
   left: 50%;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: max(16px, calc(env(safe-area-inset-bottom) - 6px));
   transform: translateX(-50%);
   display: flex;
   gap: 2px;
-  padding: 5px;
+  padding: 6px;
   border-radius: 999px;
-  background: var(--ms-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
-  box-shadow: var(--ms-shadow), inset 0 0 0 0.5px var(--ms-glass-edge);
+  background: var(--ms-sheet);
+  box-shadow: var(--ms-shadow);
 }
 .ios-tab {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 76px;
-  min-height: 52px;
+  gap: 3px;
+  min-width: 84px;
+  min-height: 54px;
   padding: 4px 12px;
   border-radius: 999px;
   color: var(--ms-label);
-  font-size: 10px;
+  font-size: 11.5px;
+  line-height: 14px;
   font-weight: 600;
-  letter-spacing: 0.1px;
 }
-.ios-tab[aria-current="page"] {
-  color: var(--ms-tint);
-  background: var(--ms-fill);
-}
+.ios-tab[aria-current="page"] { color: var(--ms-amber); background: var(--ms-fill); }
 
-/* ---------- inset grouped lists ---------- */
-.ios-section { margin-top: 35px; }
+/* ---------- plain rows with thin lines ---------- */
+.ios-section { margin-top: 30px; }
 .ios-section:first-child,
 .ios-large-title + .ios-section,
-.ios-intro + .ios-section { margin-top: 18px; }
-.ios-section-header { padding: 0 16px 7px; font-size: 13px; line-height: 18px; color: var(--ms-label2); }
-.ios-section-header.prominent { padding: 0 4px 8px; font-size: 20px; line-height: 25px; font-weight: 600; color: var(--ms-label); letter-spacing: 0.38px; }
-.ios-section-footer { padding: 7px 16px 0; font-size: 13px; line-height: 18px; color: var(--ms-label2); }
-.ios-section-footer a { color: var(--ms-tint); display: inline-block; padding: 13px 0; margin: -13px 0; }  /* a 44 pt tap area, same layout */
-.ios-group { background: var(--ms-cell); border-radius: 10px; overflow: hidden; }
+.ios-intro + .ios-section { margin-top: 14px; }
+form > .ios-section:first-child { margin-top: 38px; }
+.ios-large-title + form > .ios-section:first-child { margin-top: 14px; }
+.ios-sheet-bar + .ios-section { margin-top: 4px; }
+.ios-section-header { padding-bottom: 6px; font-size: 14px; line-height: 20px; color: var(--ms-label2); }
+.ios-section-header.prominent {
+  padding-bottom: 4px;
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.01em;
+  color: var(--ms-label);
+}
+.ios-section-footer { padding-top: 10px; font-size: 14px; line-height: 20px; color: var(--ms-label2); }
+.ios-section-footer a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--ms-label); }  /* a 44 pt tap area, same layout */
 .ios-row {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  min-height: 44px;
-  padding: 11px 16px;
+  min-height: 56px;
+  padding: 14px 0;
   text-align: start;
   font-size: 17px;
-  line-height: 22px;
+  line-height: 23px;
   color: var(--ms-label);
-  background: var(--ms-cell);
+  border-bottom: 1px solid var(--ms-sep);
 }
-.ios-group > .ios-row + .ios-row::before,
-.ios-group > * + .ios-row::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline: 16px 0;
-  height: 0.33px;
-  background: var(--ms-sep);
-}
-.ios-group > .ios-row.indent-icon + .ios-row::before { inset-inline-start: 56px; }
+a.ios-row, button.ios-row, .ios-row.tinted { font-weight: 600; }
 a.ios-row:active,
-button.ios-row:active:not(:disabled),
-label.ios-row:active { background: var(--ms-fill2); }
+button.ios-row:active:not(:disabled) { background: linear-gradient(var(--ms-fill), var(--ms-fill)) center / calc(100% + 24px) 100%; }
+button.ios-row:disabled { color: var(--ms-label3); }
 .ios-row-main { flex: 1; min-width: 0; }
-.ios-row-sub { font-size: 15px; line-height: 20px; color: var(--ms-label2); letter-spacing: -0.24px; }
-.ios-row-detail { color: var(--ms-label2); text-align: end; flex-shrink: 0; }
-.ios-chevron { flex-shrink: 0; color: var(--ms-label3); margin-inline-end: -4px; }
-.ios-row.tinted { color: var(--ms-tint); }
+.ios-row-sub { font-size: 15px; line-height: 20px; font-weight: 400; color: var(--ms-label2); }
+.ios-row-detail { color: var(--ms-label2); font-weight: 400; text-align: end; flex-shrink: 0; }
+.ios-row-detail .mono-code { font-size: 19px; }
+.ios-chevron { flex-shrink: 0; color: var(--ms-label3); }
 .ios-row.destructive { color: var(--ms-red); }
 .ios-row.centered { justify-content: center; text-align: center; }
 
-/* Text fields inside rows: label on the left, field fills the rest. */
-.ios-field-label { flex-shrink: 0; width: 96px; }
+/* Text fields: a small name, the value under it, one line below. */
+.ios-field { display: block; min-width: 0; border-bottom: 1px solid var(--ms-sep); padding: 12px 0 9px; cursor: text; }
+.ios-field:focus-within { border-color: var(--ms-label); }
+.ios-field-label { display: block; font-size: 14px; line-height: 20px; color: var(--ms-label2); }
 .ios-input {
-  flex: 1;
-  min-width: 0;
-  height: 22px;
+  display: block;
+  width: 100%;
+  height: 28px;
+  padding: 0;
   border: 0;
+  border-radius: 0;
   outline: none;
   background: transparent;
   color: var(--ms-label);
   font: inherit;
-  font-size: 17px;
-  letter-spacing: -0.41px;
+  font-size: 19px;
+  font-weight: 600;
 }
-.ios-input::placeholder { color: var(--ms-label3); }
-.ios-input.code { text-transform: uppercase; font-weight: 600; letter-spacing: 0.04em; }
+.ios-input::placeholder { color: var(--ms-label3); font-weight: 400; opacity: 1; }
+.ios-input.code { height: 32px; font-size: 22px; font-weight: 800; font-variation-settings: "wdth" 125; text-transform: uppercase; }
+.ios-input.code::placeholder { font-weight: 500; font-variation-settings: "wdth" 112; }
+/* Safari and Chrome paint a yellow or blue box behind a filled-in name or email. It is covered with the page's own colour. */
+.ios-input:-webkit-autofill,
+.ios-input:-webkit-autofill:hover,
+.ios-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 100px var(--ms-field) inset !important;
+  box-shadow: 0 0 0 100px var(--ms-field) inset !important;
+  -webkit-text-fill-color: var(--ms-label) !important;
+  caret-color: var(--ms-label);
+  transition: background-color 100000s, color 100000s;
+}
+.ios-input:autofill {
+  box-shadow: 0 0 0 100px var(--ms-field) inset !important;
+  -webkit-text-fill-color: var(--ms-label) !important;
+}
 .ios-textarea {
   display: block;
   width: 100%;
-  min-height: 96px;
-  padding: 11px 16px;
-  border: 0;
+  min-height: 104px;
+  padding: 13px 15px;
+  border: 1px solid var(--ms-edge);
+  border-radius: 14px;
   outline: none;
   resize: vertical;
-  background: var(--ms-cell);
+  background: transparent;
   color: var(--ms-label);
   font: inherit;
   font-size: 17px;
 }
-.ios-textarea::placeholder { color: var(--ms-label3); }
-input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-align: right; color: var(--ms-tint); }
+.ios-textarea:focus { border-color: var(--ms-label); }
+.ios-textarea::placeholder { color: var(--ms-label3); opacity: 1; }
 
-/* ---------- buttons: one filled per screen, the rest plain and tinted ---------- */
-.ios-btn,
-.btn {
+/* ---------- buttons: a dark main one, an outlined second one, underlined text for the rest ---------- */
+.ios-btn, .btn, .ios-plain.block:not(.small), .btn-outline {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 50px;
-  padding: 0 20px;
-  border-radius: 14px;
-  background: var(--ms-tint);
-  color: var(--ms-on-tint);
+  min-height: 56px;
+  padding: 8px 18px;
+  border-radius: 16px;
   font-size: 17px;
+  line-height: 22px;
   font-weight: 600;
-  letter-spacing: -0.41px;
-  transition: opacity 120ms;
+  text-align: center;
+  transition: opacity 120ms, transform 120ms;
 }
-.ios-btn:active:not(:disabled), .btn:active:not(:disabled) { opacity: 0.75; }
-.ios-btn:disabled, .btn:disabled { opacity: 0.35; }
-.ios-plain,
-.btn-outline {
+.ios-btn, .btn { background: var(--ms-btn); color: var(--ms-on-tint); }
+.ios-plain.block:not(.small), .btn-outline { border: 1px solid var(--ms-edge); color: var(--ms-label); }
+.ios-btn:active:not(:disabled), .btn:active:not(:disabled), .btn-outline:active:not(:disabled), .ios-plain.block:not(.small):active:not(:disabled) { opacity: 0.8; transform: scale(0.985); }
+.ios-btn:disabled, .btn:disabled, .btn-outline:disabled { opacity: 0.35; }
+.ios-btn.compact { width: auto; min-height: 44px; border-radius: 13px; font-size: 16px; }
+.ios-plain {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 4px;
-  color: var(--ms-tint);
+  color: var(--ms-label);
   font-size: 17px;
-  letter-spacing: -0.41px;
-  background: none;
 }
-.ios-plain.block, .btn-outline { display: flex; width: 100%; }
 .ios-plain.bold { font-weight: 600; }
-.ios-plain:active:not(:disabled) { opacity: 0.4; }
-.ios-plain:disabled, .btn-outline:disabled { color: var(--ms-label3); }
 .ios-plain.destructive { color: var(--ms-red); }
-.ios-plain.small { font-size: 15px; letter-spacing: -0.24px; }
+.ios-plain:active:not(:disabled) { opacity: 0.5; }
+.ios-plain:disabled { color: var(--ms-label3); }
+.ios-plain.small { font-size: 16px; text-decoration: underline; text-decoration-color: var(--ms-edge); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.ios-plain.small.block { display: flex; width: 100%; }
 
-/* ---------- switch, segmented control, checkmark ---------- */
+/* ---------- choices: outlined, sand when picked ---------- */
+.ios-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--ms-edge);
+  border-radius: 14px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ms-label);
+}
+.ios-choice[aria-pressed="true"], .ios-choice.picked { background: var(--ms-sand); border-color: var(--ms-sand); color: var(--ms-on-sand); }
+.ios-choice:active { opacity: 0.8; }
+.ios-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.ios-seg.fit { grid-auto-columns: auto; }
+
 .ios-switch {
   position: relative;
   flex-shrink: 0;
-  width: 51px;
-  height: 31px;
+  width: 52px;
+  height: 32px;
   border-radius: 999px;
-  background: var(--ms-fill2);
+  background: var(--ms-edge);
   transition: background-color 200ms;
 }
 .ios-switch::after {
   content: "";
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 27px;
-  height: 27px;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 3px 1px rgb(0 0 0 / 0.06);
+  background: #ffffff;
   transition: transform 200ms;
 }
-.ios-switch[aria-checked="true"] { background: var(--ms-green); }
-.ios-switch[aria-checked="true"]::after { transform: translateX(20px); }
+.ios-switch[aria-checked="true"] { background: var(--ms-btn); }
+.ios-switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--ms-on-tint); }
 .ios-switch:disabled { opacity: 0.4; }
-/* A 44 pt hit area around the 31 pt switch. */
-.ios-switch::before { content: ""; position: absolute; inset: -7px -4px; }
+/* A 44 pt hit area around the switch. */
+.ios-switch::before { content: ""; position: absolute; inset: -6px -4px; }
 
-.ios-seg {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 9px;
-  background: var(--ms-fill);
-}
-.ios-seg > button {
-  min-height: 32px;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ms-label);
-}
-.ios-seg > button[aria-pressed="true"] {
-  background: var(--ms-cell);
-  font-weight: 600;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
-}
-[data-theme="dark"] .ios-seg > button[aria-pressed="true"] { background: #636366; }
-/* The segmented control sits inside a row, which gives it its 44 pt height. */
-.ios-seg-row { padding: 6px 16px; min-height: 44px; display: flex; align-items: center; }
-.ios-seg-row > .ios-seg { flex: 1; }
-
-/* Consent and similar: a real checkbox, drawn as the iOS selection circle. */
+/* One sentence beside a tick. */
+.ios-tick { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; font-size: 16px; line-height: 22px; cursor: pointer; }
+.ios-tick a { display: inline-block; padding: 11px 6px; margin: -11px -6px; }
 .ios-check {
   -webkit-appearance: none;
   appearance: none;
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  position: relative;
+  width: 28px;
+  height: 28px;
   margin: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1.5px solid var(--ms-label3);
-  display: grid;
-  place-items: center;
+  cursor: pointer;
 }
-.ios-check:checked {
-  border-color: var(--ms-tint);
-  background: var(--ms-tint)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E")
-    center / 16px no-repeat;
+.ios-check::before { content: ""; position: absolute; inset: -10px; }
+.ios-check:checked { border-color: var(--ms-btn); background: var(--ms-btn); }
+.ios-check:checked::after {
+  content: "";
+  position: absolute;
+  left: 8.5px;
+  top: 4px;
+  width: 7px;
+  height: 13px;
+  border: solid var(--ms-on-tint);
+  border-width: 0 2.4px 2.4px 0;
+  transform: rotate(45deg);
+}
+
+/* A numbered or ticked step. */
+.ios-step { display: flex; width: 28px; height: 28px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; font-size: 14px; font-weight: 700; border: 1.5px solid var(--ms-edge); color: var(--ms-label2); }
+.ios-step.done { background: var(--ms-btn); border-color: var(--ms-btn); color: var(--ms-on-tint); }
+.ios-step.now { background: var(--ms-sand); border-color: var(--ms-sand); color: var(--ms-on-sand); }
+
+/* The smallest iPhones. */
+@media (max-width: 350px) {
+  .ios-seg { gap: 7px; }
+  .ios-choice { padding-inline: 5px; font-size: 15px; }
+  .ios-seg.fit > .ios-choice { min-width: max-content; }
+  .grid-cols-2 > :is(.ios-btn, .btn-outline) { padding-inline: 6px; font-size: 16px; }
+  .ios-section-header.prominent { font-size: 18.5px; }
+  [dir="rtl"] .grid-cols-2 > :is(.ios-btn, .btn-outline) { padding-inline: 4px; font-size: 14.5px; }
 }
 
 /* ---------- sheets, alerts, action sheets ---------- */
@@ -364,19 +432,21 @@ input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgb(0 0 0 / 0.4);
+  background: rgb(38 35 32 / 0.45);
   animation: dim-in 220ms ease-out both;
 }
+[data-theme="dark"] .ios-dim { background: rgb(0 0 0 / 0.55); }
 .ios-sheet {
+  --ms-field: var(--ms-sheet);
   position: relative;
   width: 100%;
   max-width: 640px;
   max-height: 94svh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 16px 16px 0 0;
+  border-radius: 24px 24px 0 0;
   background: var(--ms-sheet);
-  padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+  padding: 0 22px calc(24px + env(safe-area-inset-bottom));
   animation: sheet-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .ios-grabber {
@@ -385,111 +455,91 @@ input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-
   z-index: 1;
   display: flex;
   justify-content: center;
-  padding-top: 5px;
-  margin: 0 -16px;
+  padding-top: 7px;
+  margin: 0 -22px;
   background: var(--ms-sheet);
 }
-.ios-grabber > span { width: 36px; height: 5px; border-radius: 999px; background: var(--ms-label3); }
+.ios-grabber > span { width: 38px; height: 5px; border-radius: 999px; background: var(--ms-edge); }
 .ios-sheet-bar {
   position: sticky;
-  top: 10px;
+  top: 12px;
   z-index: 1;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: 44px;
-  margin: 0 -16px;
-  padding: 0 8px;
+  min-height: 48px;
+  margin: 0 -22px;
+  padding: 0 22px;
   background: var(--ms-sheet);
 }
-.ios-sheet .ios-group { background: var(--ms-cell); }
-[data-theme="dark"] .ios-sheet :is(.ios-group, .ios-row, .ios-textarea) { background: #2c2c2e; }
-
 .ios-alert-dim { align-items: center; padding: 24px; }
 .ios-alert {
-  width: 270px;
+  width: 300px;
   overflow: hidden;
-  border-radius: 14px;
-  background: var(--ms-bar);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  backdrop-filter: saturate(180%) blur(30px);
+  border-radius: 20px;
+  background: var(--ms-sheet);
   text-align: center;
   animation: alert-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.ios-alert-body { padding: 19px 16px 18px; }
-.ios-alert-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; box-shadow: inset 0 0.33px 0 var(--ms-sep); }
+.ios-alert-body { padding: 22px 20px 20px; }
+.ios-alert-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--ms-sep); }
 .ios-alert-actions.stacked { grid-auto-flow: row; }
-.ios-alert-actions > button { min-height: 44px; font-size: 17px; color: var(--ms-tint); }
-.ios-alert-actions > button + button { box-shadow: inset 0.33px 0 0 var(--ms-sep); }
-.ios-alert-actions.stacked > button + button { box-shadow: inset 0 0.33px 0 var(--ms-sep); }
-.ios-alert-actions > button.bold { font-weight: 600; }
-.ios-alert-actions > button.destructive { color: var(--ms-red); }
+.ios-alert-actions > button { min-height: 50px; font-size: 17px; }
+.ios-alert-actions > button + button { border-inline-start: 1px solid var(--ms-sep); }
+.ios-alert-actions.stacked > button + button { border-inline-start: 0; border-top: 1px solid var(--ms-sep); }
+.ios-alert-actions > button.bold { font-weight: 700; }
+.ios-alert-actions > button.destructive { color: var(--ms-red); font-weight: 600; }
 
-.ios-actions { width: 100%; max-width: 640px; padding: 0 8px calc(8px + env(safe-area-inset-bottom)); animation: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.ios-actions-group { overflow: hidden; border-radius: 14px; background: var(--ms-bar); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); }
-.ios-actions-group > button { display: block; width: 100%; min-height: 57px; font-size: 20px; color: var(--ms-tint); }
-.ios-actions-group > * + * { box-shadow: inset 0 0.33px 0 var(--ms-sep); }
+.ios-actions { width: 100%; max-width: 640px; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); animation: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ios-actions-group { overflow: hidden; border-radius: 20px; background: var(--ms-sheet); }
+.ios-actions-group > button { display: block; width: 100%; min-height: 58px; font-size: 18px; font-weight: 600; }
+.ios-actions-group > * + * { border-top: 1px solid var(--ms-sep); }
 .ios-actions-group > button.destructive { color: var(--ms-red); }
-.ios-actions-title { padding: 14px 16px; font-size: 13px; color: var(--ms-label2); text-align: center; }
-.ios-actions-cancel { margin-top: 8px; display: block; width: 100%; min-height: 57px; border-radius: 14px; background: var(--ms-cell); font-size: 20px; font-weight: 600; color: var(--ms-tint); }
+.ios-actions-title { padding: 16px; font-size: 14px; color: var(--ms-label2); text-align: center; }
+.ios-actions-cancel { margin-top: 8px; display: block; width: 100%; min-height: 58px; border-radius: 20px; background: var(--ms-sheet); font-size: 18px; font-weight: 700; }
 
-/* Bottom toolbar (guided demo): opaque enough to read, blurred like the nav bar. */
-.ios-toolbar {
-  position: fixed;
-  inset: auto 0 0 0;
-  z-index: 30;
-  background: var(--ms-bar);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: 0 -0.33px 0 var(--ms-sep);
-}
+/* Bottom toolbar (guided demo). */
+.ios-toolbar { position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--ms-bg); box-shadow: 0 -1px 0 var(--ms-sep); }
 
 /* Tap-to-open details: a small row, the detail inside. */
-.ios-disclosure > summary { list-style: none; cursor: pointer; }
+.ios-disclosure > summary { list-style: none; cursor: pointer; font-weight: 600; }
 .ios-disclosure > summary::-webkit-details-marker { display: none; }
 .ios-disclosure > summary .ios-chevron { transition: transform 200ms; }
-.ios-disclosure[open] > summary .ios-chevron { transform: rotate(90deg); }
+.ios-disclosure[open] > summary .ios-chevron { transform: rotate(90deg) !important; }
 
-/* Photos */
-.ios-photo { display: block; width: 100%; border-radius: 10px; background: var(--ms-photo); }
-
-:focus-visible { outline: 2px solid var(--ms-tint); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ms-label); outline-offset: 3px; }
 .ios-input:focus-visible, .ios-textarea:focus-visible { outline: none; }
 
 @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
-@keyframes dim-in { from { background: rgb(0 0 0 / 0); } }
-@keyframes alert-in { from { transform: scale(1.12); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes push-in { from { transform: translateX(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
-.push-in { animation: push-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes dim-in { from { background: rgb(38 35 32 / 0); } }
+@keyframes alert-in { from { transform: scale(1.08); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .ios-sheet, .ios-actions, .ios-alert, .ios-dim, .push-in { animation: none; }
+  .ios-sheet, .ios-actions, .ios-alert, .ios-dim { animation: none; }
 }
 
-/* Old class names still used by the guided demo's drawn phones. */
-.link { color: var(--ms-tint); }
-.display { font-weight: 700; letter-spacing: 0.2px; }
-.wide { letter-spacing: 0.02em; }
+/* "Another day": the whole choice opens the phone's date picker. */
+.ios-date { position: relative; }
+.ios-date > input { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 17px; cursor: pointer; }
+.ios-date > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.ios-date:not(.picked):focus-within { border-color: var(--ms-label); }
 
-/* Empty date field: iOS shows nothing until a day is picked (WebKit otherwise paints today's date). */
-.ios-date-empty { color: transparent; -webkit-text-fill-color: transparent; }
-.ios-date-empty::-webkit-datetime-edit,
-.ios-date-empty::-webkit-calendar-picker-indicator { opacity: 0; }  /* Chrome draws its own icon over the hint */
-.ios-date-wrap { position: relative; flex: 1; display: flex; }
-.ios-date-hint { position: absolute; inset: 0; display: flex; align-items: center; color: var(--ms-label3, #8e8e93); pointer-events: none; font-size: 17px; }
+/* Small text at the bottom of Home: language, appearance and the rest. */
+.home-link { display: inline-flex; align-items: center; position: relative; min-height: 36px; color: var(--ms-label2); font-size: 15px; line-height: 20px; }
+.home-link::before { content: ""; position: absolute; inset: -4px -8px; }
+.home-link:active { opacity: 0.5; }
+.home-link > select { position: absolute; inset: -4px -8px; width: calc(100% + 16px); height: calc(100% + 8px); opacity: 0; font-size: 17px; cursor: pointer; }
+.home-link:focus-within { outline: 2px solid var(--ms-label); outline-offset: 3px; border-radius: 4px; }
 
-/* Arabic, right to left: chevrons point the other way. */
+/* Arabic, right to left. No letter spacing (it breaks the joins); chevrons point the other way. */
+[dir="rtl"] * { letter-spacing: 0 !important; }
 [dir="rtl"] .ios-chevron,
-[dir="rtl"] .ios-back-chevron {
-  transform: scaleX(-1);
-}
-
-/* Language switch on Home: a clear, full-size tap target (44 pt) with a globe. */
-.ios-lang-switch, .ios-appearance {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
-  border-radius: 999px; background: var(--ms-fill, rgba(120, 120, 128, 0.12)); color: var(--ms-tint);
-  font-size: 17px; font-weight: 600;
-}
-.ios-lang-switch:active, .ios-appearance:active { opacity: 0.6; }
-.ios-appearance { position: relative; }
-.ios-appearance:focus-within { outline: 2px solid var(--ms-tint); outline-offset: 2px; }
-.ios-appearance > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 17px; cursor: pointer; }
+[dir="rtl"] .ios-back-chevron { transform: scaleX(-1); }
+[dir="rtl"] .t-hero { font-size: clamp(31px, 9.7vw, 38px); line-height: 1.38; }
+[dir="rtl"] .t-large { font-size: clamp(26px, 7.9vw, 31px); line-height: 1.42; }
+[dir="rtl"] .t-price { line-height: 42px; }
+[dir="rtl"] .t-title2, [dir="rtl"] .t-title3, [dir="rtl"] .ios-section-header.prominent { line-height: 32px; }
+[dir="rtl"] .ios-row, [dir="rtl"] .t-body, [dir="rtl"] .ios-btn, [dir="rtl"] .btn-outline, [dir="rtl"] .ios-plain.block { font-size: 16px; }
+[dir="rtl"] .t-sub, [dir="rtl"] .ios-tick { font-size: 15px; line-height: 24px; }
+[dir="rtl"] .t-foot, [dir="rtl"] .ios-section-footer, [dir="rtl"] .ios-section-header:not(.prominent), [dir="rtl"] .ios-field-label { font-size: 13px; line-height: 21px; }
+[dir="rtl"] .ios-choice { font-size: 14.5px; }
+[dir="rtl"] .home-link { font-size: 14px; }

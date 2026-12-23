@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     const ok = await putOnce(`codes/${code}.json`, {
       code,
       consentAt: new Date().toISOString(),
-      consentVersion: 3, // v3: no blur; the driver agrees for everyone in the car
+      consentVersion: 4, // v4: the same agreement as v3 (no blur; for everyone in the car), in one shorter sentence
       removeOthers, // erase other cars after upload (the driver can untick it to keep friends' cars)
     }).catch(() => false);
     if (ok) {

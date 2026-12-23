@@ -1,7 +1,7 @@
 "use client";
-// iOS building blocks, after Apple's Human Interface Guidelines: a navigation bar whose large title collapses into it on
-// scroll, a floating translucent tab bar (navigation only), inset grouped lists, switches, segmented controls,
-// bottom sheets with a grabber, alerts and action sheets.
+// The app's building blocks. They work the way an iPhone app does (a title that moves into the bar on scroll, a floating tab
+// bar, switches, sheets with a grabber, alerts, action sheets) in Moreeb Shots' own look: plain rows with thin lines,
+// wide heavy titles, dark buttons, sand for what's selected. The look itself is in globals.css.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -17,9 +17,9 @@ const I = ({ d, size = 24 }: { d: React.ReactNode; size?: number }) => (
   </svg>
 );
 export const Icons = {
-  dune: <I d={<><path d="M2 18c3-5 6-8 10-8s7 3 10 8" /><path d="M7 14l3-1.5" /><circle cx="17" cy="6" r="2" /></>} />,
-  album: <I d={<><rect x="3" y="6" width="15" height="14" rx="2.5" /><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17" /><path d="M3 16l4-4 3.5 3.5L13 13l5 5" /></>} />,
-  calendar: <I d={<><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>} />,
+  dune: <I d={<><path d="M2 18.5c3.6-.6 5.2-3.6 6.8-7C10.2 8.5 11.4 6 13.2 6s3 2.3 4.3 5.200c1.3 3 2.3 6 4.5 7.3" /><path d="M9 11.300c1.8 1.4 2.6 4 3.8 7" /></>} />,
+  album: <I d={<><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3.5 17.500l4.7-5 3.6 3.7 3-3 5.7 5.3" /><circle cx="16" cy="8.7" r="1.5" /></>} />,
+  calendar: <I d={<><rect x="3" y="4.5" width="18" height="16" rx="3" /><path d="M3 10h18M8 2.500v4M16 2.500v4" /></>} />,
   camera: <I d={<><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" /><circle cx="12" cy="12.5" r="3.5" /></>} />,
   wallet: <I d={<><rect x="3" y="6" width="18" height="13" rx="2.5" /><path d="M3 10h18M16 15h2" /></>} />,
   chart: <I d={<><path d="M4 20V10M10 20V4M16 20v-7M21 20H3" /></>} />,
@@ -106,10 +106,10 @@ export function BackButton({ label = "Back", onClick }: { label?: string; onClic
           else router.push(parentOf(window.location.pathname));
         })
       }
-      className="ios-plain justify-self-start gap-1 pr-2 pl-1"
+      className="ios-plain justify-self-start gap-2 px-1.5"
     >
-      <svg className="ios-back-chevron" width="13" height="21" viewBox="0 0 13 21" aria-hidden="true">
-        <path d="M10.5 2L2.5 10.5l8 8.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <svg className="ios-back-chevron" width="10" height="17" viewBox="0 0 10 17" aria-hidden="true">
+        <path d="M8.5 1.500l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="max-w-[30vw] truncate">{t(label)}</span>
     </button>
@@ -146,7 +146,7 @@ export function Page({
   }, []);
   return (
     <>
-      <header className={`ios-nav ${scrolled ? "is-scrolled" : ""} ${large ? "" : "always"}`}>
+      <header className={`ios-nav ${scrolled ? "is-scrolled" : ""} ${large ? "" : "always"} ${back || onBack || trailing ? "" : "bare"}`}>
         <div className="ios-nav-row">
           <div className="justify-self-start">{back || onBack ? <BackButton label={backLabel} onClick={onBack} /> : null}</div>
           <span className="ios-nav-title" aria-hidden={large}>
@@ -155,7 +155,7 @@ export function Page({
           <div className="flex justify-self-end">{trailing}</div>
         </div>
       </header>
-      <main className={`ios-content ${tabs ? "has-tabs" : ""}`}>
+      <main className={`ios-content ${tabs ? "has-tabs" : ""} ${back || onBack || trailing || !large ? "" : "bare"}`}>
         {large && <h1 className="ios-large-title t-large">{title}</h1>}
         {!large && <h1 className="sr-only">{title}</h1>}
         {children}
@@ -165,7 +165,7 @@ export function Page({
   );
 }
 
-// ---------- grouped lists ----------
+// ---------- lists: plain rows with thin lines ----------
 export function Section({
   header,
   footer,
@@ -219,7 +219,7 @@ export function Row({ label, sub, detail, icon, trailing, href, external, onClic
   const cls = `ios-row ${tone ?? ""} ${centered ? "centered" : ""} ${icon ? "indent-icon" : ""} ${className}`;
   const inner = (
     <>
-      {icon && <span className="flex size-7 shrink-0 items-center justify-center text-tint">{icon}</span>}
+      {icon && <span className="flex size-7 shrink-0 items-center justify-center">{icon}</span>}
       {(label || sub) && (
         <span className={centered ? "" : "ios-row-main"}>
           {label && <span className="block">{label}</span>}
@@ -230,7 +230,7 @@ export function Row({ label, sub, detail, icon, trailing, href, external, onClic
       {detail != null && <span className="ios-row-detail">{detail}</span>}
       {trailing}
       {checked && <span className="shrink-0 text-tint">{Icons.check}</span>}
-      {(chevron ?? !!href) && !external && <Chevron />}
+      {(chevron ?? (!!href || (tone === "tinted" && !!onClick && !centered && !trailing))) && <Chevron />}
     </>
   );
   if (href)
@@ -252,11 +252,11 @@ export function Row({ label, sub, detail, icon, trailing, href, external, onClic
   return <div className={cls}>{inner}</div>;
 }
 
-/** A text field row: a label on the left and the field filling the rest. */
+/** A text field: a small name, the value under it, one line below. */
 export function FieldRow({ label, id, code, placeholder, ...rest }: { label: string; id: string; code?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
   const t = useT();
   return (
-    <label htmlFor={id} className="ios-row">
+    <label htmlFor={id} className="ios-field">
       <span className="ios-field-label">{t(label)}</span>
       <input id={id} className={`ios-input ${code ? "code" : ""}`} placeholder={placeholder && !code ? t(placeholder) : placeholder} {...rest} />
     </label>
@@ -268,12 +268,37 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
   return <button type="button" role="switch" aria-checked={on} aria-label={t(label)} disabled={disabled} onClick={() => onChange(!on)} className="ios-switch" />;
 }
 
-export function Segmented<V extends string | number | boolean>({ options, value, onChange, label }: { options: [V, string][]; value: V | null; onChange: (v: V) => void; label: string }) {
+/** One sentence beside a tick, with the Privacy page one tap away. */
+export function Tick({ text, checked, onChange }: { text: string; checked: boolean; onChange: (v: boolean) => void }) {
   const t = useT();
   return (
-    <div className="ios-seg" role="group" aria-label={t(label)}>
+    <label className="ios-tick">
+      <input type="checkbox" className="ios-check" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="pt-[3px]">
+        {t(text)}{" "}
+        <Link href="/privacy" className="ios-link">
+          {t("Privacy")}
+        </Link>
+      </span>
+    </label>
+  );
+}
+
+/** Done: a tick in the main button's colours. */
+export const DoneMark = () => (
+  <span className="ios-step done" aria-hidden="true">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12.500l4.5 4.500L19 7.5" />
+    </svg>
+  </span>
+);
+
+export function Segmented<V extends string | number | boolean>({ options, value, onChange, label, fit }: { options: [V, string][]; value: V | null; onChange: (v: V) => void; label: string; fit?: boolean }) {
+  const t = useT();
+  return (
+    <div className={`ios-seg ${fit ? "fit" : ""}`} role="group" aria-label={t(label)}>
       {options.map(([v, text]) => (
-        <button key={String(v)} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>
+        <button key={String(v)} type="button" className="ios-choice" aria-pressed={value === v} onClick={() => onChange(v)}>
           {t(text)}
         </button>
       ))}
@@ -318,7 +343,7 @@ export function Sheet({
         <div className="ios-sheet-bar">
           <div className="justify-self-start">
             {onClose && (
-              <button type="button" className="ios-plain px-2" onClick={onClose} disabled={locked}>
+              <button type="button" className="ios-plain" onClick={onClose} disabled={locked}>
                 {closeLabel}
               </button>
             )}
@@ -383,12 +408,12 @@ export function Disclosure({ label, children }: { label: React.ReactNode; childr
   const t = useT();
   label = tx(t, label);
   return (
-    <details className="ios-disclosure ios-group">
+    <details className="ios-disclosure">
       <summary className="ios-row">
         <span className="ios-row-main">{label}</span>
         <Chevron />
       </summary>
-      <div className="px-4 pb-3">{children}</div>
+      <div className="pt-3">{children}</div>
     </details>
   );
 }

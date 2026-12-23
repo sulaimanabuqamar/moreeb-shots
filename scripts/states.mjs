@@ -61,7 +61,7 @@ try {
   await btn(D, "See your photos").click(); await D.locator('img[alt="Your car on the dune"]').first().waitFor();
   try { await D.getByText("How were your photos?").waitFor({ timeout: 9000 }); await audit(D, "feedback-sheet"); await btn(D, "Not now").click(); } catch {}
   await audit(D, "gallery");
-  await btn(D, "Buy for AED").click(); await D.getByText("Test payment, no money moves.", { exact: true }).first().waitFor(); await sleep(3000);
+  await btn(D, "Buy this photo").click(); await D.getByText("Test payment, no money moves.", { exact: true }).first().waitFor(); await sleep(3000);
   const sc = D.getByText("Pay with a test card instead"); if (await sc.count()) { await sc.click(); await sleep(4000); }
   out.payForm = await D.evaluate(() => [...document.querySelectorAll(".ios-sheet iframe")].map((f) => {
     const chain = []; let e = f; for (let i = 0; i < 6 && e; i++, e = e.parentElement) { const b = e.getBoundingClientRect(); const cs = getComputedStyle(e);
@@ -70,7 +70,7 @@ try {
   await audit(D, "pay-sheet");
   await btn(D, "Cancel").click(); await sleep(1500);
   const g = await D.evaluate(async (c) => (await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json()), code);
-  out.cancelledPayment = { sheetClosed: !(await D.getByText("Test payment, no money moves.", { exact: true }).first().isVisible().catch(() => false)), buyStillThere: await btn(D, "Buy for AED").isVisible(), sold: g.photos.some((p) => p.sold) };
+  out.cancelledPayment = { sheetClosed: !(await D.getByText("Test payment, no money moves.", { exact: true }).first().isVisible().catch(() => false)), buyStillThere: await btn(D, "Buy this photo").isVisible(), sold: g.photos.some((p) => p.sold) };
   out.cancelledPayment.ok = out.cancelledPayment.sheetClosed && out.cancelledPayment.buyStillThere && !out.cancelledPayment.sold;
   const before = D.url(); await D.goBack(); await sleep(1500); out.back = { from: before.replace(BASE, ""), to: D.url().replace(BASE, "") };
   await btn(D, "Back").click().catch(() => {}); await sleep(1200); out.backButton = D.url().replace(BASE, "");

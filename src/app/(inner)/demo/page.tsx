@@ -14,7 +14,7 @@ const PID = "P-4KQ7ZD";
 
 function Phone({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-[460px] w-full max-w-[300px] flex-col rounded-[36px] border-[6px] border-[var(--ms-fill2)] bg-[var(--ms-bg)] p-4">
+    <div className="mx-auto flex min-h-[460px] w-full max-w-[300px] flex-col rounded-[36px] border-[6px] border-[var(--ms-edge)] bg-[var(--ms-bg)] p-5">
       <p className="t-foot text-center font-semibold"><L s={"Moreeb Shots"} /></p>
       <div className="mt-4 flex flex-1 flex-col">{children}</div>
     </div>
@@ -25,24 +25,24 @@ const L = ({ s }: { s: React.ReactNode }) => {
   const t = useT();
   return <>{typeof s === "string" ? t(s) : s}</>;
 };
-const H = ({ children }: { children: React.ReactNode }) => <p className="t-title2"><L s={children} /></p>;
+const H = ({ children }: { children: React.ReactNode }) => <p className="t-title2 leading-tight"><L s={children} /></p>;
 const Btn = ({ children, outline }: { children: React.ReactNode; outline?: boolean }) => (
   <div
-    className={`flex h-11 items-center justify-center rounded-xl text-[14px] ${outline ? "text-tint" : "bg-tint font-semibold text-[var(--ms-on-tint)]"}`}
+    className={`flex h-11 items-center justify-center rounded-xl text-[14px] font-semibold ${outline ? "border border-[var(--ms-edge)]" : "bg-[var(--ms-btn)] text-[var(--ms-on-tint)]"}`}
   >
     <L s={children} />
   </div>
 );
 const Box = ({ on, children }: { on?: boolean; children: React.ReactNode }) => (
   <div className="flex items-start gap-2.5 text-[13px] leading-snug">
-    <span className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border ${on ? "border-tint bg-tint text-white" : "border-char/30"}`}>
+    <span className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-[5px] border ${on ? "border-[var(--ms-btn)] bg-[var(--ms-btn)] text-[var(--ms-on-tint)]" : "border-char/30"}`}>
       {on && <span className="text-[10px] leading-none">✓</span>}
     </span>
     <span><L s={children} /></span>
   </div>
 );
 const Field = ({ value }: { value: string }) => (
-  <div className="mono-code flex h-11 items-center justify-center rounded-[10px] bg-cell text-lg">
+  <div className="mono-code flex h-10 items-center border-b border-line text-lg">
     {value}
   </div>
 );
@@ -80,7 +80,7 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Get a code before you drive",
-    body: "The driver scans the sign at the dune, types their plate number so the car can be recognised, and ticks one box, agreeing for everyone in the car.",
+    body: "The driver scans the sign at the dune, types their plate and agrees for everyone in the car.",
     screen: (
       <Phone>
         <H>Get a code</H>
@@ -91,8 +91,8 @@ const STEPS: Step[] = [
         <div className="mt-1">
           <Field value="DUBAI A 12345" />
         </div>
-        <div className="mt-3 rounded-xl bg-cell p-3">
-          <Box on>I agree to be photographed, for myself and everyone in my car. Photos are found only with my code.</Box>
+        <div className="mt-4">
+          <Box on>I agree to be photographed, with everyone in my car.</Box>
         </div>
         <div className="mt-auto pt-4">
           <Btn>Get my code</Btn>
@@ -103,7 +103,7 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Show the code to the photographer",
-    body: "No name or phone is stored. The driver can put the code full screen on the windscreen so the photographer can read it.",
+    body: "The code goes full screen on the windscreen. The photographer never sees a name.",
     screen: (
       <Phone>
         <p className="display text-[44px] leading-none">{CODE}</p>
@@ -120,7 +120,7 @@ const STEPS: Step[] = [
   {
     side: "photographer",
     title: "Check the driver's code",
-    body: "A young Al Dhafra photographer types the code. Without a code that has the driver's consent behind it, nothing can be uploaded.",
+    body: "A young Al Dhafra photographer types the code. Without the driver's consent, nothing uploads.",
     screen: (
       <Phone>
         <div className="flex items-baseline justify-between">
@@ -143,7 +143,7 @@ const STEPS: Step[] = [
   {
     side: "photographer",
     title: "Shoot, then upload",
-    body: "The photographer takes as many photos as they like and uploads them under the driver's code when they're done. The phone makes a watermarked preview; the full photo stays private until it's bought.",
+    body: "The photographer uploads the shots under the driver's code. Full photos stay private until bought.",
     screen: (
       <Phone>
         <p className="text-[13px] leading-snug">
@@ -162,12 +162,12 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Find your photos with your code",
-    body: "Our server reads the plate. If it can't, Claude looks at the photo. Every other car is erased. The driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.",
+    body: "The AI keeps the driver's car and erases the others. Unbought photos go after 24 hours.",
     screen: (
       <Phone>
         <H>Your photos</H>
         <p className="mt-1 text-[12px] text-stone">
-          Taken for code <span className="wide font-bold text-char">{CODE}</span>
+          Taken for <span className="wide font-bold text-char">{CODE}</span>
         </p>
         <div className="mt-3 grid gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -176,7 +176,7 @@ const STEPS: Step[] = [
           <img src="/demo/dust-preview.jpg" alt="Watermarked preview" className="rounded-xl" />
         </div>
         <div className="mt-auto pt-4">
-          <Btn>Buy for AED 25</Btn>
+          <Btn>Buy this photo</Btn>
         </div>
       </Phone>
     ),
@@ -189,7 +189,7 @@ const STEPS: Step[] = [
       <Phone>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/demo/suv-preview.jpg" alt="Watermarked preview" className="rounded-xl opacity-60" />
-        <div className="mt-auto rounded-2xl bg-cell p-4">
+        <div className="mt-auto border-t border-line pt-4">
           <p className="display text-[18px]"><L s={"Buy this photo"} /></p>
           <p className="mt-2 text-[12px] leading-snug">
             AED 25 for the full photo without a watermark. AED 20 goes to the young Al Dhafra photographer who shot it.
@@ -205,13 +205,13 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Download it and share the climb card",
-    body: "The full photo comes without the watermark, plus a story card ready for WhatsApp or Instagram.",
+    body: "The full photo has no watermark, and comes with a story card for WhatsApp or Instagram.",
     screen: <CardStep />,
   },
   {
     side: "photographer",
     title: "The photographer gets paid",
-    body: "Every sale shows up in the photographer's earnings. In this demo the figures are made up.",
+    body: "Every sale shows in the photographer's earnings. In this demo the figures are made up.",
     screen: (
       <Phone>
         <div className="flex items-baseline justify-between">
@@ -270,13 +270,14 @@ export default function Demo() {
 
   return (
     <Page title="How it works" back>
-      <p className="ios-intro t-sub mt-1 px-1 text-stone">{t("This is a demo with sample photos. Nothing here is saved or counted.")}</p>
+      <p className="t-sub text-stone">{t("This is a demo with sample photos. Nothing here is saved or counted.")}</p>
 
-      <div className="ios-seg mt-5" role="tablist" aria-label={t("Whose view")}>
+      <div className="ios-seg fit mt-5" role="tablist" aria-label={t("Whose view")}>
         {VIEWS.map(([label, v]) => (
           <button
             key={v}
             role="tab"
+            className="ios-choice"
             aria-selected={view === v}
             aria-pressed={view === v}
             onClick={() => {
@@ -290,19 +291,19 @@ export default function Demo() {
       </div>
 
       <div key={`${view}-${i}`} className="mt-6">
-        <p className="t-foot px-1 text-stone">
+        <p className="t-foot text-stone">
           {t(`Step ${Math.min(i, steps.length - 1) + 1} of ${steps.length}, ${step.side === "driver" ? "driver" : "photographer"}`)}
         </p>
-        <h2 className="t-title3 mt-1 px-1">{t(step.title)}</h2>
-        <p className="t-sub mt-2 px-1 text-stone">{t(step.body)}</p>
+        <h2 className="t-title2 mt-1">{t(step.title)}</h2>
+        <p className="t-sub mt-2 text-stone">{t(step.body)}</p>
         <div className="mt-6">{step.screen}</div>
       </div>
 
       {/* A toolbar pinned to the bottom, so every step can be clicked through without scrolling. */}
       <div className="h-28" aria-hidden="true" />
       <div className="ios-toolbar">
-        <div className="mx-auto grid max-w-[640px] grid-cols-2 items-center gap-3 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-          <button className="ios-plain block" disabled={i === 0} onClick={() => go(i - 1)}>
+        <div className="mx-auto grid max-w-[640px] grid-cols-2 items-center gap-3 px-[22px] pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <button className="btn-outline" disabled={i === 0} onClick={() => go(i - 1)}>
             {t("Previous step")}
           </button>
           {i < steps.length - 1 ? (

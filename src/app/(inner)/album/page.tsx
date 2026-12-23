@@ -69,7 +69,7 @@ function Album() {
   if (error)
     return (
       <Page title="Album" tabs="driver">
-        <p className="ios-intro t-body mt-2 px-1 text-alert">{error}</p>
+        <p className="t-body mt-2 text-alert">{t(error)}</p>
       </Page>
     );
   if (!a) return <Page title="Album" tabs="driver">{null}</Page>;
@@ -100,12 +100,12 @@ function Album() {
           <Section
             footer={
               <>
-                {t("Bought photos in your album are kept until you remove them. Without an album they are deleted after 7 days.")}{" "}
-                <Link href="/privacy">{t("Privacy")}</Link>
+                {t("Album photos stay until you remove them. Without an album they're deleted after 7 days.")}{" "}
+                <Link href="/privacy" className="ios-link">{t("Privacy")}</Link>
               </>
             }
           >
-            <Row label="Keep every photo you buy in one album, with the date of each climb, so it's here next time you come back." />
+            <p className="t-body">{t("Every photo you buy, in one album, with the date of each climb.")}</p>
           </Section>
           <button className="ios-btn mt-6" disabled={busy} onClick={keep}>
             {busy ? t("Saving") : t("Keep my photos in an album")}
@@ -117,27 +117,27 @@ function Album() {
         </Section>
       ) : (
         days.map((d) => (
-          <Section key={d} header={`Climb on ${dayLabel(d)}`}>
+          <Section key={d} prominent header={`Climb on ${dayLabel(d)}`}>
             {a.photos
               .filter((p) => p.climbOn === d)
               .map((p) => (
                 <div key={`${p.code}/${p.id}`} className="contents">
                   <a href={`/api/photo?code=${p.code}&id=${p.id}&kind=full`} target="_blank" rel="noreferrer" className="block">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/photo?code=${p.code}&id=${p.id}&kind=full&w=900`} alt="Your car on the dune" className="block w-full bg-sand" />
+                    <img src={`/api/photo?code=${p.code}&id=${p.id}&kind=full&w=900`} alt={t("Your car on the dune")} className="ios-bleed mt-1.5 min-h-40" />
                   </a>
-                  <div className="ios-row !py-0">
-                    <button className="ios-plain" onClick={() => share(p)}>
+                  <div className="mt-1 mb-6 flex items-center gap-6">
+                    <button className="ios-plain small" onClick={() => share(p)}>
                       {t("Share a link")}
                     </button>
                     <a
-                      className="ios-plain"
+                      className="ios-plain small"
                       href={`/api/photo?code=${p.code}&id=${p.id}&kind=full&dl=1`}
                       onClick={() => track("photo_downloaded", { code: p.code, photo: p.id, from: "album" })}
                     >
                       {t("Download")}
                     </a>
-                    <button className="ios-plain ml-auto text-stone" aria-label="More" onClick={() => setMore(p)}>
+                    <button className="ios-plain ms-auto !justify-end" aria-label={t("More")} onClick={() => setMore(p)}>
                       {Icons.ellipsis}
                     </button>
                   </div>

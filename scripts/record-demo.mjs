@@ -85,7 +85,7 @@ try {
   await D.locator('img[alt="Your car on the dune"]').first().waitFor(); await sleep(800); mark("D", "gallery");
   await noFeedback(D);
   await sleep(800); mark("D", "tap buy");
-  await tap(D, btn(D, "Buy for AED"));
+  await tap(D, btn(D, "Buy this photo"));
   await D.getByText("Test payment, no money moves.", { exact: true }).waitFor(); mark("D", "pay sheet");
   await sleep(3500);
   const sc = D.getByText("Pay with a test card instead"); if (await sc.count()) await sc.click();
@@ -108,7 +108,7 @@ try {
   await D.goto(BASE + "/album", { waitUntil: "networkidle" }); await D.getByText("Climb on").first().waitFor();
   await D.waitForFunction(() => [...document.images].every((i) => i.complete)); mark("D", "album");
   await sleep(3000);
-  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await D.getByText("Weekends").first().waitFor(); mark("D", "book");
+  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await D.locator("button[aria-pressed]").first().waitFor(); mark("D", "book");
   await sleep(1200); await tap(D, D.locator("button[aria-pressed]").first()); await sleep(700);
   await btn(D, "Sunset").click().catch(() => {}); await sleep(600);
   for (const [id, v] of [["#b-colour", "White"], ["#b-model", "Land Cruiser"]]) { const f = D.locator(id); if (await f.count() && !(await f.inputValue())) await f.pressSequentially(v, { delay: 70 }); }

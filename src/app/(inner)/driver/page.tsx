@@ -57,7 +57,7 @@ function Driver() {
   return (
     <Page title="Your climb" tabs="driver">
       {latest && (
-        <Section header={`Code ${latest}`}>
+        <Section header={<span className="mono-code text-[20px] text-char">{latest}</span>}>
           {req && (
             <Row
               icon={Icons.car}
@@ -70,6 +70,16 @@ function Driver() {
         </Section>
       )}
 
+      {!latest && (
+        <div className="mt-2">
+          <p className="t-sub text-stone">{t("You need a code before a photographer can take your photos.")}</p>
+          <Link href="/driver/new" className="ios-btn mt-5">
+            {t("Get a code")}
+          </Link>
+          <p className="t-foot mt-3 text-stone">{t("Testing on your own? Get a code, then use test mode to take the photos yourself.")}</p>
+        </div>
+      )}
+
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -79,7 +89,7 @@ function Driver() {
           }
         }}
       >
-        <Section header="Have a code?" footer="Your photos are found with your code, and only with it.">
+        <Section prominent header="Have a code?" footer="Your photos are found with your code, and only with it.">
           <FieldRow
             label="Code"
             id="code"
@@ -91,24 +101,11 @@ function Driver() {
             value={value}
             onChange={(e) => setValue(e.target.value)}
           />
-          <button className="ios-row tinted" disabled={!code}>
-            <span className={code ? "" : "text-[var(--ms-label3)]"}>{t("Show my photos")}</span>
-          </button>
         </Section>
+        <button className="btn-outline mt-4" disabled={!code}>
+          {t("Show my photos")}
+        </button>
       </form>
-
-      {!latest ? (
-        <>
-          <Link href="/driver/new" className="ios-btn mt-8">
-            {t("Get a code")}
-          </Link>
-          <p className="t-foot mt-2 px-4 text-center text-stone">{t("You need a code before a photographer can take your photos.")}</p>
-        </>
-      ) : (
-        <Section>
-          <Row label="Get a new code" href="/driver/new" />
-        </Section>
-      )}
 
       {recent.length > 1 && (
         <Section header="Other codes on this phone">
@@ -119,7 +116,8 @@ function Driver() {
       )}
 
       <Section>
-        <Row label="Taking the photos yourself?" detail="Photographer" href="/photographer" />
+        {latest && <Row label="Get a new code" href="/driver/new" />}
+        <Row label="Taking the photos yourself?" href="/photographer" />
         <Row label="How it works" href="/demo" />
         <Row label="Privacy" href="/privacy" />
         <Row label="Report a problem" href="/problem" />

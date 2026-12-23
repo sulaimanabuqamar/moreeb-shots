@@ -10,7 +10,7 @@ await c.addInitScript(() => { try { localStorage.setItem("ms_lang", "en"); local
 const p = await c.newPage();
 await p.goto(`${BASE}/c/${CODE}?t=internal`, { waitUntil: "networkidle" });
 try { await p.getByText("How were your photos?").waitFor({ timeout: 8000 }); await p.locator("button:visible").filter({ hasText: "Not now" }).first().click(); } catch {}
-await p.locator("button:visible, a:visible").filter({ hasText: "Buy for AED" }).first().click();
+await p.locator("button:visible, a:visible").filter({ hasText: "Buy this photo" }).first().click();
 await p.waitForTimeout(6000);
 const sc = p.getByText("Pay with a test card instead"); if (await sc.count()) await sc.click();
 await p.waitForTimeout(4000);
