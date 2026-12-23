@@ -124,7 +124,15 @@ function Photographer() {
 
   async function addFiles(list: FileList | null) {
     if (!list) return;
-    const files = Array.from(list).slice(0, (drone ? MAX_DRONE : MAX_BATCH) - items.length);
+    // The same photo picked twice (same name and size) is added once, so a driver never gets it twice.
+    const seen = new Set(items.map((i) => `${i.file.name}|${i.file.size}`));
+    const fresh = Array.from(list).filter((f) => {
+      const k = `${f.name}|${f.size}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    const files = fresh.slice(0, (drone ? MAX_DRONE : MAX_BATCH) - items.length);
     setDoneCount(null);
     track("photos_added", { count: files.length, drone, bytes: files.reduce((n, f) => n + f.size, 0) });
     for (const file of files) {
