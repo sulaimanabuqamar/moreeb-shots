@@ -71,7 +71,7 @@ await step("request", async () => {
 await step("photographer accepts", async () => {
   await txt(P, "White Land Cruiser").waitFor({ timeout: 30000 });
   await shot(P, "06-photographer-request-in");
-  await P.locator("div, li").filter({ hasText: code }).locator("button").filter({ hasText: rx("Accept") }).first().click();
+  await P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: rx("Accept") }) }).last().locator("button").filter({ hasText: rx("Accept") }).first().click();
   await txt(P, "DUBAI G 47213").first().waitFor();
   await shot(P, "07-photographer-accepted");
   await D.getByText(/accepted|قبل الطلب/).first().waitFor({ timeout: 20000 }); await shot(D, "04b-driver-accepted");
