@@ -60,7 +60,7 @@ try {
 
   await P.getByText("White Land Cruiser").waitFor({ timeout: 30000 }); mark("P", "request in");
   await sleep(1500); mark("P", "tap accept");
-  await tap(P, P.locator("div, li").filter({ hasText: code }).locator("button").filter({ hasText: "Accept" }).first());
+  await tap(P, P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first());
   await P.getByText("DUBAI G 47213").first().waitFor(); mark("P", "accepted, plate shown");
   await D.getByText("accepted").first().waitFor({ timeout: 20000 }); mark("D", "accepted");
   await sleep(2000);

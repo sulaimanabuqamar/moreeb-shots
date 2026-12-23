@@ -32,7 +32,7 @@ for (const n of [...Array(RUNS).fill(1), ...Array(RUNS).fill(4)]) {  // each run
     await D.fill("#colour", "White"); await D.fill("#model", "Land Cruiser");
     await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").waitFor();
     await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText(r.code).first().waitFor({ timeout: 30000 });
-    await P.locator("div, li").filter({ hasText: r.code }).locator("button").filter({ hasText: "Accept" }).first().click();
+    await P.locator("div, li").filter({ hasText: r.code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
     await P.getByText("DUBAI G 47213").first().waitFor();
     await P.locator("div, li").filter({ hasText: r.code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first().click();
     if (!(await P.evaluate((c) => document.body.innerText.includes("The driver of " + c), r.code))) throw new Error("upload screen is not for " + r.code);

@@ -30,7 +30,7 @@ async function newDriver() {
   await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").waitFor();
   await P.goto(BASE + "/photographer", { waitUntil: "networkidle" });
   await P.getByText(code).first().waitFor({ timeout: 30000 });
-  await P.locator("div, li").filter({ hasText: code }).locator("button").filter({ hasText: "Accept" }).first().click();
+  await P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
   await P.getByText("DUBAI G 47213").first().waitFor();
   // the Upload button in this driver's own card (earlier drivers may still be listed)
   await P.locator("div, li").filter({ hasText: code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first().click();

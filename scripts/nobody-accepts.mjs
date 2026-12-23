@@ -33,13 +33,13 @@ await signup(P, "/photographer/new", "Demo Photographer", "demo.photographer@exa
 await btn(P, "Get a photographer code").click(); await btn(P, "Start shooting").waitFor({ timeout: 60000 }); await btn(P, "Start shooting").click();
 await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]").first().click(); await P.getByText("You are on duty").waitFor();
 await P.getByText(r.code).first().waitFor({ timeout: 30000 });
-await P.locator("div, li").filter({ hasText: r.code }).locator("button").filter({ hasText: "Accept" }).first().click();
+await P.locator("div, li").filter({ hasText: r.code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
 await P.getByText("DUBAI G 47213").first().waitFor();
 await D.getByText("will photograph your climb").first().waitFor({ timeout: 30000 }); r.acceptedLater = true;
 // leftovers from an earlier failed try (CLEAR="MS-AAAA MS-BBBB"): accept them too, so they leave the open list
 for (const c of (process.env.CLEAR || "").split(/\s+/).filter(Boolean)) {
   await P.goto(BASE + "/photographer", { waitUntil: "networkidle" });
-  const row = P.locator("div, li").filter({ hasText: c }).locator("button").filter({ hasText: "Accept" }).first();
+  const row = P.locator("div, li").filter({ hasText: c }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first();
   if (await row.count()) { await row.click(); await P.waitForTimeout(1500); r["cleared_" + c] = true; }
 }
 await D.screenshot({ path: OUT + "/na-accepted.png" });

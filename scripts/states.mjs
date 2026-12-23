@@ -44,7 +44,7 @@ try {
   await D.fill("#colour", "White"); await D.fill("#model", "Land Cruiser"); await audit(D, "driver-code");
   await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").waitFor(); await audit(D, "driver-waiting");
   for (const P of [P1, P2]) await P.getByText(code).first().waitFor({ timeout: 30000 });
-  const acc = (P) => P.locator("div, li").filter({ hasText: code }).locator("button").filter({ hasText: "Accept" }).first();
+  const acc = (P) => P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first();
   await Promise.all([acc(P1).click(), acc(P2).click()]); await sleep(4000);
   const t1 = await P1.evaluate(() => document.body.innerText), t2 = await P2.evaluate(() => document.body.innerText);
   out.doubleAccept = { p1HasPlate: t1.includes("DUBAI G 47213"), p2HasPlate: t2.includes("DUBAI G 47213"),

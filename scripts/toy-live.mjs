@@ -26,7 +26,7 @@ const code = (await D.locator("main").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
 await D.fill("#colour", "Blue"); await D.fill("#model", "Toy car");
 await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").waitFor();
 await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText(code).first().waitFor({ timeout: 30000 });
-await P.locator("div, li").filter({ hasText: code }).locator("button").filter({ hasText: "Accept" }).first().click();
+await P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
 await P.getByText("A 47").first().waitFor(); await btn(P, "Upload photos").click();
 await P.locator("input[type=file]").setInputFiles(FILES.map((f) => TOYS + f));
 await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });

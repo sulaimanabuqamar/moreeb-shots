@@ -85,7 +85,7 @@ await line("Driver asks for a photographer", async () => {
 });
 await line("Photographer accepts", async () => {
   await P.getByText(code).first().waitFor({ timeout: 30000 });
-  await P.locator("div, li").filter({ hasText: code }).locator("button").filter({ hasText: "Accept" }).first().click();
+  await P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
   await P.getByText(PLATE).first().waitFor({ timeout: 20000 });
   await D.getByText("accepted").first().waitFor({ timeout: 20000 });
 });
