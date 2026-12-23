@@ -25,7 +25,7 @@ const log = (...a) => console.log(new Date().toLocaleTimeString("en-GB"), ...a);
 const fails = [];
 const shot = async (p, n) => { await sleep(700); await p.screenshot({ path: `${OUT}/${n}.png` }); log("shot", n); };
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: typeof t === "string" ? rx(t) : t }).first();
-const txt = (p, t) => p.getByText(typeof t === "string" ? rx(t) : t);
+const txt = (p, t) => p.getByText(typeof t === "string" ? rx(t) : t).first();
 async function step(name, fn) { try { await fn(); } catch (e) { fails.push(name + ": " + e.message.split("\n")[0]); log("FAIL", name, e.message.split("\n")[0]); } }
 async function signup(p, path, name, email) {
   await p.goto(BASE + path + "?t=internal", { waitUntil: "networkidle" });
