@@ -2,7 +2,7 @@
 // emails) in WebKit at iPhone 15 size, and prints PASS or FAIL for each step with the time it took.
 // Usage: npm run stage-check            (needs: npx playwright install webkit, once)
 // Exit code 0 only if every line passes.
-import { webkit, devices } from "playwright";
+import { chromium, webkit, devices } from "playwright";
 import { createRequire } from "node:module";
 import { existsSync, openSync, readSync, closeSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -34,7 +34,7 @@ async function line(name, fn) {
   return ok;
 }
 
-const b = await webkit.launch();
+const b = await (process.env.ENGINE === "chromium" ? chromium : webkit).launch();  // ENGINE=chromium on a Linux runner, where Stripe does not load in WebKit
 const mk = async () => { const c = await b.newContext({ ...devices["iPhone 15"] });
   await c.addInitScript(() => { try { localStorage.setItem("ms_lang", "en"); } catch {} });  // skip the first-open language question
   return c.newPage(); };
