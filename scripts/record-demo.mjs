@@ -109,12 +109,19 @@ try {
   await sleep(3000);
   await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await D.getByText("Weekends").first().waitFor(); mark("D", "book");
   await sleep(1200); await tap(D, D.locator("button[aria-pressed]").first()); await sleep(700);
-  await btn(D, "Sunset").click().catch(() => {}); await sleep(1500); mark("D", "tap book");
+  await btn(D, "Sunset").click().catch(() => {}); await sleep(600);
+  for (const [id, v] of [["#b-colour", "White"], ["#b-model", "Land Cruiser"]]) { const f = D.locator(id); if (await f.count() && !(await f.inputValue())) await f.pressSequentially(v, { delay: 70 }); }
+  await sleep(800); mark("D", "tap book");
   await tap(D, btn(D, "Book ")); await D.getByText("Waiting for a photographer").first().waitFor({ timeout: 30000 }); mark("D", "booked");
   await sleep(2500);
   await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText("You are on duty").first().waitFor(); mark("P", "duty page");
   await sleep(1000);
-  const drone = btn(P, "Upload drone shots"); if (await drone.count()) { await tap(P, drone); await sleep(2500); mark("P", "drone screen"); }
+  const drone = btn(P, "Upload drone shots"); if (await drone.count()) { await tap(P, drone); await sleep(1500); mark("P", "drone screen"); }
+  await P.locator("input[type=file]").setInputFiles([IMG + "two-cars-madeup.jpg"]);
+  await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
+  await sleep(1200); mark("P", "drone tap upload"); await tap(P, P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first());
+  await P.waitForFunction(() => /uploaded|sent/i.test(document.body.innerText), null, { timeout: 120000 }).catch(() => {}); mark("P", "drone sent");
+  await sleep(2500);
   await sleep(2000);
 } catch (e) { console.log("FAIL", e.message.split("\n")[0]); marks.push({ fail: e.message.split("\n")[0] }); }
 await stopD(); await stopP(); await cD.close(); await cP.close(); await b.close();
