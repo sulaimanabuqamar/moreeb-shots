@@ -21,7 +21,7 @@ await btn(P, "Get a photographer code").click(); await btn(P, "Start shooting").
 await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]").first().click(); await P.getByText("You are on duty").waitFor();
 const two = readFileSync(IMG + "two-cars-madeup.jpg"), one = readFileSync(IMG + "suv-madeup.jpg");
 const rows = [];
-for (const n of [...Array(RUNS).fill(1), ...Array(RUNS).fill(4)]) {
+for (const n of [...Array(RUNS).fill(1), ...Array(RUNS).fill(4)]) {  // each run is a new driver; its own card's Upload button is used
   const r = { photos: n };
   try {
     const c = await mkctx(); const D = await c.newPage();
@@ -33,7 +33,9 @@ for (const n of [...Array(RUNS).fill(1), ...Array(RUNS).fill(4)]) {
     await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").waitFor();
     await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText(r.code).first().waitFor({ timeout: 30000 });
     await P.locator("div, li").filter({ hasText: r.code }).locator("button").filter({ hasText: "Accept" }).first().click();
-    await P.getByText("DUBAI G 47213").first().waitFor(); await btn(P, "Upload photos").click();
+    await P.getByText("DUBAI G 47213").first().waitFor();
+    await P.locator("div, li").filter({ hasText: r.code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first().click();
+    if (!(await P.evaluate((c) => document.body.innerText.includes("The driver of " + c), r.code))) throw new Error("upload screen is not for " + r.code);
     const files = Array.from({ length: n }, (_, i) => ({ name: `shot-${i + 1}.jpg`, mimeType: "image/jpeg", buffer: i % 2 ? one : two }));
     await P.locator("input[type=file]").setInputFiles(files);
     await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });

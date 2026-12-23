@@ -32,7 +32,11 @@ async function newDriver() {
   await P.getByText(code).first().waitFor({ timeout: 30000 });
   await P.locator("div, li").filter({ hasText: code }).locator("button").filter({ hasText: "Accept" }).first().click();
   await P.getByText("DUBAI G 47213").first().waitFor();
-  await btn(P, "Upload photos").click();
+  // the Upload button in this driver's own card (earlier drivers may still be listed)
+  await P.locator("div, li").filter({ hasText: code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first().click();
+  await P.getByText(code).first().waitFor();
+  const onPage = await P.evaluate((c) => document.body.innerText.includes("The driver of " + c), code);
+  if (!onPage) throw new Error("upload screen is not for " + code);
   return { c, D, code };
 }
 const gallery = (code) => P.evaluate(async (c) => { const g = await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json();
