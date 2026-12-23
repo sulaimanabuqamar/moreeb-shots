@@ -32,7 +32,7 @@ await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a
 await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText(r.code).filter({ visible: true }).first().waitFor({ timeout: 30000 });
 await P.locator("div:visible, li:visible").filter({ hasText: r.code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
 await P.locator("div:visible, li:visible").filter({ hasText: r.code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first().click();
-if (!(await P.evaluate((c) => document.body.innerText.includes("The driver of " + c), r.code))) throw new Error("upload screen is not for " + r.code);
+await P.waitForFunction((c) => document.body.innerText.includes("The driver of " + c), r.code, { timeout: 20000 });
 await P.locator("main:visible input[type=file]").setInputFiles([{ name: "shot-1.jpg", mimeType: "image/jpeg", buffer: readFileSync(IMG) }]);
 await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
 const t0 = Date.now(); await P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first().click();
