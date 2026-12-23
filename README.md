@@ -55,7 +55,7 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 
 ## How the car is picked and the others erased (`worker/`, `.github/workflows/erase.yml`)
 
-A watcher on GitHub Actions checks every few seconds for new photos. For each photo:
+A watcher on GitHub Actions checks every few seconds for new photos and starts as soon as the photographer's last photo of a batch is in. On the live site one photo was ready 19 to 27 seconds after upload and four photos 40 to 45 seconds (23 Dec). If a watcher stops halfway, the next one picks the same photos up; nothing is lost. For each photo:
 
 1. **Mask R-CNN** (torchvision, BSD-3) finds every vehicle and its outline. A weaker detection still counts when a number plate sits on it, which catches toy cars.
 2. **Plates are read on our own runner** from large, sharpened cut-outs (open-image-models plate detector, fast-plate-ocr, both MIT). A car is kept only if exactly one vehicle carries the driver's plate.
