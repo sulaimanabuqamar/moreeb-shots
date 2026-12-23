@@ -1,6 +1,6 @@
 // Upload-to-ready timing on the live site: runs of 1 photo and of 4 photos (team test accounts, ?t=internal).
 // For each run: seconds to upload on the phone, and seconds from the upload finishing to "photos ready" on the driver's page.
-// The erase job's own log gives each step inside the job. Usage: node scripts/speed-runs.mjs out [runsEach=5]
+// The erase job's own log gives each step inside the job. Usage: node scripts/speed-runs.mjs out [runsEach=5] [sizes=1,4]
 import { chromium, devices } from "playwright";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "out", RUNS = +(process.argv[3] || 5);
@@ -21,7 +21,8 @@ await btn(P, "Get a photographer code").click(); await btn(P, "Start shooting").
 await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]").first().click(); await P.getByText("You are on duty").waitFor();
 const two = readFileSync(IMG + "two-cars-madeup.jpg"), one = readFileSync(IMG + "suv-madeup.jpg");
 const rows = [];
-for (const n of [...Array(RUNS).fill(1), ...Array(RUNS).fill(4)]) {  // each run is a new driver; its own card's Upload button is used
+const SIZES = (process.argv[4] || "1,4").split(",").map(Number);  // e.g. "4" for 4-photo runs only
+for (const n of SIZES.flatMap((k) => Array(RUNS).fill(k))) {  // each run is a new driver; its own card's Upload button is used
   const r = { photos: n };
   try {
     const c = await mkctx(); const D = await c.newPage();
