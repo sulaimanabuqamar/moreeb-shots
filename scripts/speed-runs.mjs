@@ -37,7 +37,9 @@ for (const n of SIZES.flatMap((k) => Array(RUNS).fill(k))) {  // each run is a n
     await P.getByText("DUBAI G 47213").first().waitFor();
     await P.locator("div, li").filter({ hasText: r.code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first().click();
     if (!(await P.evaluate((c) => document.body.innerText.includes("The driver of " + c), r.code))) throw new Error("upload screen is not for " + r.code);
-    const files = Array.from({ length: n }, (_, i) => ({ name: `shot-${i + 1}.jpg`, mimeType: "image/jpeg", buffer: i % 2 ? one : two }));
+    // IMGS="drone-size/neo1.jpg,..." (files under docs/demo-assets) uploads those photos instead of the two default ones
+    const own = (process.env.IMGS || "").split(",").filter(Boolean).map((f) => readFileSync(IMG + f));
+    const files = Array.from({ length: n }, (_, i) => ({ name: `shot-${i + 1}.jpg`, mimeType: "image/jpeg", buffer: own.length ? own[i % own.length] : i % 2 ? one : two }));
     await P.locator("input[type=file]").setInputFiles(files);
     await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
     const t0 = Date.now(); await P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first().click();
