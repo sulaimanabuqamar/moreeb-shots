@@ -94,12 +94,16 @@ if (!ONLY) {
     drone.push({ path: b.pathname, id: m[2], pid: m[1], file });
   }
   if (drone.length) {
-    for (const b of await listAll("plates/")) {
+    // Newest code last. A driver who took a second code has the same plate twice: their drone photos go to the newest one
+    // (two codes for one plate used to match neither, and the photo was deleted).
+    const newest = new Map();
+    for (const b of (await listAll("plates/")).sort((x, y) => new Date(x.uploadedAt) - new Date(y.uploadedAt))) {
       const code = b.pathname.slice(7, -5);
       const p = JSON.parse((await bytes(b.pathname))?.toString("utf8") || "{}").plate;
       const rec = JSON.parse((await bytes(`codes/${code}.json`))?.toString("utf8") || "null");
-      if (p && rec) plates.push({ code, plate: p, removeOthers: rec.removeOthers !== false });
+      if (p && rec) newest.set(p.toUpperCase().replace(/[^A-Z0-9]/g, ""), { code, plate: p, removeOthers: rec.removeOthers !== false });
     }
+    plates.push(...newest.values());
   }
 }
 await mkdir(WORK, { recursive: true });
