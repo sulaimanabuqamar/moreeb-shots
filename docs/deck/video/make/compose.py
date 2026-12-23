@@ -73,6 +73,10 @@ def phone_video(name):
 if MARKS:
     os.makedirs(TMP, exist_ok=True)
     FIRST = {"D": phone_video("driver"), "P": phone_video("photographer")}
+DRONE = f"{REC}/drone.mp4"   # the drone scene: one upload of 4 different photos (scripts/record-drone-webkit.mjs)
+if os.path.exists(DRONE):
+    dm = json.load(open(f"{REC}/drone-marks.json"))["marks"]; MARKS += dm; FIRST["N"] = json.load(open(f"{REC}/first.json"))[0]["t"]
+VIDEO = {"D": f"{REC}/driver.mp4", "P": f"{REC}/photographer.mp4", "N": DRONE}
 def find(key):  # "D:tap request" -> that beat's time in the driver's video
     who, beat = key.split(":", 1)
     return next((m["epoch"] - FIRST[who] for m in MARKS if m["who"] == who and m["beat"].startswith(beat)), None)
@@ -82,7 +86,7 @@ STORY = lambda s, end, speed=1.0: ("story", s, speed, end)
 def app(who, key, lead=0.0, speed=1.0, still=None, focus=((0, 0.4, 1.15, 0.5),)):
     """An app screen: (who, start in that phone's video, speed, focus). focus = when, where (0-1 down), how close, where (0-1 across):
     the zoom panel moves to each one in turn, so it always shows the part being talked about."""
-    if REC and os.path.exists(f"{REC}/{'driver' if who == 'D' else 'photographer'}/frames.json") and find(key) is not None:
+    if REC and os.path.exists(VIDEO[who]) and find(key) is not None:
         return (who, max(0.0, find(key) - lead + (FIRST[key[0]] - FIRST[who])), speed, focus)
     return ("still", DECK + (still or "screen-request.png"))
 SHOTS = [
@@ -101,8 +105,9 @@ SHOTS = [
     (S[11], S[11] + 1.5, "one", [app("D", "D:tap buy", 0.5, 1.0, "screen-ready.png", ((0, 0.58, 1.0, 0.5), (0.7, 0.74, 1.05, 0.5)))]),
     (S[11] + 1.5, S[11] + 3.3, "one", [app("D", "D:tap pay", 1.6, 1.0, "screen-ready.png", ((0, 0.29, 1.05, 0.5),))]),
     (S[11] + 3.3, S[12], "pair", [STORY(48.9, 53.3), app("P", "D:full photo", -0.4, 1.0, "screen-duty.png", ((0, 0.43, 1.08, 0.5),))]),
-    (S[12], S[13], "pair", [STORY(53.4, 57.0, 0.85), app("P", "P:drone tap upload", 1.5, 1.0, "screen-drone.png", ((0, 0.44, 1.0, 0.5), (0.3, 0.52, 1.08, 0.5)))]),
-    (S[13], S[14], "one", [app("P", "P:drone sent", 0.8, 1.0, "screen-drone.png", ((0, 0.60, 1.0, 0.5), (0.8, 0.68, 1.1, 0.5)))]),
+    (S[12], S[13], "pair", [STORY(53.4, 57.0, 0.85), app("N", "N:drone tap upload", 0.75, 2.3, "screen-drone.png", ((0, 0.66, 1.0, 0.5), (0.55, 0.60, 1.05, 0.5)))]),
+    (S[13], S[13] + 1.55, "one", [app("N", "N:drone tap upload", 0.75 - (S[13] - S[12]) * 2.3, 2.15, "screen-drone.png", ((0, 0.58, 1.0, 0.5),))]),
+    (S[13] + 1.55, S[14], "one", [app("N", "N:drone sent", -0.12, 0.25, "screen-drone.png", ((0, 0.455, 1.0, 0.5),))]),
     (S[14], S[14] + 2.6, "one", [app("D", "D:album", -0.6, 1.0, "screen-album.png", ((0, 0.45, 1.0, 0.5), (0.1, 0.52, 1.12, 0.5)))]),
     (S[14] + 2.6, TOTAL, "one", [app("D", "D:tap book", 5.9, 1.25, "screen-book.png", ((0, 0.42, 1.08, 0.5), (1.4, 0.56, 1.1, 0.5)))]),
 ]
@@ -117,7 +122,7 @@ def boxes(layout, srcs):
     if layout == "pair":
         tot = SW + 70 + ZW_PAIR; x = (W - tot) // 2
         return [(x, PT, SW, PH, "story"), (x + SW + 70, PT, ZW_PAIR, PH, "zoom")]
-    if srcs[0][0] in ("D", "P"):
+    if srcs[0][0] in ("D", "P", "N"):
         tot = FULLW + 70 + ZW_ONE; x = (W - tot) // 2
         return [(x, PT, FULLW, PH, "full"), (x + FULLW + 70, PT, ZW_ONE, PH, "zoom")]
     w = SW if srcs[0][0] == "story" else FULLW
@@ -148,7 +153,7 @@ def app_frames(src):
     d = f"{TMP}/{key}"
     if not os.path.isdir(d):
         os.makedirs(d)
-        vid = f"{REC}/{'driver' if who == 'D' else 'photographer'}.mp4"
+        vid = VIDEO[who]
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{st:.3f}", "-i", vid, "-t", f"{16.0 * sp:.3f}", "-vf", f"setpts=PTS/{sp},fps={FPS}", "-q:v", "2", f"{d}/%05d.jpg"], check=True)
     return sorted(glob.glob(f"{d}/*.jpg"))
 
@@ -266,7 +271,7 @@ p.stdin.close(); p.wait()
 TAPS = []  # every recorded tap that is on screen, at its time in this video
 for s0, s1, layout, srcs in SHOTS:
     for src in srcs:
-        if src[0] in ("D", "P"):
+        if src[0] in ("D", "P", "N"):
             sp = src[2] if len(src) > 2 else 1.0
             for m in MARKS:
                 if "tap" in m["beat"]:

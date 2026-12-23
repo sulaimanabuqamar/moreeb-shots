@@ -6,7 +6,7 @@
 <link href="fonts/archivo.css" rel="stylesheet">
 <style>
   /* The app's own look: white page, desert palette (src/app/globals.css), Archivo.
-     One slide per line of the demo-day rubric (organisers' email, 22 Dec 2026). */
+     Slides 1 to 11 are the pitch, 12 is the QR code for the questions, 13 to 16 are for questions only (Rayan, 23 Dec 2026). */
   :root { --white: #ffffff; --sand: #dcc7a4; --sand-soft: #f0e7d8; --char: #262320; --stone: #6f6860; --line: #e4dacb; }
   @page { size: 1920px 1080px; margin: 0; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -16,7 +16,7 @@
   h1 { font-weight: 800; font-variation-settings: "wdth" 125; font-size: 80px; line-height: 1; letter-spacing: -0.02em; }
   .body { margin-top: 40px; font-size: 36px; line-height: 1.38; max-width: 30ch; }
   .mark { position: absolute; top: 64px; right: 96px; font-weight: 800; font-variation-settings: "wdth" 125; font-size: 26px; }
-  .text { position: absolute; left: 120px; top: 170px; width: 900px; }
+  .text { position: absolute; left: 120px; top: 170px; width: 1400px; }
   .big { font-weight: 800; font-variation-settings: "wdth" 125; line-height: 0.9; letter-spacing: -0.02em; }
   .cite { margin-top: 14px; font-size: 22px; color: var(--stone); }
   .phone { position: relative; flex: none; width: 300px; height: 660px; padding: 44px 10px 10px; background: #1b1918; border-radius: 52px; }
@@ -25,79 +25,99 @@
   .phone::after { content: ""; position: absolute; top: 20px; left: 50%; width: 76px; height: 22px; margin-left: -38px; border-radius: 11px; background: #000; }
   .side-phone { position: absolute; right: 120px; top: 210px; }
 
-  /* 1 the solution */
-  .s1 .photo { position: absolute; top: 0; right: 0; width: 840px; height: 1080px; object-fit: cover; object-position: 38% 50%; }
-  .s1 .mark { right: auto; left: 120px; }
-  .s1 .text { top: 300px; width: 900px; }
-  .s1 .body { font-size: 42px; max-width: 26ch; }
+  .lines { margin-top: 40px; font-size: 42px; line-height: 1.38; }
+  .rows { position: absolute; left: 120px; top: 330px; width: 1680px; border-collapse: collapse; }
+  .rows td, .rows th { font-size: 34px; line-height: 1.3; padding: 30px 0; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+  .rows tr:first-child > * { border-top: 3px solid var(--char); }
+  .rows td:first-child { width: 680px; font-weight: 700; padding-right: 48px; }
 
-  /* 2 the problem */
   /* 1 the hook: the dune's height, with a photo of the dune (public domain, Wikimedia Commons "Moreeb dunes.jpg", 2048x1360) */
-  .s2 .photo { position: absolute; top: 0; left: 0; width: 900px; height: 1080px; object-fit: cover; object-position: 42% 50%; }
-  .s2 .mark { right: 96px; }
-  .s2 .hook { position: absolute; left: 1010px; top: 330px; width: 820px; }
-  .s2 .hook .big { font-size: 200px; white-space: nowrap; }
-  .s2 .hook .line { margin-top: 44px; font-size: 42px; line-height: 1.25; max-width: 640px; }
-  .s2 .hook .cite { margin-top: 30px; }
+  .dune .photo { position: absolute; top: 0; left: 0; width: 900px; height: 1080px; object-fit: cover; object-position: 42% 50%; }
+  .dune .hook { position: absolute; left: 1010px; top: 330px; width: 820px; }
+  .dune .hook .big { font-size: 200px; white-space: nowrap; }
+  .dune .hook .line { margin-top: 44px; font-size: 42px; line-height: 1.25; max-width: 640px; }
+  .dune .hook .cite { margin-top: 30px; }
+
+  /* 2 the solution */
+  .solution .photo { position: absolute; top: 0; right: 0; width: 840px; height: 1080px; object-fit: cover; object-position: 38% 50%; }
+  .solution .mark { right: auto; left: 120px; }
+  .solution .text { top: 380px; width: 940px; }
 
   /* 3 why ours */
-  .s3 .text { width: 1680px; top: 150px; }
-  .s3 .cols { position: absolute; left: 120px; right: 120px; top: 440px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 96px; }
-  .s3 h2 { font-size: 30px; font-weight: 700; padding-bottom: 18px; border-bottom: 3px solid var(--char); }
-  .s3 .cols div:first-child h2 { border-color: var(--line); color: var(--stone); }
-  .s3 li { list-style: none; font-size: 30px; line-height: 1.35; padding: 22px 0; border-bottom: 1px solid var(--line); }
-  .s3 .them li { color: var(--stone); }
+  .why .cols { position: absolute; left: 120px; right: 120px; top: 400px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 96px; }
+  .why h2 { font-size: 34px; font-weight: 700; padding-bottom: 22px; border-bottom: 3px solid var(--char); }
+  .why .cols div:first-child h2 { border-color: var(--line); color: var(--stone); }
+  .why li { list-style: none; font-size: 40px; line-height: 1.3; padding: 34px 0; border-bottom: 1px solid var(--line); }
+  .why .them li { color: var(--stone); }
+  .why .cite { position: absolute; left: 120px; top: 800px; font-size: 28px; }
 
   /* 4 the demo video, full screen and nothing else. In present mode it starts on its own and moves on when it ends.
-     In the PNG/PDF the poster (the video's first frame) shows with a small "Video" mark. */
+     In the PNG/PDF the poster (a frame of the video) shows with a small "Video" mark. */
   .s4 { background: var(--white); }  /* the video starts and ends on white, like slides 3 and 5 */
   .s4 .demo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; background: var(--white); }
   .s4 .vmark { position: absolute; left: 48px; bottom: 44px; padding: 10px 18px 10px 44px; border-radius: 8px; background: rgba(0,0,0,.55); color: #fff; font-size: 24px; font-weight: 700; }
   .s4 .vmark::before { content: ""; position: absolute; left: 18px; top: 50%; margin-top: -9px; border-left: 15px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
   .presenting .s4 .vmark { display: none; }
 
-  /* 5 real users and results */
-  .s5 .text { top: 170px; width: 1200px; }
-  .s5 .grid { position: absolute; left: 120px; top: 440px; width: 1180px; display: grid; grid-template-columns: 1fr 1fr; row-gap: 44px; column-gap: 60px; }
-  .s5 .grid .big { font-size: 112px; }
-  .s5 .grid p { margin-top: 14px; font-size: 28px; line-height: 1.3; }
-  .s5 .grid .cite { font-size: 20px; margin-top: 6px; }
-  .s5 .qr { position: absolute; right: 120px; top: 470px; width: 300px; }
-  .s5 .qr img { display: block; width: 300px; height: 300px; }
-  .s5 .qr p { margin-top: 20px; font-size: 26px; font-weight: 700; }
-  .s5 .qr span { display: block; margin-top: 6px; font-size: 18px; font-weight: 400; color: var(--stone); white-space: nowrap; }
+  /* 5 testers and results */
+  .testers .grid { position: absolute; left: 120px; right: 120px; top: 430px; display: grid; grid-template-columns: 420px 760px 1fr; }
+  .testers .big { font-size: 190px; white-space: nowrap; }
+  .testers .grid p + p { margin-top: 34px; font-size: 36px; line-height: 1.3; }
+  .testers .grid .cite { font-size: 22px; margin-top: 10px; }
 
-  /* 6 improved since 19 December */
-  .s6 .text { top: 150px; width: 1680px; }
-  .s6 table { position: absolute; left: 120px; right: 120px; top: 330px; width: 1680px; border-collapse: collapse; }
-  .s6 td { font-size: 29px; line-height: 1.3; padding: 22px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .s6 td:first-child { width: 760px; font-weight: 700; padding-right: 48px; }
-  .s6 td:last-child { color: var(--char); }
-  .s6 tr:first-child td { border-top: 3px solid var(--char); }
+  /* 6 faster photos, 10 what the AI costs: one number, and bars drawn to scale */
+  .num .big { position: absolute; left: 112px; top: 340px; font-size: 380px; white-space: nowrap; }
+  .num .lines { position: absolute; left: 120px; top: 730px; margin: 0; }
+  .num .bars { position: absolute; left: 120px; right: 120px; top: 830px; }
+  .num .bar { display: flex; align-items: center; height: 46px; margin-top: 16px; font-size: 26px; font-weight: 600; white-space: nowrap; }
+  .num .bar i { display: block; height: 46px; margin-right: 20px; border-radius: 6px; background: var(--char); }
+  .num .bar.was i { background: var(--sand); }
+  .num .cite { position: absolute; left: 120px; bottom: 56px; margin: 0; }
 
-  /* 7 how it runs and who pays */
-  .s7 .text { top: 170px; width: 1320px; }
-  .s7 .money { position: absolute; left: 120px; top: 560px; width: 1100px; }
-  .s7 .money .big { font-size: 140px; white-space: nowrap; }
-  .s7 .split { display: flex; height: 72px; margin-top: 40px; border-radius: 14px; overflow: hidden; width: 740px; }
-  .s7 .split div { display: flex; align-items: center; padding: 0 24px; font-size: 25px; font-weight: 600; }
-  .s7 .split .p { flex: 20; background: var(--char); color: var(--white); }
-  .s7 .split .a { flex: 5; background: var(--sand-soft); color: var(--char); }
-  .s7 .cost { margin-top: 56px; font-size: 32px; line-height: 1.35; max-width: 34ch; }
-  .s7 .cost b { font-weight: 800; }
+  /* 7 the right car */
+  .right .lines { margin-top: 30px; }
+  .right .pair { position: absolute; left: 120px; right: 120px; top: 390px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .right .pair img { display: block; width: 820px; height: 540px; object-fit: cover; border-radius: 24px; }
+  .right .pair p { margin-top: 18px; font-size: 28px; font-weight: 700; }
+  .right .cite { position: absolute; left: 120px; bottom: 34px; margin: 0; font-size: 20px; }
 
-  /* 8 next steps */
-  /* 8 come back all year: the album and the booking screen, full iPhone screens */
-  .s8 .text { top: 330px; width: 960px; }
-  .s8 .body { max-width: 40ch; }
-  .s8 .cite { margin-top: 30px; max-width: 40ch; line-height: 1.35; }
-  .s8 .phones { position: absolute; right: 120px; top: 190px; display: flex; gap: 64px; }
-  .s8 .links { position: absolute; left: 120px; bottom: 70px; font-size: 26px; color: var(--stone); }
+  /* 8 Apple Pay, 9 who gets the AED 25 */
+  .withphone .mark { right: auto; left: 120px; }
+  .withphone .text { top: 330px; width: 1100px; }
+  .withphone .phone { position: absolute; right: 200px; top: 90px; width: 408px; height: 900px; padding: 60px 14px 14px; border-radius: 70px; }
+  .withphone .phone::before { inset: 14px; border-radius: 56px; }
+  .withphone .phone::after { top: 28px; width: 104px; height: 30px; margin-left: -52px; border-radius: 15px; }
+  .withphone .phone img { width: 380px; height: 824px; border-radius: 0 0 56px 56px; }
+  .withphone .phone.pay::before { background: linear-gradient(#919194 0 120px, #f2f2f7 120px); }  /* the sheet dims the whole screen */
+  .split { display: flex; height: 110px; margin-top: 70px; border-radius: 18px; overflow: hidden; width: 1000px; }
+  .split div { display: flex; align-items: center; padding: 0 32px; font-size: 38px; font-weight: 700; white-space: nowrap; }
+  .split .p { flex: 20; background: var(--char); color: var(--white); }
+  .split .a { flex: 5; background: var(--sand-soft); color: var(--char); }
+
+  /* 11 come back all year: the album and the booking screen, full iPhone screens */
+  .year .text { top: 330px; width: 1000px; }
+  .year .cite { margin-top: 30px; }
+  .year .phones { position: absolute; right: 120px; top: 190px; display: flex; gap: 64px; }
+  .year .links { position: absolute; left: 120px; bottom: 70px; font-size: 26px; color: var(--stone); }
+
+  /* 12 the QR code: stays up during the questions */
+  .qr img { position: absolute; right: 140px; top: 120px; width: 840px; height: 840px; }
+  .qr .text { top: 400px; width: 800px; }
+  .qr h1 { font-size: 96px; line-height: 1.05; }
+  .qr .lines { font-size: 40px; white-space: nowrap; }
+
+  /* 13 to 16: for the questions only */
+  .results .rows th { font-weight: 700; color: var(--stone); font-size: 30px; }
+  .results .rows td { font-size: 72px; font-weight: 800; font-variation-settings: "wdth" 125; padding: 34px 0; vertical-align: middle; }
+  .results .rows td:first-child { width: 900px; font-size: 38px; font-weight: 700; font-variation-settings: "wdth" 100; }
+  .results .cite { position: absolute; left: 120px; top: 830px; line-height: 1.4; }
+  .improved .rows { top: 290px; }
+  .improved .rows td { font-size: 28px; padding: 17px 0; }
 </style>
 </head>
 <body>
 
-<section class="slide s2">
+<section class="slide dune">
   <img class="photo" src="img/moreeb-dune.jpg" alt="Tal Moreeb from the air, with cars parked at its foot">
   <div class="mark">Moreeb Shots</div>
   <div class="hook">
@@ -107,39 +127,37 @@
   </div>
 </section>
 
-<section class="slide s1">
+<section class="slide solution">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
     <h1>The solution</h1>
-    <p class="body">Drivers at Tal Moreeb book a young local photographer from their car. AI keeps their car in every photo and erases the rest.</p>
+    <p class="lines" style="font-size:40px">Book a young local photographer from your car.<br>AI keeps your car and erases the others.</p>
   </div>
-  <img class="photo" src="img/liwa.jpg" alt="Cars on the dunes at Liwa">
+  <img class="photo" src="img/liwa.jpg" alt="Car on the dunes at Liwa">
 </section>
 
-<section class="slide s3">
+<section class="slide why">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>Why ours answers it</h1>
-    <p class="body" style="max-width:60ch">Others find your photo by a number or ask you to erase by hand. Ours books the shot and cleans it for you.</p>
+    <h1>Why ours</h1>
   </div>
   <div class="cols">
     <div class="them">
       <h2>What exists</h2>
       <ul>
-        <li>FindMyShots: you search by bib number or a selfie. 9pic: by car number</li>
-        <li>Magic Eraser: you erase other cars yourself, photo by photo</li>
-        <li>At Tal Moreeb we found no service selling drivers their climb</li>
+        <li>9pic: search by car number</li>
+        <li>Magic Eraser: erase cars by hand</li>
       </ul>
     </div>
     <div>
       <h2>Moreeb Shots</h2>
       <ul>
-        <li>Booked from the car, and the driver agrees before any photo is taken</li>
-        <li>AI finds the car by its plate and erases every other car</li>
-        <li>A young local photographer keeps AED 20 of AED 25</li>
+        <li>Booked from the car</li>
+        <li>AI erases the other cars</li>
       </ul>
     </div>
   </div>
+  <p class="cite">At Tal Moreeb we found no service selling drivers their climb</p>
 </section>
 
 <section class="slide s4">
@@ -147,72 +165,164 @@
   <div class="vmark">Video</div>
 </section>
 
-<section class="slide s5">
+<section class="slide testers">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>Real users and results</h1>
-    <p class="body" style="max-width:44ch">Tested on the live site by people outside the team, and measured by the app itself.</p>
+    <h1>Testers and results</h1>
   </div>
   <div class="grid">
-    <div><p class="big">9</p><p>testers outside the team</p><p class="cite">npm run proof, 22 Dec</p></div>
-    <div><p class="big">5 of 5</p><p>from all 5 testers who rated it</p><p class="cite">npm run proof, 22 Dec</p></div>
-    <div><p class="big">50+</p><p>photos processed by the AI</p><p class="cite">/admin, 22 Dec</p></div>
-    <div><p class="big">66</p><p>organisations contacted</p><p class="cite">outreach sheet, Sent column, 22 Dec</p></div>
-  </div>
-  <div class="qr">
-    <img src="img/qr-driver.svg" alt="QR code for moreeb-shots.abuqamar.dev/driver">
-    <p>Try it on your phone<span>moreeb-shots.abuqamar.dev/driver</span></p>
+    <div><p class="big">9</p><p>testers outside<br>the team</p><p class="cite">npm run proof, 23 Dec</p></div>
+    <div><p class="big">5 of 5</p><p>from all 5 testers<br>who rated it</p><p class="cite">npm run proof, 23 Dec</p></div>
+    <div><p class="big">50+</p><p>photos processed<br>by the AI</p><p class="cite">/admin, 22 Dec</p></div>
   </div>
 </section>
 
-<section class="slide s6">
+<section class="slide num">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>Improved since 19 December</h1>
+    <h1>Faster photos</h1>
   </div>
-  <table>
-    <tr><td>Faster photo processing</td><td>4 drone-size photos ready in 76 s, down from 123 s</td></tr>
-    <tr><td>Two-car photos no longer dropped</td><td>2 of 2 photos shown in 38 s, where the same upload showed 1 of 2 that morning</td></tr>
-    <tr><td>Full 12 MP drone photos</td><td>4 photos at 4000 × 3000 uploaded in 16 s</td></tr>
-    <tr><td>Apple Pay checkout, Stripe test mode</td><td>Built and deployed on 22 Dec; the photographer's screen shows each sale</td></tr>
-    <tr><td>Uploads survive a lost signal</td><td>Nothing lost or doubled when the connection dropped or the app closed</td></tr>
-    <tr><td>Plate hidden on shared photos</td><td>Found and blurred on 4 of 4 test photos with a plate</td></tr>
-  </table>
+  <p class="big">76 s</p>
+  <p class="lines">for 4 drone-size photos, down from 123 s</p>
+  <div class="bars">
+    <div class="bar was"><i style="width:1230px"></i>123 s, 22 Dec</div>
+    <div class="bar"><i style="width:760px"></i>76 s, 23 Dec</div>
+  </div>
+  <p class="cite">Upload to ready on the live site; 76 s is the middle of 3 runs</p>
 </section>
 
-<section class="slide s7">
+<section class="slide right">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>How it runs and who pays</h1>
-    <p class="body" style="max-width:40ch">The driver pays per photo. Photographers wait at a booth at the foot of the dune.</p>
+    <h1>The right car</h1>
+    <p class="lines">26 test photos, 0 wrong</p>
   </div>
-  <div class="money">
-    <p class="big">AED 25</p>
-    <div class="split"><div class="p">Photographer AED 20</div><div class="a">AED 5</div></div>
-    <p class="cost"><b>AED 0.033</b> of AI per photo, measured over 60 photos on 22 Dec, team tests included</p>
+  <div class="pair">
+    <div><img src="img/toy-before.jpg" alt="Two toy cars with the plates A 47 and K 90"><p>As shot</p></div>
+    <div><img src="img/toy-after.jpg" alt="Only the toy car with the plate A 47"><p>What the driver of A 47 gets</p></div>
   </div>
-  <div class="phone side-phone"><img src="img/screen-duty.png" alt="Photographer on duty, taking requests"></div>
+  <p class="cite">Photo by Wesray, CC BY-SA 4.0, Wikimedia Commons, with our test plates added; edited by our app</p>
 </section>
 
-<section class="slide s8">
+<section class="slide withphone">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text">
+    <h1>Apple Pay,<br>in test mode</h1>
+    <p class="lines">Pay on your phone, right from the car.<br>No money moves yet.</p>
+  </div>
+  <div class="phone pay"><img src="img/screen-pay.png" alt="The payment sheet in Stripe test mode"></div>
+</section>
+
+<section class="slide withphone">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text">
+    <h1>Who gets the<br>AED 25</h1>
+  </div>
+  <div class="split" style="position:absolute;left:120px;top:540px"><div class="p">Photographer AED 20</div><div class="a">AED 5</div></div>
+  <p class="lines" style="position:absolute;left:120px;top:760px">The driver pays once for each photo.</p>
+  <div class="phone"><img src="img/screen-duty.png" alt="The photographer's phone: a photo sold, AED 20 earned"></div>
+</section>
+
+<section class="slide num">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text">
+    <h1>What the AI costs</h1>
+  </div>
+  <p class="big">3 fils</p>
+  <p class="lines">of AI for each photo</p>
+  <div class="bars">
+    <div class="bar was"><i style="width:1300px"></i>AED 25, the photo</div>
+    <div class="bar"><i style="width:2px;border-radius:0"></i>AED 0.033, the AI</div>
+  </div>
+  <p class="cite">Measured over 60 photos on 22 Dec, team tests included</p>
+</section>
+
+<section class="slide year">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
     <h1>Come back all year</h1>
-    <p class="body">The festival lasts about three weeks,<br>but the dune is there all year.</p>
-    <p class="cite">Festival: 23 days last season (Abu Dhabi Media Office); 11 Dec to 2 Jan this season (Khaleej Times)</p>
+    <p class="lines">The festival lasts about three weeks,<br>but the dune is there all year.</p>
+    <p class="cite">11 Dec to 2 Jan this season (Khaleej Times)</p>
   </div>
   <div class="phones">
     <div class="phone"><img src="img/screen-album.png" alt="The driver's album, with each climb's date and the next climb booked"></div>
     <div class="phone"><img src="img/screen-book.png" alt="Booking the next climb, weekends first"></div>
   </div>
-  <p class="links">Sulaiman AbuQamar and Luna El Mabsout, Team Celestial. moreeb-shots.abuqamar.dev</p>
+  <p class="links">Sulaiman AbuQamar and Luna El Mabsout, Team Celestial</p>
 </section>
 
+<section class="slide qr">
+  <div class="text">
+    <h1>Try it on<br>your phone</h1>
+    <p class="lines">moreeb-shots.abuqamar.dev/driver</p>
+  </div>
+  <img src="img/qr-driver.svg" alt="QR code for moreeb-shots.abuqamar.dev/driver">
+</section>
+
+<!-- For the questions only -->
+<section class="slide ">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text">
+    <h1>How the AI picks the car</h1>
+  </div>
+  <table class="rows">
+    <tr><td>Our server reads the plate</td><td>It must match the plate the driver typed</td></tr>
+    <tr><td>If it can't read it</td><td>Claude looks at the photo and your other shots</td></tr>
+    <tr><td>If it still isn't sure</td><td>The photo is held, never guessed</td></tr>
+    <tr><td>Once your car is found</td><td>Every other car is erased and the sand filled in</td></tr>
+  </table>
+</section>
+
+<section class="slide results">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text">
+    <h1>Test results</h1>
+  </div>
+  <table class="rows">
+    <tr><th></th><th>Right</th><th>Wrong</th><th>Held</th></tr>
+    <tr><td>16 unseen photos</td><td>9</td><td>0</td><td>7</td></tr>
+    <tr><td>10 toy car photos</td><td>9</td><td>0</td><td>1</td></tr>
+  </table>
+  <p class="cite">Openly licensed photos with 2 to 6 vehicles and made-up plates, 23 Dec.<br>Held: the app wasn't sure, so the photo is not shown.</p>
+</section>
+
+<section class="slide ">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text">
+    <h1>Privacy and plates</h1>
+  </div>
+  <table class="rows">
+    <tr><td>Before any photo</td><td>The driver agrees and gets a private code</td></tr>
+    <tr><td>Your plate</td><td>Only the photographer who accepts sees it; deleted after 3 days</td></tr>
+    <tr><td>Your photos</td><td>Opened only with your code; unsold ones deleted after 24 hours</td></tr>
+    <tr><td>Shared photos</td><td>Plate blurred, with no name, code or location</td></tr>
+  </table>
+</section>
+
+<section class="slide improved">
+  <div class="mark">Moreeb Shots</div>
+  <div class="text" style="top:150px;width:1500px">
+    <h1>Improved since 19 December</h1>
+  </div>
+  <table class="rows">
+    <tr><td>Faster photos</td><td>4 drone-size photos ready in 76 s, down from 123 s</td></tr>
+    <tr><td>The right car</td><td>0 wrong in 26 test photos</td></tr>
+    <tr><td>Two-car photos no longer dropped</td><td>2 of 2 shown, where the same upload showed 1 of 2</td></tr>
+    <tr><td>Full 12 MP drone photos</td><td>4 photos at 4000 × 3000 uploaded in 16 s</td></tr>
+    <tr><td>Apple Pay checkout, test mode</td><td>The photographer's screen shows each sale</td></tr>
+    <tr><td>Uploads survive a lost signal</td><td>Nothing lost or doubled when the connection dropped or the app closed</td></tr>
+    <tr><td>Plate hidden on shared photos</td><td>Blurred on 4 of 4 test photos with a plate</td></tr>
+    <tr><td>Arabic</td><td>The whole app, right to left, in the phone's own language</td></tr>
+    <tr><td>Album and booking</td><td>Keep every climb and book the next one</td></tr>
+    <tr><td>iPhone design</td><td>Rebuilt to follow Apple's design guidelines</td></tr>
+  </table>
+</section>
 
 <script>
   // Presenting: open present.html (or deck.html#present). One slide at a time, scaled to the screen.
   // Right arrow, space, Page Down or a clicker go forward; left arrow or Page Up go back; F for full screen.
   // Slide 4 is the demo video: it starts by itself when you reach it, with sound, and moves to slide 5 when it ends.
+  // It is the only slide that moves on by itself. Slide 12 is the QR code; 13 to 16 are for questions.
   (function () {
     if (location.hash !== "#present") return;
     document.body.classList.add("presenting");

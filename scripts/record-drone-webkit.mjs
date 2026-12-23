@@ -1,6 +1,6 @@
 // Records the drone scene of the slide 4 video on the live site: one upload of 4 different photos, filmed in WebKit at
-// iPhone 15 size like record-demo-webkit.mjs. Two test drivers (plates DUBAI G 47213 and DUBAI A 47213) get a code first,
-// off camera, so the job has a driver to send each photo to. Then waits and logs which driver got which photos.
+// iPhone 15 size like record-demo-webkit.mjs. A test driver (plate DUBAI A 47213) gets a code first,
+// off camera, so the job has a driver to send the photos to. Then waits and logs how many photos reached that driver.
 // Usage (Mac): node scripts/record-drone-webkit.mjs <outdir>
 import { webkit, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -20,7 +20,7 @@ async function signup(p, path, name, email) {
 }
 const marks = []; const mark = (beat) => { marks.push({ who: "N", beat, epoch: Date.now() / 1000 }); console.log(beat); };
 const drivers = [];
-for (const plate of ["DUBAI G 47213", "DUBAI A 47213"]) {
+for (const plate of ["DUBAI A 47213"]) {
   const D = await page(); await signup(D, "/driver/new", "Demo Driver", "demo.driver@example.com");
   await D.fill("#plate", plate); await D.locator("input[type=checkbox]").last().check();
   await btn(D, "Get my code").click(); await D.locator("#colour").waitFor();
@@ -43,7 +43,7 @@ try {
 } catch (e) { failed = e.message.split("\n")[0]; console.log("FAIL", failed); }
 on = false; await loop; writeFileSync(`${OUT}/drone/frames.json`, JSON.stringify(list));
 const t1 = Date.now(), got = {};
-while (!failed && Date.now() - t1 < 6 * 60 * 1000) {
+while (!failed && Date.now() - t1 < 4 * 60 * 1000) {
   for (const d of drivers) { const g = await d.D.evaluate(async (c) => (await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json()), d.code); if ((g.photos || []).length !== got[d.code]) { got[d.code] = (g.photos || []).length; console.log(((Date.now() - t1) / 1000).toFixed(0), "s after upload:", d.plate, d.code, "has", got[d.code]); } }
   if (Object.values(got).reduce((a, x) => a + x, 0) >= 4) break; await sleep(3000);
 }

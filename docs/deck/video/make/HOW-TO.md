@@ -5,6 +5,8 @@
 - **App screens**: one real run on the live site, filmed in WebKit on a Mac at iPhone 15 size (393 pt wide, 3x) by
   `node scripts/record-demo-webkit.mjs <out-folder>`: full-size frames, their times, and `marks.json` with every step.
   The big panel zooms in on the part the voice is talking about (`focus` in `compose.py`); the small phone shows the whole screen.
+- **Drone scene**: one upload of 4 different photos, filmed by `node scripts/record-drone-webkit.mjs <out-folder>`. Put its
+  video, `marks.json` (as `drone-marks.json`) and first frame time (`first.json`) next to the other recordings.
 - **Story scenes**: the AI-made clips from the earlier video (`STORY_VIDEO`), each labelled "AI-generated scene".
 - **Voice**: our recorded voice-over (`VOICE`), cut into its sentences; captions in Archivo, timed to it.
 - **Sound**: a quiet chord pad and tap and shutter sounds made by `audio.py`; loudness evened, peaks under -3 dB.
