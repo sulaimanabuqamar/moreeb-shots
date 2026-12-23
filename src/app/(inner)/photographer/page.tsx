@@ -8,7 +8,7 @@ import { decodeToCanvas, exportPhoto, REVIEW_MAX } from "@/lib/imaging";
 import { reportError, track } from "@/lib/beta";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import DutyPanel, { type Req } from "@/components/DutyPanel";
-import { clearPending, listPending, removePending, savePending, type Pending } from "@/lib/pendingUploads";
+import { listPending, removePending, savePending, type Pending } from "@/lib/pendingUploads";
 import { Alert, FieldRow, Icons, Page, Row, Section } from "@/components/ios";
 
 type Item = {
@@ -158,12 +158,13 @@ function Photographer() {
     }
   }
 
-  // Upload one file. For a resumed photo the file may already be in the store from before the app closed; that counts as sent.
-  async function sendOnce(path: string, body: Blob, opts: Parameters<typeof upload>[2], resumed?: boolean) {
+  // Upload one file. On a second try the file may already be in the store (sent before the app closed or the connection
+  // dropped), and the store refuses to overwrite it; that is fine, because /api/uploaded checks both files right after.
+  async function sendOnce(path: string, body: Blob, opts: Parameters<typeof upload>[2], again?: boolean) {
     try {
       await upload(path, body, opts);
     } catch (e) {
-      if (!resumed || !/already exists/i.test((e as Error).message)) throw e;
+      if (!again) throw e;
     }
   }
 
@@ -190,10 +191,11 @@ function Photographer() {
     for (const it of items) {
       if (it.state === "done") continue;
       const last = it === todo[todo.length - 1]; // tells the erase job the batch is complete, so it starts at once
+      const again = it.resumed || it.state === "error"; // resumed after the app closed, or retried after a failure
       update(it.id, { state: "uploading", error: undefined });
       try {
-        if (it.resumed) {
-          // It may have reached the store before the app closed: confirm it instead of sending it again.
+        if (again) {
+          // It may have reached the store before the app closed or the connection dropped: confirm it instead of sending it again.
           const r = await fetch("/api/uploaded", {
             method: "POST",
             headers: { "content-type": "application/json" },
@@ -218,20 +220,22 @@ function Photographer() {
         };
         if (drone) {
           // No code yet: the erase job reads the plates and files this shot under the right driver.
-          await sendOnce(`unsorted/${pid}/${it.id}/full.jpg`, fullJpeg, opts, it.resumed);
-          await fetch("/api/uploaded", {
+          await sendOnce(`unsorted/${pid}/${it.id}/full.jpg`, fullJpeg, opts, again);
+          const u = await fetch("/api/uploaded", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ drone: true, id: it.id, pid, last }),
           });
+          if (!u.ok) throw new Error("The photo didn't arrive. Tap Upload to try again.");
         } else {
-          await sendOnce(photoPath(code, it.id, pid, "preview"), previewJpeg, opts, it.resumed);
-          await sendOnce(photoPath(code, it.id, pid, "full"), fullJpeg, opts, it.resumed);
-          await fetch("/api/uploaded", {
+          await sendOnce(photoPath(code, it.id, pid, "preview"), previewJpeg, opts, again);
+          await sendOnce(photoPath(code, it.id, pid, "full"), fullJpeg, opts, again);
+          const u = await fetch("/api/uploaded", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ code, id: it.id, pid, last }),
           });
+          if (!u.ok) throw new Error("The photo didn't arrive. Tap Upload to try again.");
         }
         update(it.id, { state: "done" });
         removePending(it.id).catch(() => {});
@@ -430,28 +434,31 @@ function Photographer() {
       </Page>
     );
 
+  // Photos that stopped uploading are offered one code at a time (the oldest code first).
+  const cutGroup = cutOff.length ? cutOff.filter((p) => p.code === cutOff[0].code && p.drone === cutOff[0].drone) : [];
   return (
     <Page title="Shoot" tabs="photographer">
       <p className="ios-intro t-sub mt-1 px-1 text-stone">
         Photographer code <span className="mono-code text-char">{pid}</span>
       </p>
-      {cutOff.length > 0 && (
+      {cutOff.length > 0 && cutGroup.length > 0 && (
         <Section
           header="Didn't finish uploading"
-          footer={`${cutOff.length} ${cutOff.length === 1 ? "photo" : "photos"} for ${cutOff[0].drone ? "drone shots" : cutOff[0].code} stopped when the app closed. They're still on this phone.`}
+          footer={`${cutGroup.length} ${cutGroup.length === 1 ? "photo" : "photos"} for ${cutOff[0].drone ? "drone shots" : cutOff[0].code} stopped when the app closed. They're still on this phone.`}
         >
           <Row
             label="Upload them now"
             onClick={() => {
               const first = cutOff[0];
-              const mine = cutOff.filter((p) => p.code === first.code && p.drone === first.drone);
+              const mine = cutGroup;
               if (first.drone) setDrone(true);
               else {
                 setCodeInput(first.code);
                 setCode(first.code);
               }
-              clearPending().catch(() => {});
-              setCutOff([]);
+              // only this code's photos leave the list; photos for another code stay on the phone and are offered next
+              for (const p of mine) removePending(p.id).catch(() => {});
+              setCutOff(cutOff.filter((p) => !mine.includes(p)));
               const keep = new Map<File, string>();
               const files = mine.map((p) => { const f = new File([p.blob], p.name, { type: p.type || "image/jpeg" }); keep.set(f, p.id); return f; });
               addFiles(files, keep);
@@ -460,8 +467,8 @@ function Photographer() {
           <Row
             label="Discard them"
             onClick={() => {
-              clearPending().catch(() => {});
-              setCutOff([]);
+              for (const p of cutGroup) removePending(p.id).catch(() => {});
+              setCutOff(cutOff.filter((p) => !cutGroup.includes(p)));
             }}
           />
         </Section>
