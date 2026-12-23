@@ -209,7 +209,7 @@ export default function Gallery({ code: raw }: { code: string }) {
   return (
     <Page title="Your photos" back tabs="driver">
       <p className="ios-intro t-sub mt-1 px-1 text-stone">
-        Taken for code <span className="mono-code text-char">{code}</span>
+        {t("Taken for code")} <span className="mono-code text-char">{code}</span>
       </p>
 
       {photos.length === 0 ? (

@@ -5,7 +5,7 @@
 import { webkit, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "/tmp/ms_recw";
-const REPO = process.env.REPO_DIR || new URL("..", import.meta.url).pathname;
+const REPO = process.env.REPO_DIR || decodeURIComponent(new URL("..", import.meta.url).pathname);
 const IMG = REPO + "docs/demo-assets/";
 mkdirSync(OUT, { recursive: true });
 const b = await webkit.launch();

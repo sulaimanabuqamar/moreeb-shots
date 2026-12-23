@@ -5,7 +5,7 @@ import { loadStripe, type Stripe, type StripeElements } from "@stripe/stripe-js"
 import { useEffect, useRef, useState } from "react";
 import { isInternal, track, uid } from "@/lib/beta";
 import { Row, Section, Sheet } from "@/components/ios";
-import { useT } from "@/lib/i18n";
+import { getLang, useT } from "@/lib/i18n";
 
 type Props = { code: string; id: string; price: number; share: number; pk: string; onPaid: (inAlbum: boolean) => void; onClose: () => void };
 
@@ -63,7 +63,8 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
     let gone = false;
     const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
     (async () => {
-      const stripe = await loadStripe(pk);
+      // The app's language, and no floating Stripe test badge over the card form.
+      const stripe = await loadStripe(pk, { locale: getLang(), developerTools: { assistant: { enabled: false } } });
       if (!stripe || gone || !wallet.current) return;
       const opts = {
         mode: "payment" as const,
@@ -104,7 +105,7 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
     const s = st.current;
     if (!s || !cardBox.current || !(showCard || walletReady === false)) return;
     if (cardBox.current.childElementCount) return;
-    s.card.create("payment", { wallets: { applePay: "never", googlePay: "never" }, layout: "tabs" }).mount(cardBox.current);
+    s.card.create("payment", { wallets: { applePay: "never", googlePay: "never", link: "never" }, layout: "tabs" }).mount(cardBox.current);
   }, [showCard, walletReady]);
 
   const cardOpen = showCard || walletReady === false;

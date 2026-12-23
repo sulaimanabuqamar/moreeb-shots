@@ -185,7 +185,7 @@ body {
   width: 100%;
   min-height: 44px;
   padding: 11px 16px;
-  text-align: left;
+  text-align: start;
   font-size: 17px;
   line-height: 22px;
   color: var(--ms-label);
@@ -196,19 +196,18 @@ body {
   content: "";
   position: absolute;
   top: 0;
-  left: 16px;
-  right: 0;
+  inset-inline: 16px 0;
   height: 0.33px;
   background: var(--ms-sep);
 }
-.ios-group > .ios-row.indent-icon + .ios-row::before { left: 56px; }
+.ios-group > .ios-row.indent-icon + .ios-row::before { inset-inline-start: 56px; }
 a.ios-row:active,
 button.ios-row:active:not(:disabled),
 label.ios-row:active { background: var(--ms-fill2); }
 .ios-row-main { flex: 1; min-width: 0; }
 .ios-row-sub { font-size: 15px; line-height: 20px; color: var(--ms-label2); letter-spacing: -0.24px; }
-.ios-row-detail { color: var(--ms-label2); text-align: right; flex-shrink: 0; }
-.ios-chevron { flex-shrink: 0; color: var(--ms-label3); margin-right: -4px; }
+.ios-row-detail { color: var(--ms-label2); text-align: end; flex-shrink: 0; }
+.ios-chevron { flex-shrink: 0; color: var(--ms-label3); margin-inline-end: -4px; }
 .ios-row.tinted { color: var(--ms-tint); }
 .ios-row.destructive { color: var(--ms-red); }
 .ios-row.centered { justify-content: center; text-align: center; }
@@ -478,7 +477,8 @@ input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-
 
 /* Empty date field: iOS shows nothing until a day is picked (WebKit otherwise paints today's date). */
 .ios-date-empty { color: transparent; -webkit-text-fill-color: transparent; }
-.ios-date-empty::-webkit-datetime-edit { opacity: 0; }
+.ios-date-empty::-webkit-datetime-edit,
+.ios-date-empty::-webkit-calendar-picker-indicator { opacity: 0; }  /* Chrome draws its own icon over the hint */
 .ios-date-wrap { position: relative; flex: 1; display: flex; }
 .ios-date-hint { position: absolute; inset: 0; display: flex; align-items: center; color: var(--ms-label3, #8e8e93); pointer-events: none; font-size: 17px; }
 
