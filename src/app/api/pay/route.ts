@@ -4,6 +4,7 @@ import { UID_RE, ensureSchema, sql } from "@/lib/db";
 import { afterSale } from "@/lib/album";
 import { payTestMode, publishableKey, stripe } from "@/lib/pay";
 import { json, listAll, photosFor, putOnce } from "@/lib/store";
+import { spotOfCode } from "@/lib/workSpots";
 
 // Stripe TEST mode only (see src/lib/pay.ts). No money moves.
 // GET                                   is the test checkout on, and the publishable key
@@ -69,14 +70,15 @@ export async function POST(req: Request) {
       const all = (await listAll(`img/${code}/${id}/`)).map((x) => x.pathname);
       await setTtl(all, { ttlDays: 7 }).catch(() => {});
     }
+    const uid = UID_RE.test(String(b?.uid ?? "")) ? String(b.uid) : null;
     await ensureSchema();
     await sql.query(
-      `insert into ms_sales (pi, code, photo, pid, price_aed, share_aed, test, internal) values ($1, $2, $3, $4, $5, $6, true, $7)
+      `insert into ms_sales (pi, code, photo, pid, price_aed, share_aed, test, internal, spot, user_id) values ($1, $2, $3, $4, $5, $6, true, $7, $8, $9)
        on conflict (pi) do nothing`,
-      [pi.id, code, id, f.photo.pid, PRICE_AED, share, team],
+      [pi.id, code, id, f.photo.pid, PRICE_AED, share, team, await spotOfCode(code), uid],
     );
     // If the buyer keeps an album, the photo goes in (and is kept while it's there).
-    const inAlbum = await afterSale(UID_RE.test(String(b?.uid ?? "")) ? String(b.uid) : null, code, id).catch(() => false);
+    const inAlbum = await afterSale(uid, code, id).catch(() => false);
     return json({ ok: true, code, id, shareAED: share, inAlbum });
   }
 

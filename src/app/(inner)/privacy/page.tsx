@@ -77,9 +77,10 @@ const sections: [string, string[]][] = [
   [
     "Booking a climb ahead",
     [
-      "You can book a climb for any day in the next 180 days, festival or not. We keep the day, the time of day and your car's colour and model.",
+      "You can book a climb for any day in the next 180 days, festival or not. We keep the place, the day, the time of day and your car's colour and model.",
       "Photographers on duty see those, never your name, email or plate. The photographer who accepts is shown to you by the name they chose.",
       "You can cancel a booking any time.",
+      "On Hotspots, drive times from you are worked out on your phone. Your location is never sent to us.",
     ],
   ],
   [

@@ -7,10 +7,11 @@ import { track } from "@/lib/beta";
 import { DoneMark, Page, Row, Section } from "@/components/ios";
 import { heldNote, readyTitle } from "@/lib/readiness";
 import { useT } from "@/lib/i18n";
+import { DEFAULT_SPOT, spotOf } from "@/lib/spots";
 
 type R = {
   code: string; colour: string; model: string; status: string; created_at: string; accepted_name: string | null;
-  photos: number; done_at: string | null; processed: boolean;
+  photos: number; done_at: string | null; processed: boolean; spot?: string;
 };
 const NO_ANSWER_MS = 5 * 60 * 1000;
 
@@ -87,7 +88,13 @@ function RequestStatus() {
   const current = steps.map(([, d]) => d).lastIndexOf(true);
   const waitedTooLong = r.status === "waiting" && now - new Date(r.created_at).getTime() > NO_ANSWER_MS;
 
-  const note = waitedTooLong
+  const away = !!r.spot && r.spot !== DEFAULT_SPOT;
+  const place = t(spotOf(r.spot).name);
+  const note = waitedTooLong && away
+    ? "No photographer yet. Your request stays open."
+    : r.status === "accepted" && away
+    ? t("{name} will meet you {where}.", { name: r.accepted_name ?? "", where: t(spotOf(r.spot).where) })
+    : waitedTooLong
     ? "No photographer yet. Your request stays open, or show your code at the booth at the foot of the dune."
     : r.status === "accepted"
       ? `${r.accepted_name} will photograph your climb from the foot of the dune. Drive up when you are ready.`
@@ -100,6 +107,7 @@ function RequestStatus() {
   return (
     <Page title="Your photographer" back tabs="driver">
       <p className="ios-intro t-sub text-stone">
+        {away && <span className="block">{place}</span>}
         {r.colour} {r.model}{t(", code")} <span className="mono-code text-char">{r.code}</span>
       </p>
       <Section className="steps" footer={t(note)}>

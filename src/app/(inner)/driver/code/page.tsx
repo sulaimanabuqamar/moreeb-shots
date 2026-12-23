@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import { isInternal, track, uid } from "@/lib/beta";
 import { normalizeCode } from "@/lib/codes";
 import { requestLabel, type Gal, type Req } from "@/lib/requestLabel";
-import { FieldRow, Fresh, Icons, Page, Row, Section } from "@/components/ios";
+import { FieldRow, Fresh, Icons, Page, Row, Section, SelectRow } from "@/components/ios";
+import { dubaiToday } from "@/lib/days";
+import { DEFAULT_SPOT, SPOTS, isSpot } from "@/lib/spots";
 import { useT } from "@/lib/i18n";
 
 // The driver's code, at its own address (/driver/code?code=MS-XXXX), so Back always finds it. Tap it for the full screen.
@@ -19,6 +21,7 @@ function Code() {
   const [big, setBig] = useState(false);
   const [colour, setColour] = useState("");
   const [model, setModel] = useState("");
+  const [spot, setSpot] = useState<string>(DEFAULT_SPOT);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
 
@@ -36,6 +39,14 @@ function Code() {
         if (j.request?.processed) fetch(`/api/gallery?code=${c}`, { cache: "no-store" }).then((r) => r.json()).then(setGal).catch(() => {});
       })
       .catch(() => setReq(null));
+    // Booked for today? Then the photographer is asked for at that spot.
+    fetch(`/api/book?uid=${uid()}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => {
+        const b = (j.bookings ?? []).find((x: { climbOn: string; spot?: string }) => x.climbOn === dubaiToday());
+        if (isSpot(b?.spot)) setSpot(b.spot);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -53,11 +64,11 @@ function Code() {
       const r = await fetch("/api/request", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "create", code, colour, model, uid: uid(), internal: isInternal() }),
+        body: JSON.stringify({ action: "create", code, colour, model, spot, uid: uid(), internal: isInternal() }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Couldn't send the request. Please try again.");
-      track("request_created", { code });
+      track("request_created", { code, spot });
       router.push(`/driver/request?code=${code}`);
     } catch (err) {
       setError((err as Error).message);
@@ -98,6 +109,7 @@ function Code() {
       {req === null && (
         <form onSubmit={ask} className="mt-9">
           <h2 className="ios-section-header prominent">{t("Ask for a photographer")}</h2>
+          <SelectRow label="Where" id="spot" options={SPOTS.map((s) => [s.id, s.name] as [string, string])} value={spot} onChange={setSpot} placeholder="Choose" />
           <div className="grid grid-cols-2 gap-4">
             <FieldRow label="Colour" id="colour" placeholder="White" autoComplete="off" value={colour} onChange={(e) => setColour(e.target.value)} />
             <FieldRow label="Model" id="model" placeholder="Land Cruiser" autoComplete="off" value={model} onChange={(e) => setModel(e.target.value)} />

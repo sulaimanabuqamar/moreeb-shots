@@ -32,6 +32,7 @@ export const Icons = {
   share: <I size={20} d={<><path d="M8.500 10H6v11h12V10h-2.500M12 15V3M8.300 6.500L12 2.800l3.700 3.700" /></>} />,
   card: <I size={20} d={<><rect x="2.500" y="7.500" width="15.500" height="12.500" rx="2" /><path d="M6 4.300h13.200a2 2 0 0 1 2 2v10" /></>} />,
   expand: <I size={20} d={<path d="M14.500 4H20v5.500M20 4l-6.200 6.200M9.500 20H4v-5.500M4 20l6.200-6.200" />} />,
+  pin: <I d={<><path d="M12 21c4.300-4.600 6.500-8 6.500-11a6.500 6.500 0 1 0-13 0c0 3 2.200 6.400 6.500 11z" /><circle cx="12" cy="10" r="2.300" /></>} />,
   check: <I size={20} d={<path d="M5 12.5l4.5 4.5L19 7.5" />} />,
   ellipsis: <I size={22} d={<><circle cx="12" cy="12" r="9" /><circle cx="8" cy="12" r="0.8" /><circle cx="12" cy="12" r="0.8" /><circle cx="16" cy="12" r="0.8" /></>} />,
 };
@@ -50,7 +51,7 @@ const TABS: Record<"driver" | "photographer", Tab[]> = {
   driver: [
     ["/driver", "Climb", Icons.dune, (p) => p === "/driver" || p.startsWith("/driver/") || p.startsWith("/c/")],
     ["/album", "Album", Icons.album, (p) => p.startsWith("/album")],
-    ["/book", "Book", Icons.calendar, (p) => p.startsWith("/book")],
+    ["/book", "Book", Icons.calendar, (p) => p.startsWith("/book") || p.startsWith("/hotspots")],
     ["/settings", "Settings", Icons.gear, (p) => p.startsWith("/settings")],
   ],
   photographer: [

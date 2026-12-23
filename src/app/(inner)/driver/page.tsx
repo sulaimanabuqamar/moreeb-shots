@@ -105,11 +105,10 @@ function Driver() {
         </Section>
       )}
 
-      {latest && (
-        <Section>
-          <Row label="Get a new code" href="/driver/new" />
-        </Section>
-      )}
+      <Section>
+        <Row icon={Icons.pin} label="Hotspots" href="/hotspots" onClick={() => track("hotspots_opened", { from: "climb" })} />
+        {latest && <Row icon={Icons.card} label="Get a new code" href="/driver/new" />}
+      </Section>
     </Page>
   );
 }

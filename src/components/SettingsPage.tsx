@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { track } from "@/lib/beta";
 import { setLang, useLang, useT, type Lang } from "@/lib/i18n";
 import { setTheme, useTheme, type Theme } from "@/lib/theme";
+import WorkSpots from "@/components/WorkSpots";
 import { Alert, Page, Row, Section, Switcher } from "@/components/ios";
 
 export default function SettingsPage({ who }: { who: "driver" | "photographer" }) {
@@ -40,6 +41,7 @@ export default function SettingsPage({ who }: { who: "driver" | "photographer" }
       <Section prominent header="Appearance" plain>
         <Switcher label="Appearance" options={[["light", "Light"], ["dark", "Dark"], ["auto", "Automatic"]] as [Theme, string][]} value={theme} onChange={(v) => (setTheme(v), track("tap", { label: `Appearance: ${v}`, el: "switcher" }))} />
       </Section>
+      {who === "photographer" && pid && <WorkSpots pid={pid} />}
       <Section className="!mt-4">
         {who === "driver" ? (
           <Row label="Take the photos myself" href={latest ? `/photographer/upload?code=${latest}` : "/photographer/upload"} />

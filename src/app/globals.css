@@ -44,6 +44,8 @@
   --ms-photo: #dcc7a4; /* before a photo loads */
   --ms-raised: #ffffff; /* the picked choice in a switcher */
   --ms-field: #ffffff; /* behind a text field, also under autofill */
+  --ms-sea: #dbe6e8;
+  --ms-road: #ffffff;
   color-scheme: light;
 }
 /* data-theme is set before the first paint by THEME_BOOT: Light by default, or the choice made in Settings.
@@ -69,6 +71,8 @@
   --ms-photo: #3a3128;
   --ms-raised: #574b3e;
   --ms-field: #1c1814;
+  --ms-sea: #1d2a2e;
+  --ms-road: #6b5d4d;
   color-scheme: dark;
 }
 
@@ -359,7 +363,9 @@ button.ios-row:disabled { color: var(--ms-label3); }
   .steps .ios-row { min-height: 48px; padding-block: 9px; }
   .book-form { margin-top: 6px !important; }
   .book-form .ios-choice { min-height: 44px; }
-  .book-form .book-days { gap: 8px 10px; }
+  .book-form .book-where { min-height: 44px; padding-block: 8px; }
+  .book-form .book-days { gap: 8px 10px; margin-top: 12px; }
+  .book-form .book-days > button:nth-of-type(n + 7) { display: none; }
   .book-form .book-part { margin-top: 16px; }
   .book-form .book-car { margin-top: 4px; }
   .book-form .book-car .ios-field { padding-block: 8px 6px; }
@@ -575,3 +581,25 @@ button.ios-row:disabled { color: var(--ms-label3); }
 [dir="rtl"] .t-foot, [dir="rtl"] .ios-section-footer, [dir="rtl"] .ios-section-header:not(.prominent), [dir="rtl"] .ios-field-label { font-size: 13px; line-height: 21px; }
 [dir="rtl"] .ios-choice { font-size: 14.5px; }
 [dir="rtl"] .home-link { font-size: 14px; }
+
+/* ---------- Hotspots: the map, the list and a spot's page ---------- */
+.spot-map { position: relative; margin-inline: calc(-1 * var(--side, 0px)); background: var(--ms-fill); overflow: hidden; }
+.spot-map > svg { display: block; width: 100%; height: auto; }
+.spot-map .sea { fill: var(--ms-sea); }
+.spot-map .road { fill: none; stroke: var(--ms-road); stroke-linejoin: round; }
+.spot-map circle.town { fill: var(--ms-label3); }
+.spot-map text.town { fill: var(--ms-label2); font-size: 9.5px; font-weight: 500; }
+.spot-map text.credit { font-size: 7.5px; }
+.spot-map .lead { fill: none; stroke: var(--ms-label); stroke-width: 1; }
+.spot-map .pin { fill: var(--ms-btn); stroke: var(--ms-bg); stroke-width: 1.5; }
+.spot-map .pin.done { fill: var(--ms-amber); }
+.spot-label { position: absolute; display: flex; align-items: center; min-height: 32px; transform: translateY(-50%); }
+.spot-label > span { padding: 4px 9px; border-radius: 9px; background: var(--ms-bg); color: var(--ms-label); font-size: min(13px, 3.4vw); line-height: 17px; font-weight: 700; white-space: nowrap; }
+.spot-label::before { content: ""; position: absolute; inset: 1px -6px; }
+.spots .ios-row { align-items: flex-start; padding-block: 14px; }
+.spots .ios-row > .ios-chevron { align-self: center; }
+.spot-photo { position: relative; flex-shrink: 0; }
+.spot-photo > img { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; background: var(--ms-photo); }
+.spot-photo > .ios-step { position: absolute; inset-inline-end: -6px; bottom: -6px; box-shadow: 0 0 0 2px var(--ms-bg); }
+.spot-hero { aspect-ratio: 3 / 2; height: auto; object-fit: cover; }
+.spot-line { font-size: 21px; line-height: 27px; font-weight: 700; text-wrap: balance; }

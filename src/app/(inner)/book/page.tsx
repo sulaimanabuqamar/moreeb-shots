@@ -5,14 +5,18 @@ import { isInternal, track, uid } from "@/lib/beta";
 import { addDays, dayLabel, dubaiToday, nextWeekendDays } from "@/lib/days";
 import { Alert, DoneMark, FieldRow, Page, Row, Section, Segmented } from "@/components/ios";
 import { useT } from "@/lib/i18n";
+import { DEFAULT_SPOT, isSpot, spotOf, type SpotId } from "@/lib/spots";
 
-type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null };
+type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null; spot?: string };
 const PARTS = ["Morning", "Afternoon", "Sunset"] as const;
+// The day and time already picked are kept while the driver goes to choose a spot.
+let draft: { day: string; other: string; part: (typeof PARTS)[number] | null } = { day: "", other: "", part: null };
 
 // Book a climb for a future day: the next 4 weekends, or any other day. Photographers on duty can accept it ahead.
 function Book() {
   const t = useT();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
+  const [spot, setSpot] = useState<SpotId>(DEFAULT_SPOT);
   const [day, setDay] = useState("");
   const [other, setOther] = useState("");
   const [part, setPart] = useState<(typeof PARTS)[number] | null>(null);
@@ -31,6 +35,11 @@ function Book() {
 
   useEffect(() => {
     load();
+    const q = new URLSearchParams(window.location.search).get("spot");
+    setSpot(isSpot(q) ? q : DEFAULT_SPOT);
+    if (draft.day) setDay(draft.day);
+    if (draft.other) setOther(draft.other);
+    if (draft.part) setPart(draft.part);
     try {
       const car = JSON.parse(localStorage.getItem("ms_car") || "null");
       if (car?.colour) setColour(car.colour);
@@ -48,7 +57,7 @@ function Book() {
     const r = await fetch("/api/book", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "create", uid: uid(), date, part, colour, model, internal: isInternal() }),
+      body: JSON.stringify({ action: "create", uid: uid(), date, part, colour, model, spot, internal: isInternal() }),
     }).catch(() => null);
     const j = await r?.json().catch(() => ({}));
     setBusy(false);
@@ -57,11 +66,12 @@ function Book() {
       localStorage.setItem("ms_car", JSON.stringify({ colour, model }));
     } catch {}
     const wd = new Date(`${date}T00:00:00Z`).getUTCDay();
-    track("climb_booked", { date, part, weekend: wd === 6 || wd === 0, daysAhead: Math.round((Date.parse(date) - Date.parse(dubaiToday())) / 864e5) });
+    track("climb_booked", { date, part, spot, weekend: wd === 6 || wd === 0, daysAhead: Math.round((Date.parse(date) - Date.parse(dubaiToday())) / 864e5) });
     setDone(j.booking);
     setDay("");
     setOther("");
     setPart(null);
+    draft = { day: "", other: "", part: null };
     load();
   }
 
@@ -75,12 +85,13 @@ function Book() {
     <Page title="Book your next climb" tabs="driver">
       {done && (
         <Section footer="Photographers can see it now. On the day, get your code and tap Request a photographer.">
-          <Row icon={<DoneMark />} label={`Booked: ${dayLabel(done.climbOn)}, ${done.part.toLowerCase()}`} />
+          <Row icon={<DoneMark />} label={`Booked: ${dayLabel(done.climbOn)}, ${done.part.toLowerCase()}`} sub={spotOf(done.spot).name} />
         </Section>
       )}
 
-      <form onSubmit={submit} className="book-form mt-3.5">
-        <div className="book-days grid grid-cols-2 gap-2.5" role="group" aria-label={t("Weekends")}>
+      <form onSubmit={submit} className="book-form mt-1">
+        <Row className="book-where" label="Where" detail={spotOf(spot).name} href="/hotspots" onClick={() => (draft = { day, other, part })} />
+        <div className="book-days mt-4 grid grid-cols-2 gap-2.5" role="group" aria-label={t("Weekends")}>
           {weekends.map((d) => (
             <button
               key={d}
@@ -130,7 +141,12 @@ function Book() {
             <Row
               key={b.id}
               label={`${dayLabel(b.climbOn)}, ${b.part.toLowerCase()}`}
-              sub={b.photographer ? `${b.photographer} accepted` : "Waiting for a photographer"}
+              sub={
+                <>
+                  <span className="block">{t(spotOf(b.spot).name)}</span>
+                  {t(b.photographer ? `${b.photographer} accepted` : "Waiting for a photographer")}
+                </>
+              }
               trailing={
                 <button type="button" className="ios-plain destructive small shrink-0" onClick={() => setCancelling(b)}>
                   {t("Cancel")}

@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   return json({ request: await getRequest(code) });
 }
 
-// POST { action: "create", code, colour, model, uid?, internal? }     driver, from the car
+// POST { action: "create", code, colour, model, spot?, uid?, internal? }     driver, from the car
 // POST { action: "duty", pid, name, on }                              photographer on/off duty
 // POST { action: "accept" | "shooting" | "uploading" | "done", code, pid }  photographer
 // POST { action: "accept-booking", id, pid }                         photographer, a climb booked ahead
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     if (!code) return json({ error: "Not a valid code." }, 400);
     if (!(await choicesFor(code))) return json({ error: "No consent on record for this code." }, 404);
     const uid = UID_RE.test(String(b?.uid ?? "")) ? String(b.uid) : null;
-    const r = await createRequest(code, b?.colour, b?.model, uid, b?.internal === true);
+    const r = await createRequest(code, b?.colour, b?.model, uid, b?.internal === true, b?.spot);
     return json(r, "error" in r ? 400 : 200);
   }
   const pid = String(b?.pid ?? "");

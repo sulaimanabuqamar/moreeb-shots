@@ -91,6 +91,14 @@ const SCHEMA = [
     created_at timestamptz not null default now(), views int not null default 0)`,
   // "Hide my plate": the shared copy has the driver's plate pixelated (the driver's own photo never is).
   `alter table ms_shares add column if not exists hide_plate boolean not null default false`,
+  // Hotspots, 24 Dec: where a request, a booking, a sale and an album photo belong. Everything from before is Tal Moreeb.
+  `alter table ms_requests add column if not exists spot text not null default 'moreeb'`,
+  `alter table ms_bookings add column if not exists spot text not null default 'moreeb'`,
+  `alter table ms_album add column if not exists spot text not null default 'moreeb'`,
+  `alter table ms_sales add column if not exists spot text not null default 'moreeb'`,
+  `alter table ms_sales add column if not exists user_id text`,
+  // The spots a photographer works at. No row: Tal Moreeb.
+  `create table if not exists ms_work_spots (pid text primary key, spots text[] not null, updated_at timestamptz not null default now())`,
 ];
 
 let ready: Promise<void> | null = null;

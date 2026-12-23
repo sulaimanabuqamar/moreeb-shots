@@ -3,6 +3,7 @@ import { UID_RE, ensureSchema, sql } from "@/lib/db";
 import { albumOf, giveConsent, leaveAlbum, removeFromAlbum } from "@/lib/album";
 import { bookingsOf } from "@/lib/bookings";
 import { json } from "@/lib/store";
+import { collected } from "@/lib/workSpots";
 
 // The driver's album (bought photos across visits, with each climb's date) and their booked climbs.
 // GET  ?uid=…                                   album + coming climbs
@@ -18,8 +19,8 @@ async function signedUp(uid: string) {
 export async function GET(req: Request) {
   const uid = new URL(req.url).searchParams.get("uid") ?? "";
   if (!(await signedUp(uid))) return json({ error: "Sign up first." }, 401);
-  const [album, bookings] = await Promise.all([albumOf(uid), bookingsOf(uid)]);
-  return json({ ...album, bookings });
+  const [album, bookings, spots] = await Promise.all([albumOf(uid), bookingsOf(uid), collected(uid)]);
+  return json({ ...album, bookings, spots });
 }
 
 export async function POST(req: Request) {

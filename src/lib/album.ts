@@ -4,6 +4,7 @@ import { setTtl } from "@vercel/blob";
 import { CODE_RE, PHOTO_ID_RE } from "./codes";
 import { ensureSchema, sql } from "./db";
 import { listAll, photosFor, soldFor } from "./store";
+import { spotOfCode } from "./workSpots";
 
 type Row = Record<string, unknown>;
 const ALBUM_KEEP = null; // no expiry while the photo is in the album
@@ -40,8 +41,8 @@ export async function addToAlbum(uid: string, code: string, id: string) {
   const photo = (await photosFor(code)).find((p) => p.id === id);
   if (!photo) return false;
   const r = (await sql.query(
-    `insert into ms_album (code, photo, user_id, climb_on) values ($1, $2, $3, $4) on conflict (code, photo) do nothing returning code`,
-    [code, id, uid, dubaiDay(photo.uploadedAt)],
+    `insert into ms_album (code, photo, user_id, climb_on, spot) values ($1, $2, $3, $4, $5) on conflict (code, photo) do nothing returning code`,
+    [code, id, uid, dubaiDay(photo.uploadedAt), await spotOfCode(code)],
   )) as Row[];
   if (r.length) await keep(code, id, ALBUM_KEEP);
   return true;
@@ -69,7 +70,7 @@ export async function albumOf(uid: string) {
   const consent = await hasConsent(uid);
   const photos = consent
     ? ((await sql.query(
-        `select code, photo as id, to_char(climb_on, 'YYYY-MM-DD') as "climbOn" from ms_album where user_id = $1 order by climb_on desc, added_at`,
+        `select code, photo as id, to_char(climb_on, 'YYYY-MM-DD') as "climbOn", spot from ms_album where user_id = $1 order by climb_on desc, added_at`,
         [uid],
       )) as Row[])
     : [];

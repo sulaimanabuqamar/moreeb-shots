@@ -8,10 +8,11 @@ import AlbumSwitch from "@/components/AlbumSwitch";
 import ShareSheet from "@/components/ShareSheet";
 import { ActionSheet, Icons, Page, Row, Section } from "@/components/ios";
 import { useT } from "@/lib/i18n";
+import { DEFAULT_SPOT, SPOTS, spotOf } from "@/lib/spots";
 
-type Photo = { code: string; id: string; climbOn: string };
-type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null };
-type A = { consent: boolean; photos: Photo[]; bookings: Booking[] };
+type Photo = { code: string; id: string; climbOn: string; spot?: string };
+type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null; spot?: string };
+type A = { consent: boolean; photos: Photo[]; bookings: Booking[]; spots?: string[] };
 
 // The driver's album: every bought photo, grouped by the day of the climb, and their next booked climb.
 function Album() {
@@ -57,7 +58,8 @@ function Album() {
     );
   if (!a) return <Page title="Album" tabs="driver">{null}</Page>;
 
-  const days = [...new Set(a.photos.map((p) => p.climbOn))];
+  const group = (p: Photo) => `${p.climbOn} ${spotOf(p.spot).id}`;
+  const days = [...new Set(a.photos.map(group))];
   const next = a.bookings[0];
 
   return (
@@ -67,7 +69,12 @@ function Album() {
           <Row
             icon={Icons.calendar}
             label={`${dayLabel(next.climbOn)}, ${next.part.toLowerCase()}`}
-            sub={next.photographer ? `${next.photographer} will take your photos.` : "Waiting for a photographer to accept."}
+            sub={
+              <>
+                <span className="block">{t(spotOf(next.spot).name)}</span>
+                {t(next.photographer ? `${next.photographer} will take your photos.` : "Waiting for a photographer to accept.")}
+              </>
+            }
             href="/book"
           />
           {a.bookings.length > 1 && <Row label={`See all ${a.bookings.length} booked climbs`} href="/book" />}
@@ -77,6 +84,10 @@ function Album() {
           <Row icon={Icons.calendar} label="Book your next climb" href="/book" onClick={() => track("book_opened", { from: "album" })} />
         </Section>
       )}
+
+      <Section className="!mt-0">
+        <Row icon={Icons.pin} label="Your spots" detail={`${a.spots?.length ?? 0} of ${SPOTS.length}`} href="/hotspots" onClick={() => track("hotspots_opened", { from: "album" })} />
+      </Section>
 
       {!a.consent ? (
         <Section
@@ -96,9 +107,9 @@ function Album() {
         </Section>
       ) : (
         days.map((d) => (
-          <Section key={d} prominent header={`Climb on ${dayLabel(d)}`}>
+          <Section key={d} prominent header={d.endsWith(` ${DEFAULT_SPOT}`) ? `Climb on ${dayLabel(d.slice(0, 10))}` : `${t(spotOf(d.slice(11)).name)}, ${t(dayLabel(d.slice(0, 10)))}`}>
             {a.photos
-              .filter((p) => p.climbOn === d)
+              .filter((p) => group(p) === d)
               .map((p) => (
                 <div key={`${p.code}/${p.id}`} className="contents">
                   <a href={`/api/photo?code=${p.code}&id=${p.id}&kind=full`} target="_blank" rel="noreferrer" className="block">

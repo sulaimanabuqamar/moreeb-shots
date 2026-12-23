@@ -228,7 +228,7 @@ export async function requestStats(all: boolean) {
 /** Every request with its times. The photographer's display name is treated as personal (dropped from no-names CSVs). */
 export async function requestsList(all: boolean) {
   return (await sql.query(
-    `select created_at, code, colour, model, status, accepted_name as photographer_name,
+    `select created_at, code, spot, colour, model, status, accepted_name as photographer_name,
        round(extract(epoch from accepted_at - created_at))::int as seconds_to_accept,
        round(extract(epoch from shooting_at - created_at))::int as seconds_to_shooting,
        round(extract(epoch from uploading_at - created_at))::int as seconds_to_upload,

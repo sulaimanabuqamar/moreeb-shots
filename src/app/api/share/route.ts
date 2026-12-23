@@ -2,6 +2,7 @@ import { CODE_RE, PHOTO_ID_RE, newPhotoId } from "@/lib/codes";
 import { UID_RE, ensureSchema, sql } from "@/lib/db";
 import { platesFor } from "@/lib/plates";
 import { json, soldFor } from "@/lib/store";
+import { spotOfCode } from "@/lib/workSpots";
 
 // A share link for one bought photo: /s/<token>. The link and the page carry no code, plate or name.
 // GET  ?code&id                      was the driver's plate found in this photo (for the "Hide my plate" switch)
@@ -36,5 +37,5 @@ export async function POST(req: Request) {
     token = newPhotoId() + newPhotoId().slice(0, 4);
     await sql.query(`insert into ms_shares (token, code, photo, user_id, hide_plate) values ($1, $2, $3, $4, $5)`, [token, code, id, uid, hide]);
   }
-  return json({ token, hidePlate: hide, url: `${new URL(req.url).origin}/s/${token}` });
+  return json({ token, hidePlate: hide, spot: await spotOfCode(code), url: `${new URL(req.url).origin}/s/${token}` });
 }

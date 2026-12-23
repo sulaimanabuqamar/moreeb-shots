@@ -4,7 +4,7 @@ import { json } from "@/lib/store";
 
 // Book a future climb. Works on any day of the year, not only during the festival.
 // GET  ?uid=…                                                        coming climbs
-// POST { action: "create", uid, date, part, colour, model, internal }
+// POST { action: "create", uid, date, part, colour, model, spot, internal }
 // POST { action: "cancel", uid, id }
 async function signedUp(uid: string) {
   if (!UID_RE.test(uid)) return false;
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const uid = String(b?.uid ?? "");
   if (!(await signedUp(uid))) return json({ error: "Sign up first." }, 401);
   if (b?.action === "create") {
-    const r = await createBooking(uid, b?.date, b?.part, b?.colour, b?.model, b?.internal === true);
+    const r = await createBooking(uid, b?.date, b?.part, b?.colour, b?.model, b?.internal === true, b?.spot);
     return json(r, "error" in r ? 400 : 200);
   }
   if (b?.action === "cancel") return json({ ok: await cancelBooking(uid, b?.id) });

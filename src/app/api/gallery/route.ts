@@ -1,6 +1,7 @@
 import { PRICE_AED, UNSOLD_TTL_MS, normalizeCode } from "@/lib/codes";
 import { choicesFor, json, listAll, photosFor, putOnce, readJson, soldFor } from "@/lib/store";
 import { shownNow } from "@/lib/expiry";
+import { spotOfCode } from "@/lib/workSpots";
 
 // Visitor: everything for one claim code. Previews only; full files need a (demo) purchase.
 export async function GET(req: Request) {
@@ -9,7 +10,7 @@ export async function GET(req: Request) {
   const choices = await choicesFor(code);
   if (!choices) return json({ code, exists: false });
   await putOnce(`claims/${code}.json`, { claimedAt: new Date().toISOString() }).catch(() => {});
-  const [photos, sold] = await Promise.all([photosFor(code), soldFor(code)]);
+  const [photos, sold, spot] = await Promise.all([photosFor(code), soldFor(code), spotOfCode(code).catch(() => "moreeb")]);
   const now = Date.now();
   const visible = await Promise.all(
     photos
@@ -40,5 +41,5 @@ export async function GET(req: Request) {
   const waiting = photos.filter((p) => !p.ready && !p.held && !sold.has(p.id)).length;
   // Held: the job couldn't find the driver's car in the photo. Never shown, but always counted, so the driver knows.
   const held = photos.filter((p) => p.held && !p.ready && !sold.has(p.id) && now - p.uploadedAt.getTime() < UNSOLD_TTL_MS).length;
-  return json({ code, exists: true, priceAED: PRICE_AED, demo: true, choices, photos: visible, waiting, held });
+  return json({ code, exists: true, priceAED: PRICE_AED, spot, demo: true, choices, photos: visible, waiting, held });
 }

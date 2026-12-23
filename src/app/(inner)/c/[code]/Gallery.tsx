@@ -11,11 +11,12 @@ import PaySheet from "@/components/PaySheet";
 import { Icons, Page, Row, Section, Sheet } from "@/components/ios";
 import { heldNote } from "@/lib/readiness";
 import { useT } from "@/lib/i18n";
+import { DEFAULT_SPOT, spotOf } from "@/lib/spots";
 
 type Pair = { face: boolean; plate: boolean };
 type P = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null; canShow?: Pair; shown?: Pair };
 type PartName = keyof Pair;
-type G = { exists: boolean; code?: string; priceAED?: number; photos?: P[]; waiting?: number; held?: number };
+type G = { exists: boolean; code?: string; priceAED?: number; photos?: P[]; waiting?: number; held?: number; spot?: string };
 
 function hoursLeft(iso: string) {
   const h = (new Date(iso).getTime() - Date.now()) / 3.6e6;
@@ -150,7 +151,7 @@ export default function Gallery({ code: raw }: { code: string }) {
         if (!r.ok) throw new Error("Couldn't load the photo. Please try again.");
         return r.blob();
       });
-      const blob = await makeClimbCard(photo);
+      const blob = await makeClimbCard(photo, g?.spot);
       setCard({ url: URL.createObjectURL(blob), blob });
       track("climb_card_made", { code, photo: p.id });
     } catch (e) {
@@ -162,10 +163,11 @@ export default function Gallery({ code: raw }: { code: string }) {
 
   async function shareCard() {
     if (!card) return;
-    const file = new File([card.blob], "my-climb-tal-moreeb.jpg", { type: "image/jpeg" });
+    const spot = spotOf(g?.spot);
+    const file = new File([card.blob], `my-climb-${spot.id === DEFAULT_SPOT ? "tal-moreeb" : spot.id}.jpg`, { type: "image/jpeg" });
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: "My climb, Tal Moreeb" });
+        await navigator.share({ files: [file], title: spot.id === DEFAULT_SPOT ? "My climb, Tal Moreeb" : `My car, ${spot.name}` });
         track("climb_card_shared", { code, how: "share sheet" });
       } catch {
         track("climb_card_share_cancelled", { code });

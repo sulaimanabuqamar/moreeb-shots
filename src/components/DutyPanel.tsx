@@ -5,9 +5,10 @@ import { track } from "@/lib/beta";
 import { dayLabel } from "@/lib/days";
 import { FieldRow, Row, Section, Switch } from "@/components/ios";
 import { useT } from "@/lib/i18n";
+import { DEFAULT_SPOT, spotOf } from "@/lib/spots";
 
-export type Req = { code: string; colour: string; model: string; status?: string; created_at: string };
-type Booked = { id: number; climbOn: string; part: string; colour: string; model: string };
+export type Req = { code: string; colour: string; model: string; status?: string; created_at: string; spot?: string };
+type Booked = { id: number; climbOn: string; part: string; colour: string; model: string; spot?: string };
 type Sales = { count: number; earned: number; last: { code: string; share: number; at: string } | null };
 
 const ago = (iso: string) => {
@@ -139,8 +140,8 @@ export default function DutyPanel({ pid }: { pid: string }) {
       )}
 
       {mine.map((r, k) => (
-        <Section key={r.code} prominent header={k === 0 ? "Your drivers" : undefined} footer={r.status === "accepted" ? "Accepted. Find the car at the foot of the dune." : "Shooting."}>
-          <Row label={<span className="font-semibold">{r.colour} {r.model}</span>} sub={<>{t("Code")} <span className="font-semibold">{r.code}</span></>} />
+        <Section key={r.code} prominent header={k === 0 ? "Your drivers" : undefined} footer={r.status !== "accepted" ? "Shooting." : spotOf(r.spot).id === DEFAULT_SPOT ? "Accepted. Find the car at the foot of the dune." : t("Accepted. Meet the driver {where}.", { where: t(spotOf(r.spot).where) })}>
+          <Row label={<span className="font-semibold">{r.colour} {r.model}</span>} sub={<><span className="block">{t(spotOf(r.spot).name)}</span>{t("Code")} <span className="font-semibold">{r.code}</span></>} />
           {plates[r.code] && (
             <div className="border-b border-line py-3">
               <p className="t-foot text-stone">{t("Plate")}</p>
@@ -163,7 +164,7 @@ export default function DutyPanel({ pid }: { pid: string }) {
       {booked.mine.length > 0 && (
         <Section prominent header="Your booked climbs">
           {booked.mine.map((b) => (
-            <Row key={b.id} label={`${dayLabel(b.climbOn, false)}, ${b.part.toLowerCase()}`} sub={`${b.colour} ${b.model}`} />
+            <Row key={b.id} label={`${dayLabel(b.climbOn, false)}, ${b.part.toLowerCase()}`} sub={<><span className="block">{t(spotOf(b.spot).name)}</span>{b.colour} {b.model}</>} />
           ))}
         </Section>
       )}
@@ -174,7 +175,7 @@ export default function DutyPanel({ pid }: { pid: string }) {
             <Row
               key={b.id}
               label={`${dayLabel(b.climbOn, false)}, ${b.part.toLowerCase()}`}
-              sub={`${b.colour} ${b.model}`}
+              sub={<><span className="block">{t(spotOf(b.spot).name)}</span>{b.colour} {b.model}</>}
               trailing={
                 <button type="button" className="ios-btn compact shrink-0" disabled={busy === `b${b.id}`} onClick={() => acceptBooking(b.id)}>
                   {t("Accept")}
@@ -191,7 +192,7 @@ export default function DutyPanel({ pid }: { pid: string }) {
             <Row
               key={r.code}
               label={<span className="font-semibold">{r.colour} {r.model}</span>}
-              sub={<><span className="mono-code">{r.code}</span>, {t(`asked ${ago(r.created_at)}`)}</>}
+              sub={<><span className="block">{t(spotOf(r.spot).name)}</span><span className="mono-code">{r.code}</span>, {t(`asked ${ago(r.created_at)}`)}</>}
               trailing={
                 <button type="button" className="ios-btn compact shrink-0" disabled={busy === r.code} onClick={() => acceptReq(r.code)}>
                   {t("Accept")}
