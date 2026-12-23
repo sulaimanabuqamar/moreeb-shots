@@ -206,7 +206,7 @@ def jpeg_block(im, max_side=1568):
 CLIENT_LOCK = threading.Lock()
 
 
-def ask(content, key):
+def ask(content, key, room=400):
     global CLIENT
     with CLIENT_LOCK:
         if CLIENT is None:
@@ -215,7 +215,7 @@ def ask(content, key):
             CLIENT = Anthropic()
     t0 = time.time()
     try:
-        r = CLIENT.messages.create(model=MODEL, max_tokens=400, messages=[{"role": "user", "content": content}])
+        r = CLIENT.messages.create(model=MODEL, max_tokens=room, messages=[{"role": "user", "content": content}])
     except Exception as e:  # out of credit, rate limit, network: treated as "couldn't tell", never as a guess
         log(f"  claude unavailable: {type(e).__name__}: {str(e)[:160]}")
         with USAGE_LOCK:
@@ -664,7 +664,7 @@ def norm(p):
 def by_plates(img, vs, plates, key):
     """Which numbered vehicle carries which of tonight's customers' plates. Returns {vehicle index: plate entry}."""
     listed = "\n".join(f"- {p['plate']}" for p in plates)
-    a = ask([
+    content = [
         {"type": "text", "text": "A drone photo taken over desert dunes. Every vehicle is outlined in yellow and numbered:"},
         jpeg_block(numbered(img, vs)),
         *closeups(img, vs),
@@ -676,7 +676,10 @@ def by_plates(img, vs, plates, key):
             'Reply with JSON only: {"matches": [{"car": <number>, "plate": "<plate exactly as listed>", '
             '"confidence": "high" | "medium" | "low"}]}'
         )},
-    ], key)
+    ]
+    # Room to finish: at 400 tokens the answer could be cut off, which read as "no customer's plate" and the photo was
+    # deleted. An answer that still can't be read is asked for once more.
+    a = ask(content, key, 1500) or ask(content, key, 1500)
     by = {norm(p["plate"]): p for p in plates}
     found = {}
     for m in a.get("matches") or []:
