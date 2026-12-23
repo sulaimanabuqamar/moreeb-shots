@@ -42,6 +42,7 @@ MAX_REFS = 3
 # 1024 took ~17 s per photo on the GitHub runner, 22 Dec). The fill is scaled back up and pasted inside the mask only.
 LAMA_MAX = int(os.environ.get("LAMA_MAX", "1024"))
 # Claude calls per photo (tokens and time), reported to /admin so the cost per photo can be shown.
+FAR_CROWD = int(os.environ.get("FAR_CROWD", "8"))  # this many small, far-away vehicles are a car park: left as they are
 USAGE = {}
 USAGE_LOCK = threading.Lock()
 # Claude questions for different photos are asked at the same time (stage demo: 3-5 photos in one pass).
@@ -518,7 +519,8 @@ LAMA_NET = None
 
 def dilate(mask, k):
     t = torch.from_numpy(mask.astype(np.float32))[None, None]
-    return F.max_pool2d(t, 2 * k + 1, stride=1, padding=k)[0, 0].numpy() > 0
+    t = F.max_pool2d(t, (2 * k + 1, 1), stride=1, padding=(k, 0))  # rows, then columns: the same square, many times faster
+    return F.max_pool2d(t, (1, 2 * k + 1), stride=1, padding=(0, k))[0, 0].numpy() > 0
 
 
 def lama(img, mask):
@@ -537,21 +539,90 @@ def lama(img, mask):
     return Image.fromarray(np.clip(out * 255, 0, 255).astype(np.uint8))
 
 
-def erase(img, vs, keep):
-    """Erase every vehicle except vs[keep]. Each one is filled in from its own neighbourhood."""
+def far_crowd(img, vs, keep):
+    """The parked cars far behind the climb (seen from up the dune, the car park shows dozens). When there are FAR_CROWD or more
+    vehicles under 2% of the photo's long side and under 30% of the driver's car, they are scenery: erasing them one by one
+    smears the background. Returns their numbers; fewer than that are erased like any other car."""
+    size = max(img.size)
+    kept = vs[keep]["box"][3] - vs[keep]["box"][1]
+    far = {i for i, v in enumerate(vs) if i != keep and v["box"][3] - v["box"][1] < min(0.02 * size, 0.3 * kept)}
+    return far if len(far) >= FAR_CROWD else set()
+
+
+def cast_shadow(img, v, k, cars):
+    """The shadow a vehicle throws to its side on bright, even ground: pixels clearly darker than the ground around it that touch
+    the vehicle. cars = every vehicle's outline together. Returns a mask, empty when the ground is busy or the dark area is
+    far bigger than the vehicle or runs on past it."""
+    H, W = v["mask"].shape
+    x0, y0, x1, y1 = [int(c) for c in v["box"]]
+    w, h = x1 - x0, y1 - y0
+    none = np.zeros_like(v["mask"])
+    cx0, cy0, cx1, cy1 = max(0, x0 - w), max(0, y0 - h // 3), min(W, x1 + w), min(H, y1 + h // 2)
+    if cx1 - cx0 < 8 or cy1 - cy0 < 8:
+        return none
+    lum = np.asarray(img.convert("L").filter(ImageFilter.GaussianBlur(max(1, k / 12))).crop((cx0, cy0, cx1, cy1))).astype(np.float32)
+    car = v["mask"][cy0:cy1, cx0:cx1]
+    low = max(0, y0 + h // 2 - cy0)  # the ground is what lies beside and below the lower half of the vehicle
+    ground = lum[low:][~car[low:]]
+    if ground.size < 50:
+        return none
+    ref = float(np.percentile(ground, 60))
+    spread = float(np.percentile(ground, 75) - np.percentile(ground, 45))
+    if ref < 90 or spread > 0.2 * ref:  # not bright, even sand
+        return none
+    free = ~cars[cy0:cy1, cx0:cx1]
+    free[: max(0, y0 - cy0)] = False  # nothing above the roof line is a shadow on the ground
+    step = max(2, k // 3)  # steps over small gaps (dust, a ridge of sand)
+    best = None
+    # The shadow's core, then its paler edge, then a piece cut off from it by a cloud of dust, with its edge.
+    for limit, reach in ((0.74, 0), (0.82, 0), (0.74, 2 * k), (0.82, 0)):
+        dark = (lum < limit * ref) & free
+        if best is None:
+            seed = dilate(car, max(3, k // 3)) & dark
+        elif reach:
+            seed = best | (dilate(best, reach) & dark)
+            dark = dark | best
+        else:
+            seed = best
+        while True:  # grow from the vehicle through the dark pixels only
+            grown = dilate(seed, step) & dark
+            if grown.sum() == seed.sum():
+                break
+            seed = grown
+        runs_on = (cx0 > 0 and seed[:, 0].any()) or (cx1 < W and seed[:, -1].any()) or (cy1 < H and seed[-1].any())
+        if runs_on or seed.sum() > 1.2 * max(1, car.sum()):  # a hill's shade or a group's shadow, not this vehicle's own
+            break
+        best = seed
+    if best is None:
+        return none
+    seed = best
+    none[cy0:cy1, cx0:cx1] = seed
+    return none
+
+
+def erase(img, vs, keep, leave=()):
+    """Erase every vehicle except vs[keep] and the ones to leave. Each one is filled in from its own neighbourhood; while one is
+    filled in, the others to erase are masked too, so nothing is copied from a car that is about to go."""
     W, H = img.size
     k = max(10, round(max(W, H) * 0.015))
-    keep_mask = vs[keep]["mask"]
-    out = img.copy()
+    cars = np.any([v["mask"] for v in vs], axis=0)
+    keep_mask = vs[keep]["mask"] | dilate(cast_shadow(img, vs[keep], k, cars), 2)  # the customer's car and its own shadow stay
+    masks = {}
     for i, v in enumerate(vs):
-        if i == keep:
+        if i == keep or i in leave:
             continue
-        # The car's own outline, grown a little, plus its shadow on the sand (cast below and behind it).
+        # The car's own outline, grown a little, plus its shadow on the sand (below it, and where the sun throws it).
         shadow = np.zeros_like(v["mask"])
         vh = int(v["box"][3] - v["box"][1])
         for dy in range(0, max(1, int(vh * 0.25)), max(1, vh // 40)):
             shadow[dy:] |= v["mask"][: v["mask"].shape[0] - dy]
-        m = dilate(v["mask"] | shadow, k) & ~keep_mask  # never paint over the customer's car
+        masks[i] = dilate(v["mask"] | shadow | cast_shadow(img, v, k, cars), k) & ~keep_mask  # never paint over the customer's car
+    out = img.copy()
+    todo = np.zeros((H, W), bool)
+    for m in masks.values():
+        todo |= m
+    for m in masks.values():
+        m = m & todo
         ys, xs = np.nonzero(m)
         if len(xs) == 0:
             continue
@@ -561,16 +632,18 @@ def erase(img, vs, keep):
         cx0, cy0, cx1, cy1 = max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad)
         region = out.crop((cx0, cy0, cx1, cy1))
         rmask = m[cy0:cy1, cx0:cx1]
+        hole = todo[cy0:cy1, cx0:cx1]
         s = min(1.0, LAMA_MAX / max(region.size))
         if s < 1:
             small = region.resize((round(region.width * s), round(region.height * s)), Image.LANCZOS)
-            smask = np.asarray(Image.fromarray(rmask.astype(np.uint8) * 255).resize(small.size, Image.NEAREST)) > 0
+            smask = np.asarray(Image.fromarray(hole.astype(np.uint8) * 255).resize(small.size, Image.NEAREST)) > 0
             filled = lama(small, smask).resize(region.size, Image.LANCZOS)
         else:
-            filled = lama(region, rmask)
+            filled = lama(region, hole)
         soft = Image.fromarray(rmask.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(2))
         region.paste(filled, (0, 0), soft)
         out.paste(region, (cx0, cy0))
+        todo &= ~m
     return out
 
 
@@ -647,13 +720,14 @@ def process(entry):
                 continue
             results.append({**base, "status": "held", "erased": 0, "how": "customer's car not identified"})
             continue
-        n = len(it["vs"]) - 1
-        img = erase(it["img"], it["vs"], it["keep"]) if n else it["img"]
+        leave = far_crowd(it["img"], it["vs"], it["keep"])
+        n = len(it["vs"]) - 1 - len(leave)
+        img = erase(it["img"], it["vs"], it["keep"], leave) if n else it["img"]
         out = f"{WORK}/out/{code}/{it['id']}__{it['pid']}.jpg"
         img.save(out, "JPEG", quality=88)
         pl = plates_on(img, it["vs"][it["keep"]]["box"])
         results.append({**base, "status": "ready", "erased": n, "how": it["how"], "file": out, "plates": pl})
-        log(f"{code} {it['id']}: kept {it['keep'] + 1} ({it['how']}), erased {n}, plates found {'?' if pl is None else len(pl)}")
+        log(f"{code} {it['id']}: kept {it['keep'] + 1} ({it['how']}), erased {n}, left {len(leave)} far away, plates found {'?' if pl is None else len(pl)}")
     return results
 
 
@@ -742,16 +816,18 @@ def process_drone(photos, plates):
             continue
         for i, pl in found.items():
             erase_others = pl["removeOthers"] and len(vs) > 1
-            out_img = erase(img, vs, i) if erase_others else img
+            leave = far_crowd(img, vs, i) if erase_others else set()
+            n = len(vs) - 1 - len(leave) if erase_others else 0
+            out_img = erase(img, vs, i, leave) if n else img
             nid = new_id()
             os.makedirs(f"{WORK}/out/{pl['code']}", exist_ok=True)
             out = f"{WORK}/out/{pl['code']}/{nid}__{p['pid']}.jpg"
             out_img.save(out, "JPEG", quality=88)
             results.append({**base, "code": pl["code"], "id": nid, "status": "ready", "filed": True,
                             "claude": base["claude"] if i == next(iter(found)) else None,
-                            "erased": len(vs) - 1 if erase_others else 0, "how": "drone, plate", "file": out,
+                            "erased": n, "how": "drone, plate", "file": out,
                             "plates": plates_on(out_img, vs[i]["box"])})
-            log(f"drone {p['id']}: filed under {pl['code']}, erased {len(vs) - 1 if erase_others else 0}")
+            log(f"drone {p['id']}: filed under {pl['code']}, erased {n}, left {len(leave)} far away")
     return results
 
 
