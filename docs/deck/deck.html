@@ -50,8 +50,8 @@
 
   /* 4 the demo video, full screen and nothing else. In present mode it starts on its own and moves on when it ends.
      In the PNG/PDF the poster (the video's first frame) shows with a small "Video" mark. */
-  .s4 { background: var(--char); }
-  .s4 .demo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; background: var(--char); }
+  .s4 { background: var(--white); }  /* the video starts and ends on white, like slides 3 and 5 */
+  .s4 .demo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; background: var(--white); }
   .s4 .vmark { position: absolute; left: 48px; bottom: 44px; padding: 10px 18px 10px 44px; border-radius: 8px; background: rgba(0,0,0,.55); color: #fff; font-size: 24px; font-weight: 700; }
   .s4 .vmark::before { content: ""; position: absolute; left: 18px; top: 50%; margin-top: -9px; border-left: 15px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
   .presenting .s4 .vmark { display: none; }
@@ -143,7 +143,7 @@
 </section>
 
 <section class="slide s4">
-  <video class="demo" src="video/moreeb-shots-demo.mp4" poster="img/video-first-frame.jpg" preload="auto" playsinline></video>
+  <video class="demo" src="video/moreeb-shots-demo.mp4" poster="img/video-poster.jpg" preload="auto" playsinline></video>
   <div class="vmark">Video</div>
 </section>
 
@@ -217,6 +217,8 @@
     if (location.hash !== "#present") return;
     document.body.classList.add("presenting");
     const slides = [...document.querySelectorAll(".slide")];
+    // No poster while presenting: the video's first frame is white like the slide, so nothing flashes before it plays.
+    document.querySelectorAll(".s4 video").forEach((v) => v.removeAttribute("poster"));
     let i = 0, shown = -1;
     document.documentElement.style.cssText = "background:#000;overflow:hidden;height:100%";
     document.body.style.cssText = "margin:0;background:#000;overflow:hidden;height:100%";
