@@ -111,7 +111,8 @@ await line("Gallery shows the photos", async () => {
   return `${g.photos.length} shown, ${g.held ?? 0} held (car not found), ${g.waiting ?? 0} waiting`;
 });
 await line("Payment sheet, Stripe test mode", async () => {
-  if (await D.locator("#fb-wrong").count()) await btn(D, "Not now").click().catch(() => {});
+  // the "How were your photos?" sheet opens a few seconds after the gallery: answer "Not now" so it doesn't cover the payment
+  try { await D.getByText("How were your photos?").waitFor({ timeout: 9000 }); await sleep(800); await btn(D, "Not now").click(); await sleep(700); } catch {}
   const pay = await D.evaluate(async () => (await (await fetch("/api/pay", { cache: "no-store" })).json()));
   if (!pay.enabled || !pay.test) throw new Error(`pay enabled=${pay.enabled} test=${pay.test}`);
   await btn(D, "Buy for AED").click();
@@ -163,7 +164,8 @@ await line("Deck video file", async () => {
   return `${(size / 1e6).toFixed(1)} MB, ${secs.toFixed(1)} s`;
   function dur(b, i) {
     const v = b[i + 4];
-    return v === 1 ? Number(b.readBigUInt64BE(i + 24)) / b.readUInt32BE(i + 20) : b.readUInt32BE(i + 16) / b.readUInt32BE(i + 12);
+    // after "mvhd": version + flags, creation, modification, timescale, duration (64-bit fields in version 1)
+    return v === 1 ? Number(b.readBigUInt64BE(i + 28)) / b.readUInt32BE(i + 24) : b.readUInt32BE(i + 20) / b.readUInt32BE(i + 16);
   }
 });
 await b.close();
