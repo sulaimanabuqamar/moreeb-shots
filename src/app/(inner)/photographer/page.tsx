@@ -403,7 +403,7 @@ function Photographer() {
             <Section
               footer={
                 drone
-                  ? "Usually in under a minute, each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted."
+                  ? "Usually in a few minutes, each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted."
                   : "The driver usually sees them with their code in under a minute, once other cars are removed. Photos nobody buys are deleted after 24 hours."
               }
             >

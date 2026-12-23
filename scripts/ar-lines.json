@@ -2,7 +2,7 @@
 "Your photos usually appear under a minute after the photographer uploads them.":"تظهر صورك عادةً بعد أقل من دقيقة من رفع المصوّر لها.",
 "Our server reads the plate. If it can't, Claude looks at the photo. Every other car is erased. The driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.":"يقرأ خادمنا اللوحة. وإن لم يستطع، ينظر Claude إلى الصورة. ثم تُزال كل السيارات الأخرى. يُدخل السائق الرمز ويرى معاينات عليها علامة مائية. وتُحذف الصور غير المشتراة بعد 24 ساعة.",
 "There are no photos yet. They usually show here under a minute after the photographer uploads them, and this page updates by itself.":"لا توجد صور بعد. تظهر هنا عادةً بعد أقل من دقيقة من رفع المصوّر لها، وتتحدّث هذه الصفحة تلقائيًا.",
-"Usually in under a minute, each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted.":"عادةً خلال أقل من دقيقة تُرسل كل صورة إلى السائق الذي تظهر لوحته فيها، وتُحذف الصور التي لا تطابق أي لوحة.",
+"Usually in a few minutes, each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted.":"عادةً خلال بضع دقائق تُرسل كل صورة إلى السائق الذي تظهر لوحته فيها، وتُحذف الصور التي لا تطابق أي لوحة.",
 "The driver usually sees them with their code in under a minute, once other cars are removed. Photos nobody buys are deleted after 24 hours.":"يراها السائق برمزه عادةً خلال أقل من دقيقة، بعد إزالة السيارات الأخرى. وتُحذف الصور التي لا يشتريها أحد بعد 24 ساعة.",
 "Your photo is being prepared. This usually takes under a minute, and this page updates by itself.":"جارٍ تجهيز صورتك. يستغرق ذلك عادةً أقل من دقيقة، وتتحدّث هذه الصفحة تلقائيًا.",
 "Tabs":"التبويبات",
