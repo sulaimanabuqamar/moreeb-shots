@@ -20,13 +20,13 @@ await btn(D, "Get my code").click(); await D.locator("#colour").waitFor();
 r.code = (await D.locator("main").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
 await D.fill("#colour", "White"); await D.fill("#model", "Land Cruiser");
 await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").waitFor();
-r.at0 = (await D.locator("main").innerText()).slice(0, 400);
+r.at0 = (await D.evaluate(() => document.body.innerText)).slice(0, 400);
 await D.screenshot({ path: OUT + "/na-0min.png" });
 await D.waitForTimeout(5 * 60 * 1000 + 30000);
-r.at5 = (await D.locator("main").innerText()).slice(0, 600);
+r.at5 = (await D.evaluate(() => document.body.innerText)).slice(0, 600);
 r.noteShown = r.at5.includes("No photographer has accepted yet");
 await D.screenshot({ path: OUT + "/na-5min.png", fullPage: true });
-await D.reload({ waitUntil: "networkidle" }); r.afterReload = (await D.locator("main").innerText()).includes("No photographer has accepted yet");
+await D.reload({ waitUntil: "networkidle" }); r.afterReload = (await D.evaluate(() => document.body.innerText)).includes("No photographer has accepted yet");
 // clear it: a test photographer accepts it, and the driver's page is checked again
 const P = await (await mkctx()).newPage();
 await signup(P, "/photographer/new", "Demo Photographer", "demo.photographer@example.com");
@@ -35,7 +35,13 @@ await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]").first().cl
 await P.getByText(r.code).first().waitFor({ timeout: 30000 });
 await P.locator("div, li").filter({ hasText: r.code }).locator("button").filter({ hasText: "Accept" }).first().click();
 await P.getByText("DUBAI G 47213").first().waitFor();
-await D.getByText("will photograph your climb").waitFor({ timeout: 30000 }); r.acceptedLater = true;
+await D.getByText("will photograph your climb").first().waitFor({ timeout: 30000 }); r.acceptedLater = true;
+// leftovers from an earlier failed try (CLEAR="MS-AAAA MS-BBBB"): accept them too, so they leave the open list
+for (const c of (process.env.CLEAR || "").split(/\s+/).filter(Boolean)) {
+  await P.goto(BASE + "/photographer", { waitUntil: "networkidle" });
+  const row = P.locator("div, li").filter({ hasText: c }).locator("button").filter({ hasText: "Accept" }).first();
+  if (await row.count()) { await row.click(); await P.waitForTimeout(1500); r["cleared_" + c] = true; }
+}
 await D.screenshot({ path: OUT + "/na-accepted.png" });
 console.log(JSON.stringify({ test: "nobody accepts", ...r, ok: r.noteShown && r.afterReload && r.acceptedLater }));
 writeFileSync(OUT + "/nobody-accepts.json", JSON.stringify(r, null, 1));
