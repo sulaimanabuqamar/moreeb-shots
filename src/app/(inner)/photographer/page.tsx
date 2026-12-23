@@ -17,6 +17,7 @@ type Item = {
   view: string; // small review image
   state: "ready" | "uploading" | "done" | "error";
   error?: string;
+  resumed?: boolean; // from "Didn't finish uploading": keeps its id, so a photo that already reached the store is not sent twice
 };
 
 // A photographer may shoot a car many times and upload when done.
@@ -128,7 +129,7 @@ function Photographer() {
     else setCodeMsg("No consent on record for this code. Don't photograph this car.");
   }
 
-  async function addFiles(list: FileList | File[] | null) {
+  async function addFiles(list: FileList | File[] | null, keepIds?: Map<File, string>) {
     if (!list) return;
     // The same photo picked twice (same name and size) is added once, so a driver never gets it twice.
     const seen = new Set(items.map((i) => `${i.file.name}|${i.file.size}`));
@@ -146,13 +147,23 @@ function Photographer() {
       try {
         const src = await decodeToCanvas(file, REVIEW_MAX);
         const view = src.toDataURL("image/jpeg", 0.8);
-        setItems((xs) => [...xs, { id: newPhotoId(), file, view, state: "ready" }]);
+        const kept = keepIds?.get(file);
+        setItems((xs) => [...xs, { id: kept ?? newPhotoId(), file, view, state: "ready", resumed: !!kept }]);
       } catch (e) {
         reportError("upload", `Couldn't read a photo (${file.type || "unknown type"}, ${Math.round(file.size / 1024)} KB): ${(e as Error).message}`, (e as Error).stack);
         setCodeMsg(`Couldn't read ${file.name}.`);
       } finally {
         setProcessing((n) => n - 1);
       }
+    }
+  }
+
+  // Upload one file. For a resumed photo the file may already be in the store from before the app closed; that counts as sent.
+  async function sendOnce(path: string, body: Blob, opts: Parameters<typeof upload>[2], resumed?: boolean) {
+    try {
+      await upload(path, body, opts);
+    } catch (e) {
+      if (!resumed || !/already exists/i.test((e as Error).message)) throw e;
     }
   }
 
@@ -181,6 +192,20 @@ function Photographer() {
       const last = it === todo[todo.length - 1]; // tells the erase job the batch is complete, so it starts at once
       update(it.id, { state: "uploading", error: undefined });
       try {
+        if (it.resumed) {
+          // It may have reached the store before the app closed: confirm it instead of sending it again.
+          const r = await fetch("/api/uploaded", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(drone ? { drone: true, id: it.id, pid, last } : { code, id: it.id, pid, last }),
+          });
+          if (r.ok) {
+            update(it.id, { state: "done" });
+            removePending(it.id).catch(() => {});
+            ok++;
+            continue;
+          }
+        }
         // Full photo (location data stripped by re-encoding) and a watermarked preview, made on the phone.
         const t0 = Date.now();
         const { fullJpeg, previewJpeg } = await exportPhoto(it.file, [], { face: false, plate: false });
@@ -193,15 +218,15 @@ function Photographer() {
         };
         if (drone) {
           // No code yet: the erase job reads the plates and files this shot under the right driver.
-          await upload(`unsorted/${pid}/${it.id}/full.jpg`, fullJpeg, opts);
+          await sendOnce(`unsorted/${pid}/${it.id}/full.jpg`, fullJpeg, opts, it.resumed);
           await fetch("/api/uploaded", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ drone: true, id: it.id, pid, last }),
           });
         } else {
-          await upload(photoPath(code, it.id, pid, "preview"), previewJpeg, opts);
-          await upload(photoPath(code, it.id, pid, "full"), fullJpeg, opts);
+          await sendOnce(photoPath(code, it.id, pid, "preview"), previewJpeg, opts, it.resumed);
+          await sendOnce(photoPath(code, it.id, pid, "full"), fullJpeg, opts, it.resumed);
           await fetch("/api/uploaded", {
             method: "POST",
             headers: { "content-type": "application/json" },
@@ -427,7 +452,9 @@ function Photographer() {
               }
               clearPending().catch(() => {});
               setCutOff([]);
-              addFiles(mine.map((p) => new File([p.blob], p.name, { type: p.type || "image/jpeg" })));
+              const keep = new Map<File, string>();
+              const files = mine.map((p) => { const f = new File([p.blob], p.name, { type: p.type || "image/jpeg" }); keep.set(f, p.id); return f; });
+              addFiles(files, keep);
             }}
           />
           <Row

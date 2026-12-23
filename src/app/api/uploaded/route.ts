@@ -22,8 +22,8 @@ export async function POST(req: Request) {
     exists(photoPath(code, id, pid, "full")),
   ]);
   if (!p || !f) return json({ error: "Photo files not found." }, 404);
-  await putOnce(`uploads/${code}/${id}__${pid}.json`, {});
-  await photoArrived(code); // counts it on the driver's photographer request, if there is one
+  const first = await putOnce(`uploads/${code}/${id}__${pid}.json`, {});
+  if (first) await photoArrived(code); // counts it on the driver's photographer request, if there is one (once, even if the phone confirms it again)
   await markPending(last === true); // the erase job picks it up within a few minutes
   return json({ ok: true });
 }
