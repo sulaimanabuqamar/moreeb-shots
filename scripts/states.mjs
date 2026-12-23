@@ -62,6 +62,11 @@ try {
   try { await D.getByText("How were your photos?").waitFor({ timeout: 9000 }); await audit(D, "feedback-sheet"); await btn(D, "Not now").click(); } catch {}
   await audit(D, "gallery");
   await btn(D, "Buy for AED").click(); await D.getByText("Test payment, no money moves.", { exact: true }).first().waitFor(); await sleep(3000);
+  const sc = D.getByText("Pay with a test card instead"); if (await sc.count()) { await sc.click(); await sleep(4000); }
+  out.payForm = await D.evaluate(() => [...document.querySelectorAll(".ios-sheet iframe")].map((f) => {
+    const chain = []; let e = f; for (let i = 0; i < 6 && e; i++, e = e.parentElement) { const b = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+      chain.push(`${e.tagName.toLowerCase()}.${(e.className || "").toString().slice(0, 24)} w=${Math.round(b.width)} ${cs.display}`); }
+    return { title: f.title.slice(0, 40), chain }; }));
   await audit(D, "pay-sheet");
   await btn(D, "Cancel").click(); await sleep(1500);
   const g = await D.evaluate(async (c) => (await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json()), code);
