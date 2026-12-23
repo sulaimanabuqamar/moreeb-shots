@@ -11,7 +11,7 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 3. **They shoot the climb and upload from their phone.** Location data is stripped on the phone.
 4. **The app keeps only the driver's car.** It finds the car by its plate and erases every other car. If it can't prove which car is theirs, the photo is held back and the driver is told. It never guesses.
 5. **The driver buys the photo.** AED 25 a photo, AED 20 to the photographer. Payments run in Stripe **test mode**: no money moves.
-6. **They come back.** Photos stay in an album, and the driver can book their next climb for any day.
+6. **They come back.** Photos stay in an album, and the driver can book their next climb for any day. They can also book at four other hotspots in Al Dhafra and Abu Dhabi: the Dune desert road, Dhafeer Fort, the Tropic of Cancer sign and the Emirates National Auto Museum. Photographers choose where they can work.
 
 <p>
 <img src="docs/deck/img/screen-request.png" width="200" alt="Driver: the code and the request for a photographer">
