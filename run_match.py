@@ -27,7 +27,7 @@ for c in cases:
         if keep is None:
             keep = E.by_plate(img, vs, c["plate"], key)
             how = "claude plate" if keep is not None else None
-        if keep is None and mode == "new" and c.get("colour"):
+        if keep is None and mode == "new" and c.get("colour") and os.environ.get("MATCH_BY_COLOUR", "0") == "1":  # off in the live job
             keep, cshares = E.by_colour_local(img, vs, c["colour"])
             how = "colour" if keep is not None else None
     tx, ty = c["target_xy"]

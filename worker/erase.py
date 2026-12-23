@@ -626,7 +626,7 @@ def process(entry):
         if k is not None:
             it["keep"], it["how"] = k, "colour and model"
     # Pass 4: the typed colour read on the runner, when Claude could not be reached or was not asked.
-    if os.environ.get("MATCH_BY_COLOUR", "1") == "1" and colour:
+    if os.environ.get("MATCH_BY_COLOUR", "0") == "1" and colour:  # off: on the test set it decided nothing
         for it in items:
             if it["keep"] is None and len(it["vs"]) > 1:
                 k, _ = by_colour_local(it["img"], it["vs"], colour)
