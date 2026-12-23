@@ -88,7 +88,7 @@ await step("upload", async () => {
   await P.locator("input[type=file]").setInputFiles([IMG + "suv-madeup.jpg", IMG + "two-cars-madeup.jpg"]);
   await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^(Upload \d+ photos?|ارفع)/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
   await shot(P, "08-photographer-upload");
-  await P.locator("button").filter({ hasText: /^(Upload \d+ photos?|ارفع (صورة|\d))/ }).first().click();
+  await P.locator("button").filter({ hasText: /^(Upload \d+ photos?|ارفع (صور|\d))/ }).first().click();
   await P.waitForFunction(() => /\d+ photos? sent to|أُرسلت/.test(document.body.innerText), null, { timeout: 180000 });
   await shot(P, "08b-photographer-sent");
   if (await P.locator("#fb-wrong").count()) await btn(P, "Not now").click().catch(() => {});

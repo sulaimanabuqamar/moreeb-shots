@@ -92,6 +92,8 @@ export const AR: Record<string, string> = {
   Colour: "اللون",
   Model: "الطراز",
   White: "أبيض",
+  Ready: "جاهزة",
+  Failed: "لم تُرفع",
   "Land Cruiser": "لاند كروزر",
   "Request a photographer": "اطلب مصوّرًا",
   "Sending your request": "جارٍ إرسال طلبك",

@@ -96,7 +96,7 @@ function Book() {
             />
           ))}
           <label htmlFor="other-day" className="ios-row">
-            <span className="ios-field-label">Another day</span>
+            <span className="ios-field-label">{t("Another day")}</span>
             <span className="ios-date-wrap">
               <input
                 id="other-day"
@@ -107,7 +107,7 @@ function Book() {
                 value={other}
                 onChange={(e) => setOther(e.target.value)}
               />
-              {!other && <span className="ios-date-hint">Pick a date</span>}
+              {!other && <span className="ios-date-hint">{t("Pick a date")}</span>}
             </span>
           </label>
         </Section>
@@ -120,11 +120,11 @@ function Book() {
 
         <Section header="Your car" footer="Photographers see the day, the time and your car's colour and model. Never your name or plate.">
           <label htmlFor="b-colour" className="ios-row">
-            <span className="ios-field-label">Colour</span>
-            <input id="b-colour" className="ios-input" placeholder="White" value={colour} onChange={(e) => setColour(e.target.value)} />
+            <span className="ios-field-label">{t("Colour")}</span>
+            <input id="b-colour" className="ios-input" placeholder={t("White")} value={colour} onChange={(e) => setColour(e.target.value)} />
           </label>
           <label htmlFor="b-model" className="ios-row">
-            <span className="ios-field-label">Model</span>
+            <span className="ios-field-label">{t("Model")}</span>
             <input id="b-model" className="ios-input" placeholder="Land Cruiser" value={model} onChange={(e) => setModel(e.target.value)} />
           </label>
         </Section>

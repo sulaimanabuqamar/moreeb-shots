@@ -370,10 +370,10 @@ function Photographer() {
                 <img src={it.view} alt={drone ? t("Drone shot") : t("Photo for {code}", { code })} className="aspect-square w-full object-cover" />
                 <figcaption className="t-caption absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/45 px-2 py-1 text-white">
                   <span>
-                    {it.state === "ready" && "Ready"}
-                    {it.state === "uploading" && "Uploading…"}
-                    {it.state === "done" && "Uploaded"}
-                    {it.state === "error" && "Failed"}
+                    {it.state === "ready" && t("Ready")}
+                    {it.state === "uploading" && t("Uploading…")}
+                    {it.state === "done" && t("Uploaded")}
+                    {it.state === "error" && t("Failed")}
                   </span>
                 </figcaption>
                 {it.state === "ready" && !uploading && (
