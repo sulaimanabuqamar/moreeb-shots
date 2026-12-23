@@ -65,8 +65,9 @@ export async function photographerView(pid: string) {
   );
   const open = duty?.on_duty
     ? await sql.query(
-        `select code, colour, model, created_at from ms_requests
-         where status = 'waiting' and created_at > now() - interval '1 day' order by created_at limit 30`,
+        // The 30 newest waiting requests, shown oldest first (before 23 Dec it took the 30 oldest, so a 31st new request never showed).
+        `select * from (select code, colour, model, created_at from ms_requests
+         where status = 'waiting' and created_at > now() - interval '1 day' order by created_at desc limit 30) t order by created_at`,
       )
     : [];
   // Their sales (Stripe test payments): the total and the latest one, so the booth phone shows each sale.
