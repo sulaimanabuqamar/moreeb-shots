@@ -10,6 +10,7 @@ mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {});
 const ctxOpts = () => ({ ...devices["iPhone 15"], viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const cD = await b.newContext(ctxOpts()), cP = await b.newContext(ctxOpts());
+for (const c of [cD, cP]) await c.addInitScript(() => { try { localStorage.setItem("ms_lang", "en"); } catch {} });
 const D = await cD.newPage(), P = await cP.newPage();
 // Film each phone at full sharpness (2x): Chrome's own screen stream, one JPEG per change, with its time.
 async function film(page, name) {

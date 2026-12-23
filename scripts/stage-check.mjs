@@ -34,7 +34,9 @@ async function line(name, fn) {
 }
 
 const b = await webkit.launch();
-const mk = async () => (await b.newContext({ ...devices["iPhone 15"] })).newPage();
+const mk = async () => { const c = await b.newContext({ ...devices["iPhone 15"] });
+  await c.addInitScript(() => { try { localStorage.setItem("ms_lang", "en"); } catch {} });  // skip the first-open language question
+  return c.newPage(); };
 const D = await mk(), P = await mk();
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: t }).first();
 async function signup(p, path, name, email) {

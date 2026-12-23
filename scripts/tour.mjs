@@ -1,0 +1,170 @@
+// Full tour of the live app in WebKit at iPhone 15 size (393 x 852, 3x), ?t=internal, made-up plate and example.com emails.
+// Every main screen is saved as a full iPhone screen. Usage: node tour.mjs <outdir>
+import { webkit, devices } from "playwright";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "/tmp/ms_tour";
+const REPO = process.env.REPO_DIR || new URL("..", import.meta.url).pathname;
+// LANG=ar runs the same tour in Arabic (right to left); every button is found by its Arabic text from src/lib/ar.ts.
+const LANG = process.env.LANG_UI || "en";
+const AR = JSON.parse(readFileSync(new URL("./ar-lines.json", import.meta.url), "utf8"));
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const tr = (s) => (LANG === "ar" ? AR[s] ?? Object.entries(AR).find(([k]) => k.startsWith(s))?.[1] ?? s : s);
+const rx = (s) => { const k = LANG === "ar" ? (AR[s] ? s : Object.keys(AR).find((k) => k.startsWith(s)) || s) : s; const t = LANG === "ar" ? AR[k] ?? s : k;
+  return new RegExp(esc(t).replace(/\\\{[a-z]+\\\}/gi, ".*")); };
+const IMG = REPO + "docs/demo-assets/";
+mkdirSync(OUT, { recursive: true });
+const b = await webkit.launch();
+const dark = process.env.DARK === "1";
+const DEV = devices[process.env.DEVICE || "iPhone 15"];
+const mk = async () => { const c = await b.newContext({ ...DEV, ...(process.env.FULL ? { viewport: DEV.viewport } : {}), colorScheme: dark ? "dark" : "light" });
+  if (process.env.NO_LANG !== "1") await c.addInitScript((l) => { try { localStorage.setItem("ms_lang", l); } catch {} }, LANG);
+  return c.newPage(); };
+const D = await mk(), P = await mk();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = (...a) => console.log(new Date().toLocaleTimeString("en-GB"), ...a);
+const fails = [];
+const shot = async (p, n) => { await sleep(700); await p.screenshot({ path: `${OUT}/${n}.png` }); log("shot", n); };
+const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: typeof t === "string" ? rx(t) : t }).first();
+const txt = (p, t) => p.getByText(typeof t === "string" ? rx(t) : t);
+async function step(name, fn) { try { await fn(); } catch (e) { fails.push(name + ": " + e.message.split("\n")[0]); log("FAIL", name, e.message.split("\n")[0]); } }
+async function signup(p, path, name, email) {
+  await p.goto(BASE + path + "?t=internal", { waitUntil: "networkidle" });
+  await p.fill("#beta-name", name); await p.fill("#beta-email", email);
+  await p.locator("form[data-beta-private] input[type=checkbox]").check();
+}
+let code = "", id = "", token = "";
+await step("first open: language choice", async () => {
+  const c = await b.newContext({ ...DEV, colorScheme: dark ? "dark" : "light" }); const F = await c.newPage();
+  await F.goto(BASE + "/?t=internal", { waitUntil: "networkidle" }); await sleep(800); await shot(F, "00-first-open");
+  await F.locator(".ios-alert button").filter({ hasText: LANG === "ar" ? "العربية" : "English" }).click(); await sleep(800); await shot(F, "00b-after-choice");
+  const dir = await F.evaluate(() => document.documentElement.dir || "ltr"); log("dir after choice", dir);
+  if ((LANG === "ar") !== (dir === "rtl")) throw new Error("direction is " + dir);
+  await c.close();
+});
+await step("home", async () => { await D.goto(BASE + "/?t=internal", { waitUntil: "networkidle" }); await shot(D, "01-home"); });
+await step("photographer sign-up + duty", async () => {
+  await signup(P, "/photographer/new", "Demo Photographer", "demo.photographer@example.com");
+  await btn(P, "Continue").click();
+  await btn(P, "Get a photographer code").click();
+  await btn(P, "Start shooting").waitFor({ timeout: 60000 }); await btn(P, "Start shooting").click();
+  await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]").first().click(); await txt(P, "You are on duty").waitFor();
+  await shot(P, "05-photographer-on-duty");
+});
+await step("driver sign-up", async () => {
+  await signup(D, "/driver/new", "Demo Driver", "demo.driver@example.com");
+  await shot(D, "02-driver-signup");
+  await btn(D, "Continue").click();
+  await D.fill("#plate", "DUBAI G 47213");
+  await D.locator("label.panel input[type=checkbox], input[type=checkbox]").last().check();
+  await shot(D, "02b-driver-plate");
+  await btn(D, "Get my code").click(); await D.locator("#colour").waitFor();
+  code = (await D.locator("main").innerText()).match(/MS-[A-Z0-9]{4}/)[0]; log("code", code);
+  await D.fill("#colour", "White"); await D.fill("#model", "Land Cruiser");
+  await shot(D, "03-driver-code-request");
+});
+await step("request", async () => {
+  await btn(D, "Request a photographer").click(); await txt(D, "Waiting for a photographer").waitFor();
+  await shot(D, "04-driver-waiting");
+});
+await step("photographer accepts", async () => {
+  await txt(P, "White Land Cruiser").waitFor({ timeout: 30000 });
+  await shot(P, "06-photographer-request-in");
+  await P.locator("div, li").filter({ hasText: code }).locator("button").filter({ hasText: rx("Accept") }).first().click();
+  await txt(P, "DUBAI G 47213").first().waitFor();
+  await shot(P, "07-photographer-accepted");
+  await D.getByText(/accepted|قبل الطلب/).first().waitFor({ timeout: 20000 }); await shot(D, "04b-driver-accepted");
+});
+await step("upload", async () => {
+  await btn(P, "Start shooting").click(); await sleep(1500);
+  await btn(P, "Upload photos").click();
+  await P.locator("input[type=file]").setInputFiles([IMG + "suv-madeup.jpg", IMG + "two-cars-madeup.jpg"]);
+  await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^(Upload \d+ photos?|ارفع)/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
+  await shot(P, "08-photographer-upload");
+  await P.locator("button").filter({ hasText: /^(Upload \d+ photos?|ارفع (صورة|\d))/ }).first().click();
+  await P.waitForFunction(() => /\d+ photos? sent to|أُرسلت/.test(document.body.innerText), null, { timeout: 180000 });
+  await shot(P, "08b-photographer-sent");
+  if (await P.locator("#fb-wrong").count()) await btn(P, "Not now").click().catch(() => {});
+  await btn(P, "Mark as done").click().catch(() => {});
+});
+const up = Date.now();
+await step("erase + ready", async () => {
+  await D.locator("a").filter({ hasText: "See your photos" }).waitFor({ timeout: 15 * 60 * 1000 });
+  log("ready", Math.round((Date.now() - up) / 1000), "s after upload");
+  await shot(D, "09-driver-ready");
+});
+await step("gallery", async () => {
+  await D.locator("a").filter({ hasText: "See your photos" }).click();
+  await D.locator('img[alt="Your car on the dune"]').first().waitFor();
+  await shot(D, "10-gallery");
+});
+await step("feedback", async () => {
+  await txt(D, "Would you come back to Tal Moreeb").waitFor({ timeout: 15000 });
+  await shot(D, "11-feedback");
+  await btn(D, "Not now").click(); await sleep(600);
+});
+await step("buy with test card", async () => {
+  const g = await D.evaluate(async (c) => (await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json()), code);
+  id = g.photos[0].id;
+  await btn(D, "Buy for AED").click();
+  await txt(D, "Test payment, no money moves.").waitFor();
+  await sleep(4000);
+  const sc = txt(D, "Pay with a test card instead"); if (await sc.count()) await sc.click();
+  const f = D.frameLocator('iframe[title*="Secure payment input"]').first();
+  await f.locator('input[name="number"]').waitFor({ timeout: 30000 });
+  await f.locator('input[name="number"]').fill("4242424242424242"); await f.locator('input[name="expiry"]').fill("12 / 30"); await f.locator('input[name="cvc"]').fill("123");
+  if (await f.locator('input[name="postalCode"]').count()) await f.locator('input[name="postalCode"]').fill("12345");
+  await shot(D, "12-pay-sheet");
+  await btn(D, "Pay AED").click();
+  await txt(D, "Download photo").first().waitFor({ timeout: 60000 });
+  await shot(D, "13-bought");
+});
+await step("photographer sees sale", async () => { await P.getByText(/Sold: a photo for|بيعت صورة/).waitFor({ timeout: 30000 }); await shot(P, "14-photographer-sale"); });
+await step("album", async () => {
+  await btn(D, "Keep my photos in an album").click(); await txt(D, "In your album").first().waitFor({ timeout: 30000 });
+  await D.goto(BASE + "/album", { waitUntil: "networkidle" }); await D.getByText(/Climb on|صعود يوم/).first().waitFor();
+  await shot(D, "15-album");
+});
+await step("share with plate hidden", async () => {
+  await btn(D, "Share a link").click();
+  await D.getByText(/Hide my plate|couldn't find a number plate|أخفِ لوحتي|لوحة/).first().waitFor({ timeout: 20000 });
+  await shot(D, "16-share-sheet");
+  const j = await D.evaluate(async ({ code, id }) => (await (await fetch("/api/share", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, id, hidePlate: true }) })).json()), { code, id });
+  token = j.token; log("share hidePlate", j.hidePlate);
+  await btn(D, "Close").click().catch(() => {});
+});
+await step("shared page", async () => {
+  const S = await mk(); await S.goto(BASE + "/s/" + token, { waitUntil: "networkidle" });
+  await S.waitForFunction(() => [...document.querySelectorAll("img")].some((i) => i.complete && i.naturalWidth > 0), null, { timeout: 30000 });
+  await shot(S, "17-shared-page");
+});
+await step("book", async () => {
+  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await txt(D, "Weekends").first().waitFor();
+  await D.locator("button[aria-pressed]").first().click();
+  for (const [id, v] of [["#b-colour", "White"], ["#b-model", "Land Cruiser"]]) { const f = D.locator(id); if (await f.count() && !(await f.inputValue())) await f.fill(v); }
+  await btn(D, "Sunset").click().catch(() => {});
+  await shot(D, "18-book");
+  await btn(D, /^(Book |احجز .+، )/).click(); await txt(D, "Waiting for a photographer").first().waitFor({ timeout: 30000 });
+  await shot(D, "18b-booked");
+});
+await step("photographer booked ahead", async () => {
+  await P.goto(BASE + "/photographer", { waitUntil: "networkidle" });
+  await txt(P, "Climbs booked ahead").waitFor({ timeout: 30000 });
+  await txt(P, "Climbs booked ahead").scrollIntoViewIfNeeded(); await shot(P, "19-photographer-booked-ahead");
+  await btn(P, "Accept").click(); await txt(P, "Your booked climbs").waitFor({ timeout: 20000 });
+});
+await step("driver home", async () => { await D.goto(BASE + "/driver", { waitUntil: "networkidle" }); await shot(D, "20-driver-home"); });
+await step("deck shots", async () => {
+  await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await txt(P, "You are on duty").first().waitFor(); await P.evaluate(() => scrollTo(0, 0)); await shot(P, "deck-duty");
+  await D.goto(BASE + "/album", { waitUntil: "networkidle" }); await D.getByText(/Climb on|صعود يوم/).first().waitFor(); await D.waitForFunction(() => [...document.images].every((i) => i.complete)); await shot(D, "deck-album");
+  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await txt(D, "Weekends").first().waitFor(); await D.locator("button[aria-pressed]").first().click(); await btn(D, "Sunset").click().catch(() => {}); await D.evaluate(() => scrollTo(0, 0)); await shot(D, "deck-book");
+});
+if (false) await step("admin", async () => {
+  const env = readFileSync(REPO + ".env.local", "utf8"); const pw = env.match(/^ADMIN_PASSWORD="?([^"\n]+)"?/m)[1];
+  const A = await mk(); await A.goto(BASE + "/admin", { waitUntil: "networkidle" });
+  await A.locator("#pw").waitFor({ timeout: 30000 }); await shot(A, "21-admin-login");
+  await A.fill("#pw", pw); await A.keyboard.press("Enter");
+  await A.getByText("Funnel").first().waitFor({ timeout: 30000 }); await shot(A, "22-admin-overview");
+});
+writeFileSync(`${OUT}/result.json`, JSON.stringify({ code, id, token, fails, at: new Date().toISOString() }));
+log("FAILS", fails.length, JSON.stringify(fails));
+await b.close();
