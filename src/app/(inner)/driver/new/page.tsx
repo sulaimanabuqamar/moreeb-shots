@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isInternal, track, uid } from "@/lib/beta";
 import { Disclosure, FieldRow, Page, Row, Section, Switch } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 function rememberCode(code: string) {
   try {
@@ -17,6 +18,7 @@ function rememberCode(code: string) {
 }
 
 function GetCode() {
+  const t = useT();
   const [agree, setAgree] = useState(false);
   const [plate, setPlate] = useState("");
   const [removeOthers, setRemoveOthers] = useState(true);
@@ -91,18 +93,18 @@ function GetCode() {
         {big && (
           <button
             onClick={() => setBig(false)}
-            aria-label="Close full screen code"
+            aria-label={t("Close full screen code")}
             className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black text-white"
           >
             <span className="mono-code text-[19vw] leading-none font-bold">{code}</span>
-            <span className="t-foot mt-8 text-white/60">Tap to close</span>
+            <span className="t-foot mt-8 text-white/60">{t("Tap to close")}</span>
           </button>
         )}
         <div className="ios-group mt-2 px-4 py-5 text-center">
           <p className="mono-code text-[48px] leading-none font-bold whitespace-nowrap">{code}</p>
-          <p className="t-sub mt-3 text-stone">Keep this code: it&apos;s the only way to find your photos.</p>
+          <p className="t-sub mt-3 text-stone">{t("Keep this code: it's the only way to find your photos.")}</p>
           <button className="ios-plain small mt-1" onClick={() => (setBig(true), track("code_full_screen", { code }))}>
-            Show the code full screen
+            {t("Show the code full screen")}
           </button>
         </div>
 
@@ -113,9 +115,9 @@ function GetCode() {
           <FieldRow label="Colour" id="colour" placeholder="White" autoComplete="off" value={colour} onChange={(e) => setColour(e.target.value)} />
           <FieldRow label="Model" id="model" placeholder="Land Cruiser" autoComplete="off" value={model} onChange={(e) => setModel(e.target.value)} />
         </Section>
-        {askError && <p className="t-foot mt-3 px-4 text-alert">{askError}</p>}
+        {askError && <p className="t-foot mt-3 px-4 text-alert">{t(askError)}</p>}
         <button className="ios-btn mt-6" disabled={!colour.trim() || !model.trim() || asking} onClick={requestPhotographer}>
-          {asking ? "Sending your request" : "Request a photographer"}
+          {asking ? t("Sending your request") : t("Request a photographer")}
         </button>
 
         <Section>
@@ -124,9 +126,9 @@ function GetCode() {
 
         <section className="ios-section">
           <Disclosure label="Test mode">
-            <p className="t-foot text-stone">For trying the app alone, with no photographer: you take the photos yourself on this phone.</p>
+            <p className="t-foot text-stone">{t("For trying the app alone, with no photographer: you take the photos yourself on this phone.")}</p>
             <Link href={`/photographer?code=${code}`} className="ios-plain small -ml-1">
-              Test mode: take the photos myself
+              {t("Test mode: take the photos myself")}
             </Link>
           </Disclosure>
         </section>
@@ -157,9 +159,9 @@ function GetCode() {
           />
         </Row>
       </Section>
-      <Section footer={<Link href="/privacy">Privacy</Link>}>
+      <Section footer={<Link href="/privacy">{t("Privacy")}</Link>}>
         <label className="ios-row cursor-pointer items-start">
-          <span className="ios-row-main">I agree to be photographed, for myself and everyone in my car. Photos are found only with my code.</span>
+          <span className="ios-row-main">{t("I agree to be photographed, for myself and everyone in my car. Photos are found only with my code.")}</span>
           <input
             type="checkbox"
             className="ios-check mt-0.5"
@@ -168,9 +170,9 @@ function GetCode() {
           />
         </label>
       </Section>
-      {error && <p className="t-foot mt-3 px-4 text-alert">{error}</p>}
+      {error && <p className="t-foot mt-3 px-4 text-alert">{t(error)}</p>}
       <button className="ios-btn mt-8" disabled={!agree || !/[0-9]/.test(plate) || busy} onClick={getCode}>
-        {busy ? "Creating your code" : "Get my code"}
+        {busy ? t("Creating your code") : t("Get my code")}
       </button>
     </Page>
   );

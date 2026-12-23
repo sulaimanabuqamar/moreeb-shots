@@ -7,6 +7,7 @@ import { normalizeCode } from "@/lib/codes";
 import { track } from "@/lib/beta";
 import { FieldRow, Icons, Page, Row, Section } from "@/components/ios";
 import { readyTitle } from "@/lib/readiness";
+import { useT } from "@/lib/i18n";
 
 type Req = { code: string; colour: string; model: string; status: string; accepted_name: string | null; processed: boolean };
 type Gal = { exists: boolean; photos?: { sold: boolean }[]; waiting?: number; held?: number };
@@ -22,6 +23,7 @@ function requestLabel(r: Req, gal: Gal | null) {
 
 // The driver's home: their climb first (request and photos), then a code field. Nothing to pay here.
 function Driver() {
+  const t = useT();
   const router = useRouter();
   const [value, setValue] = useState("");
   const [recent, setRecent] = useState<string[] | null>(null);
@@ -90,7 +92,7 @@ function Driver() {
             onChange={(e) => setValue(e.target.value)}
           />
           <button className="ios-row tinted" disabled={!code}>
-            <span className={code ? "" : "text-[var(--ms-label3)]"}>Show my photos</span>
+            <span className={code ? "" : "text-[var(--ms-label3)]"}>{t("Show my photos")}</span>
           </button>
         </Section>
       </form>
@@ -98,9 +100,9 @@ function Driver() {
       {!latest ? (
         <>
           <Link href="/driver/new" className="ios-btn mt-8">
-            Get a code
+            {t("Get a code")}
           </Link>
-          <p className="t-foot mt-2 px-4 text-center text-stone">You need a code before a photographer can take your photos.</p>
+          <p className="t-foot mt-2 px-4 text-center text-stone">{t("You need a code before a photographer can take your photos.")}</p>
         </>
       ) : (
         <Section>

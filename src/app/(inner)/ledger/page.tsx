@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PID_RE } from "@/lib/codes";
 import { Page, Row, Section } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 type L = {
   pid: string;
@@ -16,6 +17,7 @@ type L = {
 };
 
 function Ledger() {
+  const t = useT();
   const [pid, setPid] = useState<string | null>(null);
   const [l, setL] = useState<L | null>(null);
 
@@ -42,7 +44,7 @@ function Ledger() {
       <Page title="Earnings" tabs="photographer">
         <p className="ios-intro t-body mt-2 px-1">Enter your photographer code first.</p>
         <Link href="/photographer" className="ios-btn mt-6">
-          Go to photographer
+          {t("Go to photographer")}
         </Link>
       </Page>
     );

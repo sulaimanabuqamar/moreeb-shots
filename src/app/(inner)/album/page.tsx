@@ -6,6 +6,7 @@ import { track, uid } from "@/lib/beta";
 import { dayLabel } from "@/lib/days";
 import ShareSheet from "@/components/ShareSheet";
 import { ActionSheet, Icons, Page, Row, Section } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 type Photo = { code: string; id: string; climbOn: string };
 type Booking = { id: number; climbOn: string; part: string; colour: string; model: string; status: string; photographer: string | null };
@@ -13,6 +14,7 @@ type A = { consent: boolean; photos: Photo[]; bookings: Booking[] };
 
 // The driver's album: every bought photo, grouped by the day of the climb, and their next booked climb.
 function Album() {
+  const t = useT();
   const [a, setA] = useState<A | null>(null);
   const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState<{ code: string; id: string } | null>(null);
@@ -98,15 +100,15 @@ function Album() {
           <Section
             footer={
               <>
-                Bought photos in your album are kept until you remove them. Without an album they are deleted after 7 days.{" "}
-                <Link href="/privacy">Privacy</Link>
+                {t("Bought photos in your album are kept until you remove them. Without an album they are deleted after 7 days.")}{" "}
+                <Link href="/privacy">{t("Privacy")}</Link>
               </>
             }
           >
             <Row label="Keep every photo you buy in one album, with the date of each climb, so it's here next time you come back." />
           </Section>
           <button className="ios-btn mt-6" disabled={busy} onClick={keep}>
-            {busy ? "Saving" : "Keep my photos in an album"}
+            {busy ? t("Saving") : t("Keep my photos in an album")}
           </button>
         </>
       ) : days.length === 0 ? (
@@ -126,14 +128,14 @@ function Album() {
                   </a>
                   <div className="ios-row !py-0">
                     <button className="ios-plain" onClick={() => share(p)}>
-                      Share a link
+                      {t("Share a link")}
                     </button>
                     <a
                       className="ios-plain"
                       href={`/api/photo?code=${p.code}&id=${p.id}&kind=full&dl=1`}
                       onClick={() => track("photo_downloaded", { code: p.code, photo: p.id, from: "album" })}
                     >
-                      Download
+                      {t("Download")}
                     </a>
                     <button className="ios-plain ml-auto text-stone" aria-label="More" onClick={() => setMore(p)}>
                       {Icons.ellipsis}

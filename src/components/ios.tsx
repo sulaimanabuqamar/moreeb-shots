@@ -5,6 +5,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useT, type T } from "@/lib/i18n";
+
+// Strings passed to these components are translated here, so screens pass plain English.
+const tx = (t: T, v: React.ReactNode) => (typeof v === "string" ? t(v) : v);
 
 // ---------- icons (simple line icons, 1.8 pt strokes) ----------
 const I = ({ d, size = 24 }: { d: React.ReactNode; size?: number }) => (
@@ -52,13 +56,14 @@ const TABS: Record<"driver" | "photographer", Tab[]> = {
 export function TabBar({ which }: { which: "driver" | "photographer" }) {
   // Read on the client (no usePathname: with cacheComponents it held /c/[code] on its placeholder, ledger rule 7).
   const [path, setPath] = useState("");
+  const t = useT();
   useEffect(() => setPath(window.location.pathname), []);
   return (
-    <nav className="ios-tabbar" aria-label="Tabs">
+    <nav className="ios-tabbar" aria-label={t("Tabs")}>
       {TABS[which].map(([href, label, icon, match]) => (
         <Link key={href} href={href} className="ios-tab" aria-current={match(path) ? "page" : undefined}>
           {icon}
-          <span>{label}</span>
+          <span>{t(label)}</span>
         </Link>
       ))}
     </nav>
@@ -66,7 +71,7 @@ export function TabBar({ which }: { which: "driver" | "photographer" }) {
 }
 
 /** Tab bar for in-page sections (admin): same look, buttons instead of links. */
-export function TabButtons<T extends string>({ tabs, value, onChange }: { tabs: [T, string, React.ReactNode][]; value: T; onChange: (v: T) => void }) {
+export function TabButtons<K extends string>({ tabs, value, onChange }: { tabs: [K, string, React.ReactNode][]; value: K; onChange: (v: K) => void }) {
   return (
     <nav className="ios-tabbar" aria-label="Tabs">
       {tabs.map(([v, label, icon]) => (
@@ -89,6 +94,7 @@ function parentOf(path: string) {
 
 export function BackButton({ label = "Back", onClick }: { label?: string; onClick?: () => void }) {
   const router = useRouter();
+  const t = useT();
   return (
     <button
       type="button"
@@ -102,10 +108,10 @@ export function BackButton({ label = "Back", onClick }: { label?: string; onClic
       }
       className="ios-plain justify-self-start gap-1 pr-2 pl-1"
     >
-      <svg width="13" height="21" viewBox="0 0 13 21" aria-hidden="true">
+      <svg className="ios-back-chevron" width="13" height="21" viewBox="0 0 13 21" aria-hidden="true">
         <path d="M10.5 2L2.5 10.5l8 8.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className="max-w-[30vw] truncate">{label}</span>
+      <span className="max-w-[30vw] truncate">{t(label)}</span>
     </button>
   );
 }
@@ -130,6 +136,8 @@ export function Page({
   children: React.ReactNode;
 }) {
   const [scrolled, setScrolled] = useState(false);
+  const t = useT();
+  title = t(title);
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 30);
     f();
@@ -173,6 +181,9 @@ export function Section({
   className?: string;
   plain?: boolean;
 }) {
+  const t = useT();
+  header = tx(t, header);
+  footer = tx(t, footer);
   return (
     <section className={`ios-section ${className}`}>
       {header && <h2 className={`ios-section-header ${prominent ? "prominent" : ""}`}>{header}</h2>}
@@ -201,6 +212,10 @@ type RowProps = {
   className?: string;
 };
 export function Row({ label, sub, detail, icon, trailing, href, external, onClick, chevron, tone, centered, disabled, pressed, checked, children, className = "" }: RowProps) {
+  const t = useT();
+  label = tx(t, label);
+  sub = tx(t, sub);
+  detail = tx(t, detail);
   const cls = `ios-row ${tone ?? ""} ${centered ? "centered" : ""} ${icon ? "indent-icon" : ""} ${className}`;
   const inner = (
     <>
@@ -238,25 +253,28 @@ export function Row({ label, sub, detail, icon, trailing, href, external, onClic
 }
 
 /** A text field row: a label on the left and the field filling the rest. */
-export function FieldRow({ label, id, code, ...rest }: { label: string; id: string; code?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
+export function FieldRow({ label, id, code, placeholder, ...rest }: { label: string; id: string; code?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const t = useT();
   return (
     <label htmlFor={id} className="ios-row">
-      <span className="ios-field-label">{label}</span>
-      <input id={id} className={`ios-input ${code ? "code" : ""}`} {...rest} />
+      <span className="ios-field-label">{t(label)}</span>
+      <input id={id} className={`ios-input ${code ? "code" : ""}`} placeholder={placeholder && !code ? t(placeholder) : placeholder} {...rest} />
     </label>
   );
 }
 
 export function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
-  return <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className="ios-switch" />;
+  const t = useT();
+  return <button type="button" role="switch" aria-checked={on} aria-label={t(label)} disabled={disabled} onClick={() => onChange(!on)} className="ios-switch" />;
 }
 
-export function Segmented<T extends string | number | boolean>({ options, value, onChange, label }: { options: [T, string][]; value: T | null; onChange: (v: T) => void; label: string }) {
+export function Segmented<V extends string | number | boolean>({ options, value, onChange, label }: { options: [V, string][]; value: V | null; onChange: (v: V) => void; label: string }) {
+  const t = useT();
   return (
-    <div className="ios-seg" role="group" aria-label={label}>
+    <div className="ios-seg" role="group" aria-label={t(label)}>
       {options.map(([v, text]) => (
         <button key={String(v)} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>
-          {text}
+          {t(text)}
         </button>
       ))}
     </div>
@@ -281,6 +299,9 @@ export function Sheet({
   locked?: boolean;
   privateData?: boolean;
 }) {
+  const t = useT();
+  title = title && t(title);
+  closeLabel = t(closeLabel);
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -313,6 +334,9 @@ export function Sheet({
 
 export type AlertAction = { label: string; style?: "cancel" | "destructive" | "default"; onPress: () => void };
 export function Alert({ title, message, actions }: { title: string; message?: string; actions: AlertAction[] }) {
+  const t = useT();
+  title = t(title);
+  message = message && t(message);
   return (
     <div className="ios-dim ios-alert-dim" role="alertdialog" aria-modal="true" aria-label={title}>
       <div className="ios-alert">
@@ -323,7 +347,7 @@ export function Alert({ title, message, actions }: { title: string; message?: st
         <div className={`ios-alert-actions ${actions.length > 2 ? "stacked" : ""}`}>
           {actions.map((a) => (
             <button key={a.label} type="button" className={a.style === "cancel" ? "bold" : a.style === "destructive" ? "destructive" : ""} onClick={a.onPress}>
-              {a.label}
+              {t(a.label)}
             </button>
           ))}
         </div>
@@ -333,6 +357,8 @@ export function Alert({ title, message, actions }: { title: string; message?: st
 }
 
 export function ActionSheet({ title, actions, onCancel }: { title?: string; actions: AlertAction[]; onCancel: () => void }) {
+  const t = useT();
+  title = title && t(title);
   return (
     <div className="ios-dim" onClick={onCancel}>
       <div className="ios-actions" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
@@ -340,12 +366,12 @@ export function ActionSheet({ title, actions, onCancel }: { title?: string; acti
           {title && <p className="ios-actions-title">{title}</p>}
           {actions.map((a) => (
             <button key={a.label} type="button" className={a.style === "destructive" ? "destructive" : ""} onClick={a.onPress}>
-              {a.label}
+              {t(a.label)}
             </button>
           ))}
         </div>
         <button type="button" className="ios-actions-cancel" onClick={onCancel}>
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
     </div>
@@ -354,6 +380,8 @@ export function ActionSheet({ title, actions, onCancel }: { title?: string; acti
 
 /** A small row you tap to open the detail inside. */
 export function Disclosure({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
+  const t = useT();
+  label = tx(t, label);
   return (
     <details className="ios-disclosure ios-group">
       <summary className="ios-row">

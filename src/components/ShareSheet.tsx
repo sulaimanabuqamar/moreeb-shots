@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { track } from "@/lib/beta";
 import { shareLink } from "@/lib/shareLink";
 import { Row, Section, Sheet, Switch } from "@/components/ios";
+import { useT } from "@/lib/i18n";
 
 export default function ShareSheet({ code, id, onClose }: { code: string; id: string; onClose: () => void }) {
+  const t = useT();
   const [found, setFound] = useState<boolean | null>(null);
   const [hide, setHide] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -34,8 +36,8 @@ export default function ShareSheet({ code, id, onClose }: { code: string; id: st
 
   return (
     <Sheet title="Share this photo" onClose={onClose} locked={busy}>
-      <p className="t-foot mt-1 px-4 text-center text-stone">The link shows the photo and a button to book a climb. It never shows your name or code.</p>
-      {found === null && <p className="t-foot mt-6 text-center text-stone">Looking for your number plate…</p>}
+      <p className="t-foot mt-1 px-4 text-center text-stone">{t("The link shows the photo and a button to book a climb. It never shows your name or code.")}</p>
+      {found === null && <p className="t-foot mt-6 text-center text-stone">{t("Looking for your number plate…")}</p>}
       {found === true && (
         <Section footer={hide ? "Your plate is blurred in the shared copy. Your own download stays sharp." : "The shared copy shows your plate."}>
           <Row label="Hide my plate">
@@ -53,7 +55,7 @@ export default function ShareSheet({ code, id, onClose }: { code: string; id: st
         </Section>
       )}
       <button className="ios-btn mt-8" disabled={busy || found === null} onClick={go}>
-        {busy ? "Making the link…" : "Share link"}
+        {busy ? t("Making the link…") : t("Share link")}
       </button>
       {msg && <p className="t-foot mt-3 text-center text-stone">{msg}</p>}
     </Sheet>

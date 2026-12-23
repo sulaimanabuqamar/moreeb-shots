@@ -6,6 +6,7 @@ import { normalizeCode } from "@/lib/codes";
 import { track } from "@/lib/beta";
 import { Page, Row, Section } from "@/components/ios";
 import { heldNote, readyTitle } from "@/lib/readiness";
+import { useT } from "@/lib/i18n";
 
 type R = {
   code: string; colour: string; model: string; status: string; created_at: string; accepted_name: string | null;
@@ -15,6 +16,7 @@ const NO_ANSWER_MS = 5 * 60 * 1000;
 
 // The driver's view of their photographer request, from the car. Updates by itself every few seconds.
 function RequestStatus() {
+  const t = useT();
   const [code, setCode] = useState("");
   const [r, setR] = useState<R | null | undefined>(undefined);
   const [now, setNow] = useState(() => Date.now());
@@ -64,9 +66,9 @@ function RequestStatus() {
   if (!r)
     return (
       <Page title="Your photographer" back tabs="driver">
-        <p className="ios-intro t-body mt-2 px-1">There is no request for {code || "this code"}. Get a code first, then ask for a photographer.</p>
+        <p className="ios-intro t-body mt-2 px-1">{t("There is no request for {code}. Get a code first, then ask for a photographer.", { code: code || t("this code") })}</p>
         <Link href="/driver/new" className="ios-btn mt-6">
-          Get a code
+          {t("Get a code")}
         </Link>
       </Page>
     );
@@ -92,15 +94,15 @@ function RequestStatus() {
       : r.processed && counts && counts.held > 0
         ? heldNote(counts.ready, counts.held)
         : r.status === "done" && !r.processed
-          ? `${r.photos} ${r.photos === 1 ? "photo is" : "photos are"} being prepared. This takes about 2 minutes, and this page updates by itself.`
+          ? `${r.photos} ${r.photos === 1 ? "photo is" : "photos are"} being prepared. This usually takes under a minute, and this page updates by itself.`
           : "This page updates by itself.";
 
   return (
     <Page title="Your photographer" back tabs="driver">
       <p className="ios-intro t-sub mt-1 px-1 text-stone">
-        {r.colour} {r.model}, code <span className="mono-code text-char">{r.code}</span>
+        {r.colour} {r.model}, {t("code")} <span className="mono-code text-char">{r.code}</span>
       </p>
-      <Section footer={note}>
+      <Section footer={t(note)}>
         {steps.map(([label, done], i) => (
           <Row
             key={i}
@@ -120,13 +122,13 @@ function RequestStatus() {
                 )}
               </span>
             }
-            label={<span className={i === current ? "font-semibold" : done ? "" : "text-stone"}>{label}</span>}
+            label={<span className={i === current ? "font-semibold" : done ? "" : "text-stone"}>{t(label)}</span>}
           />
         ))}
       </Section>
       {ready ? (
         <Link href={`/c/${r.code}`} className="ios-btn mt-8" onClick={() => track("request_open_photos", { code: r.code })}>
-          See your photos
+          {t("See your photos")}
         </Link>
       ) : (
         <Section>
