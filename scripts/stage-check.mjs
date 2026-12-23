@@ -26,6 +26,7 @@ async function line(name, fn) {
     ok = true;
   } catch (e) {
     note = String(e?.message || e).split("\n")[0].slice(0, 120);
+    try { await globalThis.failShot?.(name); } catch {}
   }
   const secs = ((Date.now() - s) / 1000).toFixed(1);
   rows.push({ name, ok, secs, note });
@@ -38,6 +39,8 @@ const mk = async () => { const c = await b.newContext({ ...devices["iPhone 15"] 
   await c.addInitScript(() => { try { localStorage.setItem("ms_lang", "en"); } catch {} });  // skip the first-open language question
   return c.newPage(); };
 const D = await mk(), P = await mk();
+globalThis.failShot = async (name) => { const { mkdirSync } = await import("node:fs"); mkdirSync("out", { recursive: true });
+  await D.screenshot({ path: `out/FAIL-${name.replace(/\W+/g, "-")}-driver.png` }); };
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: t }).first();
 async function signup(p, path, name, email) {
   await p.goto(BASE + path + "?t=internal", { waitUntil: "networkidle" });
