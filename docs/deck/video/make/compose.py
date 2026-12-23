@@ -1,5 +1,5 @@
 # Slide 4 video: 1920x1080, white like slides 3 and 5, our recorded voice-over, captions in the deck's Archivo,
-# AI-made story scenes labelled, app screens from real runs on the live site (rec.mjs), real wait shown where cut.
+# AI-made story scenes labelled, app screens from real runs on the live site (scripts/record-demo-webkit.mjs), real wait shown where cut.
 # Usage: python3 compose.py <recdir or ''> <out.mp4> [preview]
 import json, os, subprocess, sys, math, glob, shutil
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -32,7 +32,7 @@ VO_SEGS = [
     (28.40, 30.05, [(0, "and uploads straight from his phone.")]),
     (34.70, 36.05, [(0, "Then AI takes over.")]),
     (36.55, 41.70, [(0, "It finds his car by its plate,"), (2.35, "and if he wants, erases every other car around it.")]),
-    (42.30, 45.10, [(0, "About a minute later, the photos are on his phone.")]),
+    (43.76, 45.10, [(0, "The photos are on his phone.")]),
     (45.90, 50.85, [(0, "He buys the one he likes for twenty-five dirhams,"), (2.5, "and twenty go straight to the young photographer.")]),
     (53.70, 56.65, [(0, "Got a drone? Upload a whole flight at once.")]),
     (56.90, 60.85, [(0, "AI reads every plate,"), (1.5, "and sends each shot to the right driver.")]),
@@ -67,7 +67,7 @@ def phone_video(name):
             for a, b in zip(fr, fr[1:] + [{"t": fr[-1]["t"] + 1.0}]):
                 f.write(f"file '{REC}/{name}/{a['file']}'\nduration {max(0.001, b['t'] - a['t']):.4f}\n")
             f.write(f"file '{REC}/{name}/{fr[-1]['file']}'\n")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{TMP}/{name}_list.txt", "-vf", "fps=30,scale=786:1704,format=yuv420p",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{TMP}/{name}_list.txt", "-vf", "fps=30,scale=1180:-2,format=yuv420p",
                         "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", f"{REC}/{name}.mp4"], check=True)
     return fr[0]["t"]
 if MARKS:
@@ -79,36 +79,49 @@ def find(key):  # "D:tap request" -> that beat's time in the driver's video
 
 # ---- shots: (start, end, layout, [sources]); a source is ("story", v13 start) | ("D"/"P", recording start[, speed]) | ("still", file) | ("ba", before, after)
 STORY = lambda s, end, speed=1.0: ("story", s, speed, end)
-def app(who, key, lead=0.0, speed=1.0, still=None):
+def app(who, key, lead=0.0, speed=1.0, still=None, focus=((0, 0.4, 1.15, 0.5),)):
+    """An app screen: (who, start in that phone's video, speed, focus). focus = when, where (0-1 down), how close, where (0-1 across):
+    the zoom panel moves to each one in turn, so it always shows the part being talked about."""
     if REC and os.path.exists(f"{REC}/{'driver' if who == 'D' else 'photographer'}/frames.json") and find(key) is not None:
-        return (who, max(0.0, find(key) - lead + (FIRST[key[0]] - FIRST[who])), speed)  # a beat on the other phone: same clock
+        return (who, max(0.0, find(key) - lead + (FIRST[key[0]] - FIRST[who])), speed, focus)
     return ("still", DECK + (still or "screen-request.png"))
 SHOTS = [
     (0, S[1], "one", [STORY(0.0, 4.0, 0.95)]),
     (S[1], S[3], "one", [STORY(4.05, 11.45)]),
-    (S[3], S[5], "pair", [STORY(9.0, 11.45, 0.42), app("D", "D:tap request", 4.3, 1.0, "screen-request.png")]),
-    (S[5], S[6], "pair", [STORY(18.15, 20.85, 0.5), app("P", "P:request in", 0.5, 1.0, "screen-duty.png")]),
-    (S[6], S[8], "pair", [STORY(25.85, 29.9), app("P", "P:photos picked", 1.0, 1.0, "screen-plate.png")]),
-    (S[8], S[9], "one", [app("D", "D:removing other", 0.3, 1.0, "screen-ready.png")]),
+    # he asks: car colour and model, the button, then "waiting for a photographer"
+    (S[3], S[3] + 4.3, "pair", [STORY(9.0, 11.45, 0.42), app("D", "D:tap request", 3.9, 1.0, "screen-request.png", ((0, 0.62, 1.05, 0.5), (0.8, 0.70, 1.1, 0.5)))]),
+    (S[3] + 4.3, S[5], "pair", [STORY(9.0 + 4.3 * 0.42, 11.45, 0.42), app("D", "D:waiting", -0.1, 1.0, "screen-request.png", ((0, 0.42, 1.0, 0.5), (0.2, 0.36, 1.08, 0.5)))]),
+    # the request comes in, accept, the plate
+    (S[5], S[6], "pair", [STORY(18.15, 20.85, 0.5), app("P", "P:request in", 0.5, 1.4, "screen-duty.png", ((0, 0.42, 1.1, 0.5), (3.0, 0.52, 1.1, 0.5), (3.9, 0.55, 1.85, 0.75)))]),
+    (S[6], S[8], "pair", [STORY(25.85, 29.9), app("P", "P:photos picked", 0.2, 2.0, "screen-plate.png", ((0, 0.60, 1.1, 0.5),))]),
+    (S[8], S[9], "one", [app("D", "D:removing other", -2.6, 1.0, "screen-ready.png", ((0, 0.50, 1.0, 0.5), (0.1, 0.565, 1.1, 0.5)))]),
     (S[9], S[10], "ba", [("ba", os.environ.get("BEFORE", "../../../demo-assets/two-cars-madeup.jpg"), f"{REC}/after.jpg" if REC else DECK + "after.jpg")]),
-    (S[10], S[11], "one", [app("D", "D:ready", 0.3, 1.0, "screen-ready.png")]),
-    (S[11], S[11] + 2.5, "one", [app("D", "D:tap buy", 0.7, 4.2, "screen-ready.png")]),
-    (S[11] + 2.5, S[12], "pair", [STORY(48.9, 53.3), app("P", "D:full photo", -0.5, 1.0, "screen-duty.png")]),
-    (S[12], S[13], "pair", [STORY(53.4, 57.0, 0.85), app("P", "P:drone tap upload", 2.2, 1.0, "screen-drone.png")]),
-    (S[13], S[14], "one", [app("P", "P:drone tap upload", 2.2 - (S[13] - S[12]), 1.0, "screen-drone.png")]),
-    (S[14], S[14] + 3.0, "one", [app("D", "D:album", 0.2, 1.0, "screen-album.png")]),
-    (S[14] + 3.0, TOTAL, "one", [app("D", "D:tap book", 2.0, 1.0, "screen-book.png")]),
+    (S[10], S[11], "one", [app("D", "D:ready", 0.0, 1.0, "screen-ready.png", ((0, 0.72, 1.1, 0.5),))]),
+    # he buys it: the price, the photographer's share and the test payment line, then the card form
+    (S[11], S[11] + 1.5, "one", [app("D", "D:tap buy", 0.5, 1.0, "screen-ready.png", ((0, 0.58, 1.0, 0.5), (0.7, 0.74, 1.05, 0.5)))]),
+    (S[11] + 1.5, S[11] + 3.3, "one", [app("D", "D:tap pay", 1.6, 1.0, "screen-ready.png", ((0, 0.29, 1.05, 0.5),))]),
+    (S[11] + 3.3, S[12], "pair", [STORY(48.9, 53.3), app("P", "D:full photo", -0.4, 1.0, "screen-duty.png", ((0, 0.43, 1.08, 0.5),))]),
+    (S[12], S[13], "pair", [STORY(53.4, 57.0, 0.85), app("P", "P:drone tap upload", 1.5, 1.0, "screen-drone.png", ((0, 0.44, 1.0, 0.5), (0.3, 0.52, 1.08, 0.5)))]),
+    (S[13], S[14], "one", [app("P", "P:drone sent", 0.8, 1.0, "screen-drone.png", ((0, 0.60, 1.0, 0.5), (0.8, 0.68, 1.1, 0.5)))]),
+    (S[14], S[14] + 2.6, "one", [app("D", "D:album", -0.6, 1.0, "screen-album.png", ((0, 0.45, 1.0, 0.5), (0.1, 0.52, 1.12, 0.5)))]),
+    (S[14] + 2.6, TOTAL, "one", [app("D", "D:tap book", 5.9, 1.25, "screen-book.png", ((0, 0.42, 1.08, 0.5), (1.4, 0.56, 1.1, 0.5)))]),
 ]
 
-# ---- geometry
-PH, PT = 860, 70
+# ---- geometry: phone screens big enough to read from the back of a hall
+PT, PH = 40, 880
 SW = round(1080 / 1650 * PH)          # story panel width
-AW = round(786 / 1704 * PH)           # phone screen width
-def boxes(layout):
+SRC_W, SRC_H = 1180, 1978             # phone stream (WebKit, iPhone 15 at 3x)
+FULLW = round(SRC_W / SRC_H * PH)     # the whole phone, for context
+ZW_PAIR, ZW_ONE = 780, 1060           # the zoomed part of the phone
+def boxes(layout, srcs):
     if layout == "pair":
-        tot = SW + 80 + AW; x = (W - tot) // 2
-        return [(x, PT, SW, PH), (x + SW + 80, PT, AW, PH)]
-    return None
+        tot = SW + 70 + ZW_PAIR; x = (W - tot) // 2
+        return [(x, PT, SW, PH, "story"), (x + SW + 70, PT, ZW_PAIR, PH, "zoom")]
+    if srcs[0][0] in ("D", "P"):
+        tot = FULLW + 70 + ZW_ONE; x = (W - tot) // 2
+        return [(x, PT, FULLW, PH, "full"), (x + FULLW + 70, PT, ZW_ONE, PH, "zoom")]
+    w = SW if srcs[0][0] == "story" else FULLW
+    return [((W - w) // 2, PT, w, PH, "story" if srcs[0][0] == "story" else "full")]
 
 def rounded(img, r, border=True):
     m = Image.new("L", img.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, img.width - 1, img.height - 1], r, fill=255)
@@ -129,7 +142,27 @@ def extract(kind, src_start, dur, w, h, speed=1.0, crop=None):
     return fs
 
 CACHE = {}
-def panel(src, t_rel, w, h):
+def app_frames(src):
+    who, st, sp = src[0], src[1], src[2]
+    key = f"app_{who}_{st:.2f}_{sp}"
+    d = f"{TMP}/{key}"
+    if not os.path.isdir(d):
+        os.makedirs(d)
+        vid = f"{REC}/{'driver' if who == 'D' else 'photographer'}.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{st:.3f}", "-i", vid, "-t", f"{16.0 * sp:.3f}", "-vf", f"setpts=PTS/{sp},fps={FPS}", "-q:v", "2", f"{d}/%05d.jpg"], check=True)
+    return sorted(glob.glob(f"{d}/*.jpg"))
+
+def ease(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
+
+def zoom_rect(src, t_rel, w, h):
+    foc = src[3]; _, cy, zz, cx = foc[0]
+    for t0, cy1, z1, cx1 in foc[1:]:   # move to the next part over 0.7 s
+        k = ease((t_rel - t0) / 0.7); cy, zz, cx = cy + (cy1 - cy) * k, zz + (z1 - zz) * k, cx + (cx1 - cx) * k
+    cw = SRC_W / zz; ch = cw * h / w
+    x0 = min(max(0, cx * SRC_W - cw / 2), SRC_W - cw); y0 = min(max(0, cy * SRC_H - ch / 2), SRC_H - ch)
+    return (x0, y0, x0 + cw, y0 + ch)
+
+def panel(src, t_rel, w, h, mode):
     kind = src[0]
     if kind == "still":
         k = (src[1], w, h)
@@ -141,9 +174,14 @@ def panel(src, t_rel, w, h):
     if kind == "story":
         fs = extract(kind, src[1], src[3] - src[1], w, h, 1.0, "1080:1650:0:0")
         i = min(len(fs) - 1, int(t_rel * src[2] * FPS)); return Image.open(fs[i]).convert("RGB")
-    fs = extract(kind, src[1], 14.0, w, h, src[2] if len(src) > 2 else 1.0, None)
-    i = min(len(fs) - 1, int(t_rel * FPS))
-    return Image.open(fs[i]).convert("RGB")
+    fs = app_frames(src)
+    im = Image.open(fs[min(len(fs) - 1, int(t_rel * FPS))]).convert("RGB")
+    if mode == "full":
+        out = im.resize((w, h), Image.LANCZOS)
+        r = zoom_rect(src, t_rel, ZW_ONE, PH); s = w / SRC_W   # where the zoom is, outlined on the whole phone
+        ImageDraw.Draw(out).rounded_rectangle([r[0] * s, r[1] * s, r[2] * s, r[3] * s], 10, outline=(160, 98, 26), width=4)
+        return out
+    return im.crop(tuple(round(v) for v in zoom_rect(src, t_rel, w, h))).resize((w, h), Image.LANCZOS)
 
 def caption_img(text):
     f = font(42, 600)
@@ -152,7 +190,7 @@ def caption_img(text):
     im = Image.new("RGBA", (int(w) + 8, 60), (0, 0, 0, 0)); ImageDraw.Draw(im).text((4, 4), text, font=f, fill=CHAR + (255,))
     return im
 CAPIMG = {}
-LABEL = font(22, 600); SMALL = font(26, 500)
+LABEL = font(22, 600); SMALL = font(26, 500); NOTE = font(32, 600)
 
 def ai_label(img):
     d = ImageDraw.Draw(img); txt = "AI-generated scene"; tw = d.textlength(txt, font=LABEL)
@@ -182,17 +220,20 @@ def frame(t):
         if layout == "ba":
             fr = ba_frame(srcs[0][1], srcs[0][2], rel).copy()
         else:
-            bx = boxes(layout) or [((W - (SW if srcs[0][0] == "story" else AW)) // 2, PT, SW if srcs[0][0] == "story" else AW, PH)]
-            for src, (x, y, w, h) in zip(srcs, bx):
-                p = panel(src, rel, w, h)
-                p = rounded(p, 28 if src[0] == "story" else 40)
+            bx = boxes(layout, srcs)
+            for (x, y, w, h, mode) in bx:
+                src = srcs[0] if (mode == "story" or layout != "pair" or len(srcs) == 1) else srcs[1]
+                if layout == "pair" and mode == "zoom": src = srcs[1]
+                if layout == "pair" and mode == "story": src = srcs[0]
+                p = panel(src, rel, w, h, mode)
+                p = rounded(p, 28 if src[0] == "story" else (44 if mode == "full" else 30))
                 if src[0] == "story": p = ai_label(p)
                 fr.paste(p, (x, y), p)
-            if WAIT and s0 == S[8]:  # the cut wait, shown as it really was
-                d = ImageDraw.Draw(fr)
-                x0 = bx[0][0] + bx[0][2] + 48
-                for k, line in enumerate(["Wait cut here.", f"The photos were ready", f"{WAIT} seconds after upload."]):
-                    d.text((x0, PT + PH // 2 - 50 + k * 38), line, font=SMALL, fill=STONE)
+            if WAIT and s0 in (S[8], S[10]):  # the cut wait, shown as it really was
+                x, y, w, h, _ = bx[-1]; txt = f"Wait cut here: ready {WAIT} seconds after upload"
+                pill = Image.new("RGBA", (int(NOTE.getlength(txt)) + 56, 66), (0, 0, 0, 0)); d = ImageDraw.Draw(pill)
+                d.rounded_rectangle([0, 0, pill.width - 1, 65], 16, fill=CHAR + (235,)); d.text((28, 13), txt, font=NOTE, fill=(255, 255, 255, 255))
+                fr.paste(pill, (x + (w - pill.width) // 2, y + h - 86), pill)
         break
     for c0, c1, text in CAPS:
         if c0 <= t < c1:

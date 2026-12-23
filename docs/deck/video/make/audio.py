@@ -4,7 +4,7 @@ import json, os, subprocess, sys
 tl = json.load(open(sys.argv[1])); taps = [float(x) for x in sys.argv[2].split(",") if x]; shut = [float(x) for x in sys.argv[3].split(",") if x]; OUT = sys.argv[4]
 VO = os.environ.get("VOICE", "voiceover-closing.mp3")  # our recorded voice-over
 SEGS = [(0.65, 3.95), (4.60, 7.10), (7.75, 10.75), (12.50, 16.50), (16.80, 18.10), (19.05, 24.55), (26.75, 27.95), (28.40, 30.05),
-        (34.70, 36.05), (36.55, 41.70), (42.30, 45.10), (45.90, 50.85), (53.70, 56.65), (56.90, 60.85), (61.35, 67.30)]
+        (34.70, 36.05), (36.55, 41.70), (43.76, 45.10), (45.90, 50.85), (53.70, 56.65), (56.90, 60.85), (61.35, 67.30)]
 T = tl["TOTAL"]; S = tl["S"]
 # sounds made here: a soft tap and a camera shutter
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "aevalsrc='0.5*sin(2*PI*1800*t)*exp(-t*90)':s=48000:d=0.08", "tap.wav"], check=True)
