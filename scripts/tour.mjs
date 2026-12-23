@@ -1,6 +1,6 @@
 // Full tour of the live app in WebKit at iPhone 15 size (393 x 852, 3x), ?t=internal, made-up plate and example.com emails.
 // Every main screen is saved as a full iPhone screen. Usage: node tour.mjs <outdir>
-import { webkit, devices } from "playwright";
+import { webkit, chromium, devices } from "playwright";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "/tmp/ms_tour";
 const REPO = process.env.REPO_DIR || new URL("..", import.meta.url).pathname;
@@ -13,7 +13,7 @@ const rx = (s) => { const k = LANG === "ar" ? (AR[s] ? s : Object.keys(AR).find(
   return new RegExp(esc(t).replace(/\\\{[a-z]+\\\}/gi, ".*")); };
 const IMG = REPO + "docs/demo-assets/";
 mkdirSync(OUT, { recursive: true });
-const b = await webkit.launch();
+const b = await (process.env.ENGINE === "chromium" ? chromium : webkit).launch();  // chromium on Linux runners: Stripe never loads in WebKit there
 const dark = process.env.DARK === "1";
 const DEV = devices[process.env.DEVICE || "iPhone 15"];
 const mk = async () => { const c = await b.newContext({ ...DEV, ...(process.env.FULL ? { viewport: DEV.viewport } : {}), colorScheme: dark ? "dark" : "light" });
