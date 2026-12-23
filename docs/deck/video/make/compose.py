@@ -1,5 +1,5 @@
 # Slide 4 video: 1920x1080, white like slides 3 and 5, our recorded voice-over, captions in the deck's Archivo,
-# AI-made story scenes labelled, app screens from real runs on the live site (scripts/record-demo-webkit.mjs), real wait shown where cut.
+# AI-made story scenes labelled, app screens from real runs on the live site (rec.mjs), real wait shown where cut.
 # Usage: python3 compose.py <recdir or ''> <out.mp4> [preview]
 import json, os, subprocess, sys, math, glob, shutil
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -76,7 +76,10 @@ if MARKS:
 DRONE = f"{REC}/drone.mp4"   # the drone scene: one upload of 4 different photos (scripts/record-drone-webkit.mjs)
 if os.path.exists(DRONE):
     dm = json.load(open(f"{REC}/drone-marks.json"))["marks"]; MARKS += dm; FIRST["N"] = json.load(open(f"{REC}/first.json"))[0]["t"]
-VIDEO = {"D": f"{REC}/driver.mp4", "P": f"{REC}/photographer.mp4", "N": DRONE}
+BOOK = f"{REC}/book.mp4"   # the last screen: a driver books his next climb (scripts/record-book-webkit.mjs)
+if os.path.exists(BOOK):
+    bm = json.load(open(f"{REC}/book-marks.json")); MARKS += bm["marks"]; FIRST["B"] = bm["first"]
+VIDEO = {"B": BOOK, "D": f"{REC}/driver.mp4", "P": f"{REC}/photographer.mp4", "N": DRONE}
 def find(key):  # "D:tap request" -> that beat's time in the driver's video
     who, beat = key.split(":", 1)
     return next((m["epoch"] - FIRST[who] for m in MARKS if m["who"] == who and m["beat"].startswith(beat)), None)
@@ -93,23 +96,23 @@ SHOTS = [
     (0, S[1], "one", [STORY(0.0, 4.0, 0.95)]),
     (S[1], S[3], "one", [STORY(4.05, 11.45)]),
     # he asks: car colour and model, the button, then "waiting for a photographer"
-    (S[3], S[3] + 4.3, "pair", [STORY(9.0, 11.45, 0.42), app("D", "D:tap request", 3.9, 1.0, "screen-request.png", ((0, 0.62, 1.05, 0.5), (0.8, 0.70, 1.1, 0.5)))]),
-    (S[3] + 4.3, S[5], "pair", [STORY(9.0 + 4.3 * 0.42, 11.45, 0.42), app("D", "D:waiting", -0.1, 1.0, "screen-request.png", ((0, 0.42, 1.0, 0.5), (0.2, 0.36, 1.08, 0.5)))]),
+    (S[3], S[3] + 4.3, "pair", [STORY(9.0, 11.45, 0.42), app("D", "D:tap request", 3.9, 1.0, "screen-request.png", ((0, 0.60, 1.0, 0.5), (0.8, 0.63, 1.0, 0.5)))]),
+    (S[3] + 4.3, S[5], "pair", [STORY(9.0 + 4.3 * 0.42, 11.45, 0.42), app("D", "D:waiting", -0.1, 1.0, "screen-request.png", ((0, 0.337, 1.0, 0.5),))]),
     # the request comes in, accept, the plate
-    (S[5], S[6], "pair", [STORY(18.15, 20.85, 0.5), app("P", "P:request in", 0.5, 1.4, "screen-duty.png", ((0, 0.42, 1.1, 0.5), (3.0, 0.52, 1.1, 0.5), (3.9, 0.55, 1.85, 0.75)))]),
-    (S[6], S[8], "pair", [STORY(25.85, 29.9), app("P", "P:photos picked", 0.2, 2.0, "screen-plate.png", ((0, 0.60, 1.1, 0.5),))]),
-    (S[8], S[9], "one", [app("D", "D:removing other", -2.6, 1.0, "screen-ready.png", ((0, 0.50, 1.0, 0.5), (0.1, 0.565, 1.1, 0.5)))]),
+    (S[5], S[6], "pair", [STORY(18.15, 20.85, 0.5), app("P", "P:request in", 0.5, 1.4, "screen-duty.png", ((0, 0.40, 1.0, 0.5), (2.6, 0.48, 1.0, 0.5), (3.7, 0.56, 1.3, 0.385)))]),
+    (S[6], S[8], "pair", [STORY(25.85, 29.9), app("P", "P:photos picked", 0.2, 2.0, "screen-plate.png", ((0, 0.50, 1.0, 0.5),))]),
+    (S[8], S[9], "one", [app("D", "D:removing other", -2.6, 1.0, "screen-ready.png", ((0, 0.60, 1.05, 0.5),))]),
     (S[9], S[10], "ba", [("ba", os.environ.get("BEFORE", "../../../demo-assets/two-cars-madeup.jpg"), f"{REC}/after.jpg" if REC else DECK + "after.jpg")]),
-    (S[10], S[11], "one", [app("D", "D:ready", 0.0, 1.0, "screen-ready.png", ((0, 0.72, 1.1, 0.5),))]),
+    (S[10], S[11], "one", [app("D", "D:ready", 0.0, 1.0, "screen-ready.png", ((0, 0.655, 1.05, 0.5),))]),
     # he buys it: the price, the photographer's share and the test payment line, then the card form
-    (S[11], S[11] + 1.5, "one", [app("D", "D:tap buy", 0.5, 1.0, "screen-ready.png", ((0, 0.58, 1.0, 0.5), (0.7, 0.74, 1.05, 0.5)))]),
-    (S[11] + 1.5, S[11] + 3.3, "one", [app("D", "D:tap pay", 1.6, 1.0, "screen-ready.png", ((0, 0.29, 1.05, 0.5),))]),
-    (S[11] + 3.3, S[12], "pair", [STORY(48.9, 53.3), app("P", "D:full photo", -0.4, 1.0, "screen-duty.png", ((0, 0.43, 1.08, 0.5),))]),
-    (S[12], S[13], "pair", [STORY(53.4, 57.0, 0.85), app("N", "N:drone tap upload", 0.75, 2.3, "screen-drone.png", ((0, 0.66, 1.0, 0.5), (0.55, 0.60, 1.05, 0.5)))]),
+    (S[11], S[11] + 1.5, "one", [app("D", "D:tap buy", 0.5, 1.0, "screen-ready.png", ((0, 0.50, 1.0, 0.5), (0.5, 0.64, 1.0, 0.5)))]),
+    (S[11] + 1.5, S[11] + 3.3, "one", [app("D", "D:tap pay", 1.6, 1.0, "screen-ready.png", ((0, 0.245, 1.0, 0.5),))]),
+    (S[11] + 3.3, S[12], "pair", [STORY(48.9, 53.3), app("P", "D:full photo", -0.4, 1.0, "screen-duty.png", ((0, 0.337, 1.0, 0.5),))]),
+    (S[12], S[13], "pair", [STORY(53.4, 57.0, 0.85), app("N", "N:drone tap upload", 0.75, 2.3, "screen-drone.png", ((0, 0.52, 1.0, 0.5),))]),
     (S[13], S[13] + 1.55, "one", [app("N", "N:drone tap upload", 0.75 - (S[13] - S[12]) * 2.3, 2.15, "screen-drone.png", ((0, 0.58, 1.0, 0.5),))]),
     (S[13] + 1.55, S[14], "one", [app("N", "N:drone sent", -0.12, 0.25, "screen-drone.png", ((0, 0.455, 1.0, 0.5),))]),
-    (S[14], S[14] + 2.6, "one", [app("D", "D:album", -0.6, 1.0, "screen-album.png", ((0, 0.45, 1.0, 0.5), (0.1, 0.52, 1.12, 0.5)))]),
-    (S[14] + 2.6, TOTAL, "one", [app("D", "D:tap book", 5.9, 1.25, "screen-book.png", ((0, 0.42, 1.08, 0.5), (1.4, 0.56, 1.1, 0.5)))]),
+    (S[14], S[14] + 2.6, "one", [app("D", "D:album", -0.6, 1.0, "screen-album.png", ((0, 0.48, 1.0, 0.5),))]),
+    (S[14] + 2.6, TOTAL, "one", [app("B", "B:tap day", 0.5, 1.1, "screen-book.png", ((0, 0.40, 1.0, 0.5), (1.4, 0.52, 1.0, 0.5), (2.3, 0.60, 1.0, 0.5)))]),
 ]
 
 # ---- geometry: phone screens big enough to read from the back of a hall
@@ -122,7 +125,7 @@ def boxes(layout, srcs):
     if layout == "pair":
         tot = SW + 70 + ZW_PAIR; x = (W - tot) // 2
         return [(x, PT, SW, PH, "story"), (x + SW + 70, PT, ZW_PAIR, PH, "zoom")]
-    if srcs[0][0] in ("D", "P", "N"):
+    if srcs[0][0] in ("D", "P", "N", "B"):
         tot = FULLW + 70 + ZW_ONE; x = (W - tot) // 2
         return [(x, PT, FULLW, PH, "full"), (x + FULLW + 70, PT, ZW_ONE, PH, "zoom")]
     w = SW if srcs[0][0] == "story" else FULLW
@@ -236,6 +239,7 @@ def frame(t):
                 fr.paste(p, (x, y), p)
             if WAIT and s0 in (S[8], S[10]):  # the cut wait, shown as it really was
                 x, y, w, h, _ = bx[-1]; txt = f"Wait cut here: ready {WAIT} seconds after upload"
+                ImageDraw.Draw(fr).rounded_rectangle([x + 3, y + h - 112, x + w - 4, y + h - 3], 27, fill=WHITE, corners=(False, False, True, True))  # nothing shows behind the note
                 pill = Image.new("RGBA", (int(NOTE.getlength(txt)) + 56, 66), (0, 0, 0, 0)); d = ImageDraw.Draw(pill)
                 d.rounded_rectangle([0, 0, pill.width - 1, 65], 16, fill=CHAR + (235,)); d.text((28, 13), txt, font=NOTE, fill=(255, 255, 255, 255))
                 fr.paste(pill, (x + (w - pill.width) // 2, y + h - 86), pill)
@@ -271,7 +275,7 @@ p.stdin.close(); p.wait()
 TAPS = []  # every recorded tap that is on screen, at its time in this video
 for s0, s1, layout, srcs in SHOTS:
     for src in srcs:
-        if src[0] in ("D", "P", "N"):
+        if src[0] in ("D", "P", "N", "B"):
             sp = src[2] if len(src) > 2 else 1.0
             for m in MARKS:
                 if "tap" in m["beat"]:
