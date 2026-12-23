@@ -3,9 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useT } from "@/lib/i18n";
 import LanguagePicker from "@/components/LanguagePicker";
-import AppearancePicker from "@/components/AppearancePicker";
 
-// The first screen: one photo, one sentence, two ways in. Everything else is small text at the bottom.
+// The first screen: one photo, one sentence, two ways in. How it works and the language are small text at the bottom.
 export default function Home() {
   const t = useT();
   return (
@@ -36,15 +35,6 @@ export default function Home() {
             <Link href="/demo" className="home-link">
               {t("How it works")}
             </Link>
-            <Link href="/privacy" className="home-link">
-              {t("Privacy")}
-            </Link>
-            <Link href="/problem" className="home-link">
-              {t("Report a problem")}
-            </Link>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <AppearancePicker />
             <LanguagePicker />
           </div>
         </nav>

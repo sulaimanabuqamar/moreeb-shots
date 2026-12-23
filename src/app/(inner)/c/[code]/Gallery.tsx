@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { makeClimbCard } from "@/lib/card";
 import { PHOTOGRAPHER_SHARE, normalizeCode } from "@/lib/codes";
 import { track, uid } from "@/lib/beta";
 import ShareSheet from "@/components/ShareSheet";
-import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
+import AlbumSwitch from "@/components/AlbumSwitch";
+import FeedbackSheet, { canAsk } from "@/components/FeedbackSheet";
 import PaySheet from "@/components/PaySheet";
-import { Page, Row, Section, Sheet } from "@/components/ios";
+import { Icons, Page, Row, Section, Sheet } from "@/components/ios";
 import { heldNote } from "@/lib/readiness";
 import { useT } from "@/lib/i18n";
 
@@ -33,12 +34,19 @@ export default function Gallery({ code: raw }: { code: string }) {
   const [revealing, setRevealing] = useState<{ id: string; part: PartName } | null>(null);
   const [revealMsg, setRevealMsg] = useState("");
   const [version, setVersion] = useState(0);
+  // The one question about the app: after a download, or a while after the bought photo has been on the screen.
   const [askFeedback, setAskFeedback] = useState(false);
+  const askTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const justBought = useRef<string | null>(null);
+  const askSoon = useCallback((ms: number) => {
+    if (askTimer.current) clearTimeout(askTimer.current);
+    askTimer.current = setTimeout(() => canAsk() && setAskFeedback(true), ms);
+  }, []);
+  useEffect(() => () => void (askTimer.current && clearTimeout(askTimer.current)), []);
   // Stripe test checkout, when its test keys are set on the server; otherwise the old demo purchase.
   const [pay, setPay] = useState<{ enabled: boolean; pk: string | null } | null>(null);
   // The album (bought photos kept across visits, once the driver agrees) and the share-link message.
   const [album, setAlbum] = useState<{ consent: boolean } | null>(null);
-  const [albumBusy, setAlbumBusy] = useState(false);
   const [sharing, setSharing] = useState<{ code: string; id: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -48,7 +56,6 @@ export default function Gallery({ code: raw }: { code: string }) {
     setG(j);
     const shown = j.photos?.length ?? 0;
     track("gallery_loaded", { code, exists: j.exists, photos: shown, sold: j.photos?.filter((p) => p.sold).length ?? 0, waiting: j.waiting ?? 0 });
-    if (shown > 0 && firstAsk("driver")) setTimeout(() => setAskFeedback(true), 6000);
   }, [code]);
 
   // While photos are being prepared (or none have arrived yet), check again every 30 s.
@@ -81,24 +88,6 @@ export default function Gallery({ code: raw }: { code: string }) {
       .then((j) => setAlbum({ consent: !!j?.consent }))
       .catch(() => setAlbum({ consent: false }));
   }, []);
-
-  async function keepAlbum() {
-    setAlbumBusy(true);
-    let codes: string[] = [];
-    try {
-      codes = JSON.parse(localStorage.getItem("ms_codes") || "[]");
-    } catch {}
-    const r = await fetch("/api/album", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "consent", uid: uid(), codes: [code, ...codes] }),
-    }).catch(() => null);
-    setAlbumBusy(false);
-    if (r?.ok) {
-      setAlbum({ consent: true });
-      track("album_consent", { code, checked: true });
-    } else setError("Couldn't start your album. Please try again.");
-  }
 
   function share(p: P) {
     setSharing({ code: code, id: p.id });
@@ -148,6 +137,7 @@ export default function Gallery({ code: raw }: { code: string }) {
     }).catch(() => null);
     if (!r?.ok) track("buy_failed", { code, photo: buying.id, status: r?.status ?? 0, demo: true });
     setBusy(false);
+    if (r?.ok) justBought.current = buying.id;
     setBuying(null);
     await load();
   }
@@ -214,6 +204,7 @@ export default function Gallery({ code: raw }: { code: string }) {
 
       {photos.length === 0 ? (
         <Section
+          plain
           footer={
             g.waiting
               ? `Your ${g.waiting === 1 ? "photo is" : `${g.waiting} photos are`} being prepared. This usually takes under a minute, and this page updates by itself.`
@@ -222,7 +213,9 @@ export default function Gallery({ code: raw }: { code: string }) {
                 : `No photos yet. They usually show here under a minute after the upload.`
           }
         >
-          <Row label="Check again" tone="tinted" onClick={load} />
+          <button type="button" className="btn-outline" onClick={load}>
+            {t("Check again")}
+          </button>
         </Section>
       ) : (
         <>
@@ -232,14 +225,15 @@ export default function Gallery({ code: raw }: { code: string }) {
               {t(`${g.waiting} more ${g.waiting === 1 ? "photo is" : "photos are"} being prepared. This usually takes under a minute.`)}
             </p>
           )}
-          {photos.map((p) => (
-            <section key={p.id} className="mt-5 mb-10">
+          {photos.map((p, k) => (
+            <section key={p.id} className={`${k ? "mt-9" : "mt-5"} mb-3.5`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src(p, p.sold ? "full" : "preview")}
                 alt={t("Your car on the dune")}
                 className={`ios-bleed min-h-40 ${revealing?.id === p.id ? "cursor-crosshair outline-2 outline-char" : ""}`}
                 onClick={(e) => tapPhoto(p, e)}
+                onLoad={() => p.sold && justBought.current === p.id && ((justBought.current = null), askSoon(12000))}
               />
               {revealing?.id === p.id && (
                 <Row label={revealing.part === "face" ? "Tap your own face on the photo." : "Tap your own number plate on the photo."} trailing={<button className="ios-plain bold" onClick={() => setRevealing(null)}>{t("Cancel")}</button>} />
@@ -247,29 +241,34 @@ export default function Gallery({ code: raw }: { code: string }) {
               {revealMsg && revealing?.id === p.id && <Row label={<span className="text-alert">{t(revealMsg)}</span>} />}
               {p.sold ? (
                 <>
-                  <a href={`${src(p, "full")}&dl=1`} className="ios-btn mt-5" onClick={() => track("photo_downloaded", { code, photo: p.id })}>
+                  <a href={`${src(p, "full")}&dl=1`} className="ios-btn mt-5" onClick={() => (track("photo_downloaded", { code, photo: p.id }), askSoon(3000))}>
                     {t("Download photo")}
                   </a>
-                  <div className="mt-1.5">
-                    <Row label="Share a link" tone="tinted" onClick={() => share(p)} />
-                    <Row label={cardBusy === p.id ? "Making your card…" : "Make my climb card"} tone="tinted" disabled={!!cardBusy} onClick={() => climbCard(p)} />
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <button type="button" className="btn-outline half" onClick={() => share(p)}>
+                      {Icons.share}
+                      {t("Share")}
+                    </button>
+                    <button type="button" className="btn-outline half" disabled={!!cardBusy} onClick={() => climbCard(p)}>
+                      {Icons.card}
+                      {cardBusy === p.id ? t("Making it…") : t("Climb card")}
+                    </button>
                     {(["face", "plate"] as PartName[])
                       .filter((part) => p.canShow?.[part])
-                      .map((part) =>
-                        p.shown?.[part] ? (
-                          <Row key={part} label={part === "face" ? "Blur my face again" : "Blur my plate again"} tone="tinted" onClick={() => reveal(p, part, false)} />
-                        ) : (
-                          <Row
-                            key={part}
-                            label={part === "face" ? "Show my face" : "Show my plate"}
-                            tone="tinted"
-                            onClick={() => {
-                              setRevealMsg("");
-                              setRevealing({ id: p.id, part });
-                            }}
-                          />
-                        ),
-                      )}
+                      .map((part) => (
+                        <button
+                          key={part}
+                          type="button"
+                          className="btn-outline half"
+                          onClick={() => {
+                            if (p.shown?.[part]) return void reveal(p, part, false);
+                            setRevealMsg("");
+                            setRevealing({ id: p.id, part });
+                          }}
+                        >
+                          {t(p.shown?.[part] ? (part === "face" ? "Blur my face again" : "Blur my plate again") : part === "face" ? "Show my face" : "Show my plate")}
+                        </button>
+                      ))}
                   </div>
                 </>
               ) : (
@@ -292,18 +291,8 @@ export default function Gallery({ code: raw }: { code: string }) {
       )}
 
       {photos.some((p) => p.sold) && album && (
-        <Section
-          footer={
-            album.consent
-              ? "Every photo you buy stays in your album, with the date of each climb."
-              : "Your bought photos together, with the date of each climb. Remove them any time."
-          }
-        >
-          {album.consent ? (
-            <Row label="In your album" detail="Open" href="/album" />
-          ) : (
-            <Row label={albumBusy ? "Saving" : "Keep my photos in an album"} tone="tinted" disabled={albumBusy} onClick={keepAlbum} />
-          )}
+        <Section className="!mt-0">
+          <AlbumSwitch code={code} from="gallery" on={album.consent} onChange={(v) => setAlbum({ consent: v })} />
           <Row label="Book your next climb" href="/book" onClick={() => track("book_opened", { from: "gallery" })} />
         </Section>
       )}
@@ -319,6 +308,7 @@ export default function Gallery({ code: raw }: { code: string }) {
           onClose={() => (track("buy_cancelled", { code, photo: buying.id, test: true }), setBuying(null))}
           onPaid={async (inAlbum) => {
             if (inAlbum) track("album_added", { code, photo: buying.id });
+            justBought.current = buying.id;
             setBuying(null);
             setVersion((v) => v + 1);
             await load();
@@ -338,7 +328,7 @@ export default function Gallery({ code: raw }: { code: string }) {
       )}
 
       {sharing && <ShareSheet code={sharing.code} id={sharing.id} onClose={() => setSharing(null)} />}
-      {askFeedback && <FeedbackSheet title="How were your photos?" onClose={() => setAskFeedback(false)} />}
+      {askFeedback && !sharing && !card && !buying && <FeedbackSheet title="How were your photos?" onClose={() => setAskFeedback(false)} />}
 
       {card && (
         <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-bg p-6 pb-[max(24px,env(safe-area-inset-bottom))]">

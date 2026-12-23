@@ -4,6 +4,7 @@
 // Usage (Mac): node scripts/record-demo-webkit.mjs <outdir>
 import { webkit, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { typePlate } from "./plate-fields.mjs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "/tmp/ms_recw";
 const REPO = process.env.REPO_DIR || decodeURIComponent(new URL("..", import.meta.url).pathname);
 const IMG = REPO + "docs/demo-assets/";
@@ -36,7 +37,7 @@ const mark = (who, beat) => { const t = ((Date.now() - tD) / 1000).toFixed(2); m
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: t }).first();
 const tap = async (p, l) => { await l.scrollIntoViewIfNeeded(); await sleep(500); await l.click(); };
 async function noFeedback(p) {  // the "How were your photos?" sheet: answer "Not now" so it doesn't cover the next step
-  const s = p.getByText(/How were your photos|How was uploading/); try { await s.first().waitFor({ timeout: 9000 }); await sleep(900); await btn(p, "Not now").click(); await sleep(700); } catch {}
+  const s = p.getByText(/How were your photos|How was uploading/).filter({ visible: true }); try { await s.first().waitFor({ timeout: 9000 }); await sleep(900); await btn(p, "Not now").click(); await sleep(700); } catch {}
 }
 async function signup(p, path, name, email) {
   await p.goto(BASE + path + "?t=internal", { waitUntil: "networkidle" });
@@ -48,30 +49,30 @@ try {
   await signup(P, "/photographer/new", "Demo Photographer", "demo.photographer@example.com");
   await btn(P, "Continue").click(); await btn(P, "Get a photographer code").click();
   await btn(P, "Start shooting").waitFor({ timeout: 60000 }); await btn(P, "Start shooting").click();
-  await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]").first().click(); await P.getByText("You are on duty").waitFor();
+  await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]:visible").first().click(); await P.getByText("You are on duty").filter({ visible: true }).waitFor();
   mark("P", "on duty");
 
   await D.goto(BASE + "/?t=internal", { waitUntil: "networkidle" }); mark("D", "home"); await sleep(1500);
   await signup(D, "/driver/new", "Demo Driver", "demo.driver@example.com");
   await btn(D, "Continue").click();
-  await D.fill("#plate", "DUBAI G 47213");
-  await D.locator("input[type=checkbox]").last().check();
+  await typePlate(D, "DUBAI G 47213");
+  await D.locator("input[type=checkbox]:visible").last().check();
   await btn(D, "Get my code").click(); await D.locator("#colour").waitFor();
-  code = (await D.locator("main").innerText()).match(/MS-[A-Z0-9]{4}/)[0]; mark("D", "code " + code);
+  code = (await D.locator("main:visible").innerText()).match(/MS-[A-Z0-9]{4}/)[0]; mark("D", "code " + code);
   await sleep(1200);
   await D.locator("#colour").pressSequentially("White", { delay: 110 }); await D.locator("#model").pressSequentially("Land Cruiser", { delay: 110 });
   await sleep(800); mark("D", "tap request");
-  await tap(D, btn(D, "Request a photographer")); await D.getByText("Waiting for a photographer").waitFor(); mark("D", "waiting");
+  await tap(D, btn(D, "Request a photographer")); await D.getByText("Waiting for a photographer").filter({ visible: true }).waitFor(); mark("D", "waiting");
 
-  await P.getByText("White Land Cruiser").first().waitFor({ timeout: 30000 }); mark("P", "request in");
+  await P.getByText("White Land Cruiser").filter({ visible: true }).first().waitFor({ timeout: 30000 }); mark("P", "request in");
   await sleep(1800); mark("P", "tap accept");
-  await tap(P, P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first());
-  await P.getByText("DUBAI G 47213").first().waitFor(); mark("P", "accepted, plate shown");
-  await D.getByText("accepted").first().waitFor({ timeout: 20000 }); mark("D", "accepted");
+  await tap(P, P.locator("div:visible, li:visible").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first());
+  await P.getByText("DUBAI G 47213").filter({ visible: true }).first().waitFor(); mark("P", "accepted, plate shown");
+  await D.getByText("accepted").filter({ visible: true }).first().waitFor({ timeout: 20000 }); mark("D", "accepted");
   await sleep(2200);
   await tap(P, btn(P, "Start shooting")); await sleep(1500);
-  await tap(P, P.locator("div, li").filter({ hasText: code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first());
-  await P.locator("input[type=file]").setInputFiles([IMG + "two-cars-madeup.jpg"]);
+  await tap(P, P.locator("div:visible, li:visible").filter({ hasText: code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first());
+  await P.locator("main:visible input[type=file]").setInputFiles([IMG + "two-cars-madeup.jpg"]);
   await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
   mark("P", "photos picked"); await sleep(1800);
   mark("P", "tap upload");
@@ -81,17 +82,16 @@ try {
   await sleep(1500);
   await noFeedback(P);
   await btn(P, "Mark as done").click().catch(() => {});
-  await D.getByText("Removing other cars").first().waitFor({ timeout: 60000 }).catch(() => {});
+  await D.getByText("Removing other cars").filter({ visible: true }).first().waitFor({ timeout: 60000 }).catch(() => {});
   mark("D", "removing other cars");
   await D.locator("a").filter({ hasText: "See your photos" }).waitFor({ timeout: 15 * 60 * 1000 });
   mark("D", "ready " + Math.round((Date.now() - up) / 1000) + " s after upload");
   await sleep(1800);
   await tap(D, D.locator("a").filter({ hasText: "See your photos" }));
-  await D.locator('img[alt="Your car on the dune"]').first().waitFor(); await sleep(800); mark("D", "gallery");
-  await noFeedback(D);
+  await D.locator('img[alt="Your car on the dune"]:visible').first().waitFor(); await sleep(800); mark("D", "gallery");
   await sleep(900); mark("D", "tap buy");
   await tap(D, btn(D, "Buy this photo"));
-  await D.getByText("Test payment, no money moves.", { exact: true }).waitFor(); mark("D", "pay sheet");
+  await D.getByText("Test payment, no money moves.", { exact: true }).filter({ visible: true }).waitFor(); mark("D", "pay sheet");
   const f = D.frameLocator('iframe[title*="Secure payment input"]').first();
   await f.locator('input[name="number"]').waitFor({ timeout: 45000 }); mark("D", "card form shown");
   await sleep(2500);
@@ -99,7 +99,7 @@ try {
   if (await f.locator('input[name="postalCode"]').count()) await f.locator('input[name="postalCode"]').fill("12345");
   await sleep(900); mark("D", "tap pay");
   await tap(D, btn(D, "Pay AED"));
-  await D.getByText("Download photo").first().waitFor({ timeout: 60000 }); await sleep(900); mark("D", "bought");
+  await D.getByText("Download photo").filter({ visible: true }).first().waitFor({ timeout: 60000 }); await sleep(900); mark("D", "bought");
   const full = await D.evaluate(async (c) => {  // the bought photo, as the driver gets it, for the before-and-after
     const g = await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json();
     const id = g.photos.find((p) => p.sold)?.id || g.photos[0].id;
@@ -108,21 +108,21 @@ try {
   }, code);
   if (full.status === 200) writeFileSync(`${OUT}/after.jpg`, Buffer.from(full.b64, "base64")); mark("D", "full photo " + full.status);
   await sleep(2500);
-  await tap(D, btn(D, "Keep my photos in an album")); await D.getByText("In your album").first().waitFor({ timeout: 30000 });
-  await D.goto(BASE + "/album", { waitUntil: "networkidle" }); await D.getByText("Climb on").first().waitFor();
+  await tap(D, D.locator("[role=switch]:visible").first()); await D.locator("[role=switch][aria-checked=true]:visible").first().waitFor({ timeout: 30000 });
+  await D.goto(BASE + "/album", { waitUntil: "networkidle" }); await D.getByText("Climb on").filter({ visible: true }).first().waitFor();
   await D.waitForFunction(() => [...document.images].every((i) => i.complete)); mark("D", "album");
   await sleep(3000);
-  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await D.locator("button[aria-pressed]").first().waitFor(); mark("D", "book");
-  await sleep(1200); await tap(D, D.locator("button[aria-pressed]").first()); await sleep(800);
+  await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await D.locator("button[aria-pressed]:visible").first().waitFor(); mark("D", "book");
+  await sleep(1200); await tap(D, D.locator("button[aria-pressed]:visible").first()); await sleep(800);
   await btn(D, "Sunset").click().catch(() => {}); await sleep(700);
   for (const [id, v] of [["#b-colour", "White"], ["#b-model", "Land Cruiser"]]) { const x = D.locator(id); if (await x.count() && !(await x.inputValue())) await x.pressSequentially(v, { delay: 80 }); }
   await sleep(900); mark("D", "tap book");
-  await tap(D, btn(D, "Book ")); await D.getByText("Waiting for a photographer").first().waitFor({ timeout: 30000 }); mark("D", "booked");
+  await tap(D, btn(D, "Book ")); await D.getByText("Waiting for a photographer").filter({ visible: true }).first().waitFor({ timeout: 30000 }); mark("D", "booked");
   await sleep(2500);
-  await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText("You are on duty").first().waitFor(); mark("P", "duty page");
+  await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText("You are on duty").filter({ visible: true }).first().waitFor(); mark("P", "duty page");
   await sleep(1000);
   const drone = btn(P, "Upload drone shots"); if (await drone.count()) { await tap(P, drone); await sleep(1500); mark("P", "drone screen"); }
-  await P.locator("input[type=file]").setInputFiles([IMG + "two-cars-madeup.jpg"]);
+  await P.locator("main:visible input[type=file]").setInputFiles([IMG + "two-cars-madeup.jpg"]);
   await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
   await sleep(1400); mark("P", "drone tap upload"); await tap(P, P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first());
   await P.waitForFunction(() => /uploaded|sent/i.test(document.body.innerText), null, { timeout: 120000 }).catch(() => {}); mark("P", "drone sent");

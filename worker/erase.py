@@ -357,7 +357,8 @@ def ocr_net():
 def plate_parts(plate):
     """'DUBAI A 47213' -> ('A', '47213'): the code and the digits, the parts printed large on a UAE plate."""
     t = re.sub(r"[^A-Z0-9 ]", " ", str(plate or "").upper())
-    words = [w for w in t.split() if w not in {"DUBAI", "ABU", "DHABI", "AD", "SHARJAH", "AJMAN", "UAQ", "RAK", "FUJAIRAH", "UAE", "DXB", "SHJ"}]
+    words = [w for w in t.split() if w not in {"DUBAI", "ABU", "DHABI", "AD", "SHARJAH", "AJMAN", "UAQ", "RAK", "FUJAIRAH", "UAE", "DXB", "SHJ",
+                                        "KSA", "OMAN", "QATAR", "KUWAIT", "BAHRAIN"}]
     digits = "".join(re.findall(r"\d+", " ".join(words)))
     code = "".join(w for w in words if not w.isdigit() and not re.search(r"\d", w))
     return code, digits

@@ -69,8 +69,11 @@ function CardStep() {
         {card ? <img src={card} alt="My climb card" className="rounded-lg" /> : <div className="aspect-[9/16] rounded-lg bg-sand-soft" />}
       </div>
       <div className="mt-auto grid gap-2 pt-4">
-        <Btn>Make my climb card</Btn>
-        <Btn outline>Download photo</Btn>
+        <Btn>Download photo</Btn>
+        <div className="grid grid-cols-2 gap-2">
+          <Btn outline>Share</Btn>
+          <Btn outline>Climb card</Btn>
+        </div>
       </div>
     </Phone>
   );
@@ -84,12 +87,16 @@ const STEPS: Step[] = [
     screen: (
       <Phone>
         <H>Get a code</H>
+        <div className="mt-4 grid grid-cols-[1.3fr_0.7fr_1fr] gap-2.5">
+          {[["Emirate", "Dubai"], ["Code", "A"], ["Number", "12345"]].map(([k, v]) => (
+            <div key={k} className="border-b border-line pb-1.5">
+              <p className="text-[11px] text-stone"><L s={k} /></p>
+              <p className="text-[15px] font-semibold"><L s={v} /></p>
+            </div>
+          ))}
+        </div>
         <div className="mt-4">
           <Box on>Remove other cars from my photos</Box>
-        </div>
-        <p className="mt-3 text-[12px] text-stone"><L s={"Your number plate"} /></p>
-        <div className="mt-1">
-          <Field value="DUBAI A 12345" />
         </div>
         <div className="mt-4">
           <Box on>I agree to be photographed, with everyone in my car.</Box>
@@ -108,11 +115,10 @@ const STEPS: Step[] = [
       <Phone>
         <p className="display text-[44px] leading-none">{CODE}</p>
         <p className="mt-3 text-[13px] leading-snug">
-          This is your code. Show it to the photographer before you drive, and keep it: it&apos;s the only way to find your photos.
+          <L s={"Keep it: it's how you find your photos."} />
         </p>
         <div className="mt-auto grid gap-2 pt-4">
-          <Btn>Full screen for the windscreen</Btn>
-          <Btn outline>See my photos</Btn>
+          <Btn>Request a photographer</Btn>
         </div>
       </Phone>
     ),

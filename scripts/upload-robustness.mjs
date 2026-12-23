@@ -3,8 +3,9 @@
 // Team test accounts, ?t=internal, made-up plate. Usage: node scripts/upload-robustness.mjs out
 import { chromium, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { typePlate } from "./plate-fields.mjs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "out";
-const IMG = new URL("../docs/demo-assets/", import.meta.url).pathname;
+const IMG = decodeURIComponent(new URL("../docs/demo-assets/", import.meta.url).pathname);
 mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,23 +19,23 @@ async function signup(p, path, name, email) {
 const cP = await mkctx(); let P = await cP.newPage();
 await signup(P, "/photographer/new", "Demo Photographer", "demo.photographer@example.com");
 await btn(P, "Get a photographer code").click(); await btn(P, "Start shooting").waitFor({ timeout: 60000 }); await btn(P, "Start shooting").click();
-await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]").first().click(); await P.getByText("You are on duty").waitFor();
+await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]:visible").first().click(); await P.getByText("You are on duty").filter({ visible: true }).waitFor();
 const pid = await P.evaluate(() => localStorage.getItem("ms_pid") || (document.body.innerText.match(/P-[A-Z0-9]{6}/) || [])[0]);
 async function newDriver() {
   const c = await mkctx(); const D = await c.newPage();
   await signup(D, "/driver/new", "Demo Driver", "demo.driver@example.com");
-  await D.fill("#plate", "DUBAI G 47213"); await D.locator("input[type=checkbox]").last().check();
+  await typePlate(D, "DUBAI G 47213"); await D.locator("input[type=checkbox]:visible").last().check();
   await btn(D, "Get my code").click(); await D.locator("#colour").waitFor();
-  const code = (await D.locator("main").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
+  const code = (await D.locator("main:visible").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
   await D.fill("#colour", "White"); await D.fill("#model", "Land Cruiser");
-  await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").waitFor();
+  await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").filter({ visible: true }).waitFor();
   await P.goto(BASE + "/photographer", { waitUntil: "networkidle" });
-  await P.getByText(code).first().waitFor({ timeout: 30000 });
-  await P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
-  await P.getByText("DUBAI G 47213").first().waitFor();
+  await P.getByText(code).filter({ visible: true }).first().waitFor({ timeout: 30000 });
+  await P.locator("div:visible, li:visible").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
+  await P.getByText("DUBAI G 47213").filter({ visible: true }).first().waitFor();
   // the Upload button in this driver's own card (earlier drivers may still be listed)
-  await P.locator("div, li").filter({ hasText: code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first().click();
-  await P.getByText(code).first().waitFor();
+  await P.locator("div:visible, li:visible").filter({ hasText: code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first().click();
+  await P.getByText(code).filter({ visible: true }).first().waitFor();
   const onPage = await P.evaluate((c) => document.body.innerText.includes("The driver of " + c), code);
   if (!onPage) throw new Error("upload screen is not for " + code);
   return { c, D, code };
@@ -42,7 +43,7 @@ async function newDriver() {
 const gallery = (code) => P.evaluate(async (c) => { const g = await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json();
   return { shown: g.photos?.length ?? 0, waiting: g.waiting ?? null, held: g.held ?? 0 }; }, code);
 async function pick(files) {
-  await P.locator("input[type=file]").setInputFiles(files.map((f) => IMG + f));
+  await P.locator("main:visible input[type=file]").setInputFiles(files.map((f) => IMG + f));
   await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
 }
 const tapUpload = () => P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first().click();

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/beta";
 import { dayLabel } from "@/lib/days";
@@ -19,7 +20,7 @@ const post = (body: object) =>
   );
 
 // Photographers at the booth: go on duty, see drivers asking from their cars, accept one, shoot, upload.
-export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r: Req) => void }) {
+export default function DutyPanel({ pid }: { pid: string }) {
   const t = useT();
   const [name, setName] = useState("");
   const [on, setOn] = useState(false);
@@ -152,9 +153,9 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
                 {t("Start shooting")}
               </button>
             )}
-            <button type="button" className="ios-btn" onClick={() => onUpload(r)}>
+            <Link href={`/photographer/upload?code=${r.code}`} className="ios-btn">
               {t("Upload photos")}
-            </button>
+            </Link>
           </div>
         </Section>
       ))}

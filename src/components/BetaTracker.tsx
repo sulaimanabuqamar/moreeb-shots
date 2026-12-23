@@ -1,11 +1,13 @@
 "use client";
 import { useEffect } from "react";
 import { flush, network, reportError, screenName, track, watchFetch } from "@/lib/beta";
+import { installNav } from "@/lib/nav";
 
 // Mounted once in the root layout. Records screens (and time on each), taps, API calls, page errors and a 30 s heartbeat.
 // Reads window.location instead of usePathname: the layout must not suspend (see the ledger, rule 7).
 export default function BetaTracker() {
   useEffect(() => {
+    installNav();
     if (window.location.pathname.startsWith("/admin")) return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("t") === "internal") {

@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { sendFeedback, track } from "@/lib/beta";
 import { WHO } from "@/lib/who";
 import { Section, Segmented, Sheet } from "@/components/ios";
 import { useT } from "@/lib/i18n";
 
-// Asked once: a driver after their photos first show, a photographer after their first upload.
+// Asked once per person: a driver after buying or downloading, a photographer after an upload has finished.
+// Never as a page opens, and never over a photo that hasn't been seen yet.
 export default function FeedbackSheet({ onClose, title }: { onClose: () => void; title: string }) {
   const t = useT();
   const [who, setWho] = useState<string | null>(null);
@@ -17,6 +18,13 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+
+  // Counts as asked once it is really on the screen.
+  useEffect(() => {
+    try {
+      localStorage.setItem("ms_fb", new Date().toISOString());
+    } catch {}
+  }, []);
 
   async function send() {
     setBusy(true);
@@ -99,12 +107,12 @@ export default function FeedbackSheet({ onClose, title }: { onClose: () => void;
   );
 }
 
-/** True the first time this phone should be asked (and remembers that it was). */
-export function firstAsk(key: "driver" | "photographer") {
+const ASKED = ["ms_fb", "ms_fb_driver", "ms_fb_photographer"]; // the last two: asked before 23 December, one for each side
+
+/** Each person is asked once in total, whichever side they use first. */
+export function canAsk() {
   try {
-    if (localStorage.getItem(`ms_fb_${key}`)) return false;
-    localStorage.setItem(`ms_fb_${key}`, new Date().toISOString());
-    return true;
+    return !ASKED.some((k) => localStorage.getItem(k));
   } catch {
     return false;
   }

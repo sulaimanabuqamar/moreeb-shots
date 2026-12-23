@@ -41,7 +41,7 @@ const sections: [string, string[]][] = [
     [
       "Our server reads the plate. If it can't, Claude looks at the photo (Claude is an AI model by Anthropic). Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",
       "If your car can't be recognised in a photo, that photo is never shown.",
-      "If you'd rather keep other cars in your photos, for example your friends', untick \"Remove other cars\" when you get your code.",
+      "If you'd rather keep other cars in your photos, for example your friends', switch off \"Remove other cars from my photos\" when you get your code.",
       "Your photos usually appear under a minute after the photographer uploads them.",
       "Some photographers use a drone and upload all their shots at once. Within minutes, each shot is sent to the driver whose plate is in it. Shots with no customer's plate are deleted.",
     ],
@@ -68,9 +68,9 @@ const sections: [string, string[]][] = [
   [
     "Your album",
     [
-      "After you buy a photo you can choose to keep an album. Nothing goes in it until you tap \"Keep my photos in an album\".",
+      "After you buy a photo you can choose to keep an album. Nothing goes in it until you switch on \"Keep my photos in my album\".",
       "Your album holds the photos you bought, each with the date of the climb, so they are there when you come back. It is tied to the account you signed up with on this phone.",
-      "Photos in your album are kept until you remove them. Remove one and it goes back to the 7-day rule.",
+      "Photos in your album are kept until you remove them. Remove one, or switch the album off, and they go back to the 7-day rule.",
       "Photos nobody buys are never added to an album: they keep the 24-hour rule.",
     ],
   ],
@@ -85,7 +85,7 @@ const sections: [string, string[]][] = [
   [
     "Sharing a photo",
     [
-      "\"Share a link\" makes a link to one photo you bought. The page shows the photo and a button to book a climb. It never shows your code, your name or your plate number in its text.",
+      "\"Share\" makes a link to one photo you bought. The page shows the photo and a button to book a climb. It never shows your code, your name or your plate number in its text.",
       "\"Hide my plate\" is on unless you switch it off: your number plate is blurred in the shared copy. Your own photo and download stay sharp. When we can't find a plate in the photo, the share screen says so and nothing is blurred.",
       "Anything else visible in the photo can be seen by whoever you send the link to.",
       "We count how many times a link is opened, nothing about who opened it.",

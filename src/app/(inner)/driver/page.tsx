@@ -6,20 +6,8 @@ import { useEffect, useState } from "react";
 import { normalizeCode } from "@/lib/codes";
 import { track } from "@/lib/beta";
 import { FieldRow, Icons, Page, Row, Section } from "@/components/ios";
-import { readyTitle } from "@/lib/readiness";
+import { requestLabel, type Gal, type Req } from "@/lib/requestLabel";
 import { useT } from "@/lib/i18n";
-
-type Req = { code: string; colour: string; model: string; status: string; accepted_name: string | null; processed: boolean };
-type Gal = { exists: boolean; photos?: { sold: boolean }[]; waiting?: number; held?: number };
-
-function requestLabel(r: Req, gal: Gal | null) {
-  if (r.processed) return gal ? readyTitle(gal.photos?.length ?? 0, gal.held ?? 0) : "Removing other cars";
-  if (r.status === "waiting") return "Waiting for a photographer";
-  if (r.status === "accepted") return `${r.accepted_name ?? "A photographer"} accepted`;
-  if (r.status === "shooting") return "Being photographed";
-  if (r.status === "uploading") return "Photos uploading";
-  return "Removing other cars";
-}
 
 // The driver's home: their climb first (request and photos), then a code field. Nothing to pay here.
 function Driver() {
@@ -52,12 +40,14 @@ function Driver() {
   if (recent === null) return <Page title="Your climb" tabs="driver">{null}</Page>;
   const latest = recent[0];
   const shown = gal?.photos?.length ?? 0;
-  const photosDetail = !gal ? "" : shown ? `${shown} ${shown === 1 ? "photo" : "photos"}` : gal.waiting ? "Being prepared" : gal.held ? "Car not found" : "None yet";
+  // The photos show here once there are any.
+  const photosDetail = !gal ? "" : shown ? `${shown} ${shown === 1 ? "photo" : "photos"}` : gal.waiting ? "Being prepared" : gal.held ? "Car not found" : "";
 
   return (
     <Page title="Your climb" tabs="driver">
       {latest && (
-        <Section header={<span className="mono-code text-[20px] text-char">{latest}</span>}>
+        <Section>
+          <Row label={<span className="mono-code text-[20px]">{latest}</span>} sub={req ? "Your code" : "Ask for a photographer"} href={`/driver/code?code=${latest}`} />
           {req && (
             <Row
               icon={Icons.car}
@@ -66,7 +56,7 @@ function Driver() {
               href={`/driver/request?code=${req.code}`}
             />
           )}
-          <Row icon={Icons.album} label="Your photos" detail={photosDetail} href={`/c/${latest}`} />
+          {photosDetail && <Row icon={Icons.album} label="See my photos" detail={photosDetail} href={`/c/${latest}`} />}
         </Section>
       )}
 
@@ -76,7 +66,7 @@ function Driver() {
           <Link href="/driver/new" className="ios-btn mt-5">
             {t("Get a code")}
           </Link>
-          <p className="t-foot mt-3 text-stone">{t("Testing on your own? Get a code, then use test mode to take the photos yourself.")}</p>
+          <p className="t-foot mt-3 text-stone">{t("Testing on your own? Get a code, then tap Take the photos myself in Settings.")}</p>
         </div>
       )}
 
@@ -115,13 +105,11 @@ function Driver() {
         </Section>
       )}
 
-      <Section>
-        {latest && <Row label="Get a new code" href="/driver/new" />}
-        <Row label="Taking the photos yourself?" href="/photographer" />
-        <Row label="How it works" href="/demo" />
-        <Row label="Privacy" href="/privacy" />
-        <Row label="Report a problem" href="/problem" />
-      </Section>
+      {latest && (
+        <Section>
+          <Row label="Get a new code" href="/driver/new" />
+        </Section>
+      )}
     </Page>
   );
 }

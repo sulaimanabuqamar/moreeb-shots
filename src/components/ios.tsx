@@ -4,8 +4,9 @@
 // wide heavy titles, dark buttons, sand for what's selected. The look itself is in globals.css.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useT, type T } from "@/lib/i18n";
+import { goBack } from "@/lib/nav";
 
 // Strings passed to these components are translated here, so screens pass plain English.
 const tx = (t: T, v: React.ReactNode) => (typeof v === "string" ? t(v) : v);
@@ -27,6 +28,10 @@ export const Icons = {
   car: <I d={<><path d="M5 16V12l2-5h10l2 5v4" /><path d="M3 16h18v2.5H3zM5 12h14" /><circle cx="7.5" cy="18.5" r="1.5" /><circle cx="16.5" cy="18.5" r="1.5" /></>} />,
   bubble: <I d={<><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" /></>} />,
   more: <I d={<><circle cx="6" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="18" cy="12" r="1.2" /></>} />,
+  gear: <I d={<><circle cx="12" cy="12" r="2.8" /><path d="M12 3.200v3M12 17.800v3M3.200 12h3M17.800 12h3M5.800 5.800l2.100 2.100M16.100 16.100l2.100 2.100M18.200 5.800l-2.100 2.100M7.900 16.100l-2.100 2.100" /></>} />,
+  share: <I size={20} d={<><path d="M8.500 10H6v11h12V10h-2.500M12 15V3M8.300 6.500L12 2.800l3.700 3.700" /></>} />,
+  card: <I size={20} d={<><rect x="2.500" y="7.500" width="15.500" height="12.500" rx="2" /><path d="M6 4.300h13.200a2 2 0 0 1 2 2v10" /></>} />,
+  expand: <I size={20} d={<path d="M14.500 4H20v5.500M20 4l-6.200 6.200M9.500 20H4v-5.500M4 20l6.200-6.200" />} />,
   check: <I size={20} d={<path d="M5 12.5l4.5 4.5L19 7.5" />} />,
   ellipsis: <I size={22} d={<><circle cx="12" cy="12" r="9" /><circle cx="8" cy="12" r="0.8" /><circle cx="12" cy="12" r="0.8" /><circle cx="16" cy="12" r="0.8" /></>} />,
 };
@@ -46,10 +51,12 @@ const TABS: Record<"driver" | "photographer", Tab[]> = {
     ["/driver", "Climb", Icons.dune, (p) => p === "/driver" || p.startsWith("/driver/") || p.startsWith("/c/")],
     ["/album", "Album", Icons.album, (p) => p.startsWith("/album")],
     ["/book", "Book", Icons.calendar, (p) => p.startsWith("/book")],
+    ["/settings", "Settings", Icons.gear, (p) => p.startsWith("/settings")],
   ],
   photographer: [
-    ["/photographer", "Shoot", Icons.camera, (p) => p.startsWith("/photographer")],
+    ["/photographer", "Shoot", Icons.camera, (p) => p.startsWith("/photographer") && !p.startsWith("/photographer/settings")],
     ["/ledger", "Earnings", Icons.wallet, (p) => p.startsWith("/ledger")],
+    ["/photographer/settings", "Settings", Icons.gear, (p) => p.startsWith("/photographer/settings")],
   ],
 };
 
@@ -85,27 +92,13 @@ export function TabButtons<K extends string>({ tabs, value, onChange }: { tabs: 
 }
 
 // ---------- the screen: nav bar + large title ----------
-function parentOf(path: string) {
-  if (path.startsWith("/driver/")) return "/driver";
-  if (path.startsWith("/photographer/")) return "/photographer";
-  if (path.startsWith("/c/")) return "/driver";
-  return "/";
-}
-
 export function BackButton({ label = "Back", onClick }: { label?: string; onClick?: () => void }) {
   const router = useRouter();
   const t = useT();
   return (
     <button
       type="button"
-      onClick={
-        onClick ??
-        (() => {
-          const sameSite = document.referrer && new URL(document.referrer).origin === window.location.origin;
-          if (sameSite && window.history.length > 1) router.back();
-          else router.push(parentOf(window.location.pathname));
-        })
-      }
+      onClick={onClick ?? (() => goBack(router))}
       className="ios-plain justify-self-start gap-2 px-1.5"
     >
       <svg className="ios-back-chevron" width="10" height="17" viewBox="0 0 10 17" aria-hidden="true">
@@ -211,6 +204,8 @@ type RowProps = {
   children?: React.ReactNode;
   className?: string;
 };
+/** A row. The arrow at its end means one thing only: it opens a new page. An action is a button, on or off is a Switch,
+ *  and a choice between two or three things is a Switcher. */
 export function Row({ label, sub, detail, icon, trailing, href, external, onClick, chevron, tone, centered, disabled, pressed, checked, children, className = "" }: RowProps) {
   const t = useT();
   label = tx(t, label);
@@ -230,7 +225,7 @@ export function Row({ label, sub, detail, icon, trailing, href, external, onClic
       {detail != null && <span className="ios-row-detail">{detail}</span>}
       {trailing}
       {checked && <span className="shrink-0 text-tint">{Icons.check}</span>}
-      {(chevron ?? (!!href || (tone === "tinted" && !!onClick && !centered && !trailing))) && <Chevron />}
+      {(chevron ?? (!!href && !external)) && <Chevron />}
     </>
   );
   if (href)
@@ -268,17 +263,68 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
   return <button type="button" role="switch" aria-checked={on} aria-label={t(label)} disabled={disabled} onClick={() => onChange(!on)} className="ios-switch" />;
 }
 
-/** One sentence beside a tick, with the Privacy page one tap away. */
-export function Tick({ text, checked, onChange }: { text: string; checked: boolean; onChange: (v: boolean) => void }) {
+/** The same field with a list to pick from (the phone's own picker). */
+export function SelectRow({ label, id, options, value, onChange, placeholder }: { label: string; id: string; options: [string, string][]; value: string; onChange: (v: string) => void; placeholder: string }) {
+  const t = useT();
+  return (
+    <label htmlFor={id} className="ios-field">
+      <span className="ios-field-label">{t(label)}</span>
+      <span className="relative block">
+        <select id={id} className={`ios-input ios-select ${value ? "" : "empty"}`} value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="" disabled>
+            {t(placeholder)}
+          </option>
+          {options.map(([v, name]) => (
+            <option key={v} value={v}>
+              {t(name)}
+            </option>
+          ))}
+        </select>
+        <svg className="pointer-events-none absolute end-0.5 top-1/2 -translate-y-1/2 text-[var(--ms-label3)]" width="15" height="9" viewBox="0 0 15 9" aria-hidden="true">
+          <path d="M1 1.300l6.500 6.200L14 1.300" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+    </label>
+  );
+}
+
+/** A choice between two or three things, one always on. */
+export function Switcher<V extends string>({ options, value, onChange, label }: { options: [V, string][]; value: V; onChange: (v: V) => void; label: string }) {
+  const t = useT();
+  return (
+    <div className="ios-switcher" role="group" aria-label={t(label)}>
+      {options.map(([v, text]) => (
+        <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>
+          {t(text)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Starts its screen from the beginning each time it is opened (Next keeps left screens in memory). */
+export function Fresh({ children }: { children: React.ReactNode }) {
+  const [n, setN] = useState(0);
+  useEffect(() => setN((x) => x + 1), []);
+  return n ? <Fragment key={n}>{children}</Fragment> : null;
+}
+
+/** One sentence beside a tick; at sign-up, with the Privacy page one tap away. */
+export function Tick({ text, checked, onChange, privacy }: { text: string; checked: boolean; onChange: (v: boolean) => void; privacy?: boolean }) {
   const t = useT();
   return (
     <label className="ios-tick">
       <input type="checkbox" className="ios-check" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span className="pt-[3px]">
-        {t(text)}{" "}
-        <Link href="/privacy" className="ios-link">
-          {t("Privacy")}
-        </Link>
+        {t(text)}
+        {privacy && (
+          <>
+            {" "}
+            <Link href="/privacy" className="ios-link">
+              {t("Privacy")}
+            </Link>
+          </>
+        )}
       </span>
     </label>
   );
@@ -400,20 +446,5 @@ export function ActionSheet({ title, actions, onCancel }: { title?: string; acti
         </button>
       </div>
     </div>
-  );
-}
-
-/** A small row you tap to open the detail inside. */
-export function Disclosure({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
-  const t = useT();
-  label = tx(t, label);
-  return (
-    <details className="ios-disclosure">
-      <summary className="ios-row">
-        <span className="ios-row-main">{label}</span>
-        <Chevron />
-      </summary>
-      <div className="pt-3">{children}</div>
-    </details>
   );
 }

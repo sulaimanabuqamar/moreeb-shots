@@ -2,6 +2,7 @@
 // Afterwards a test photographer accepts it so it does not sit in real photographers' lists. Usage: node scripts/nobody-accepts.mjs out
 import { chromium, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { typePlate } from "./plate-fields.mjs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "out";
 mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch();
@@ -15,11 +16,11 @@ async function signup(p, path, name, email) {
 const r = {};
 const D = await (await mkctx()).newPage();
 await signup(D, "/driver/new", "Demo Driver", "demo.driver@example.com");
-await D.fill("#plate", "DUBAI G 47213"); await D.locator("input[type=checkbox]").last().check();
+await typePlate(D, "DUBAI G 47213"); await D.locator("input[type=checkbox]:visible").last().check();
 await btn(D, "Get my code").click(); await D.locator("#colour").waitFor();
-r.code = (await D.locator("main").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
+r.code = (await D.locator("main:visible").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
 await D.fill("#colour", "White"); await D.fill("#model", "Land Cruiser");
-await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").waitFor();
+await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").filter({ visible: true }).waitFor();
 r.at0 = (await D.evaluate(() => document.body.innerText)).slice(0, 400);
 await D.screenshot({ path: OUT + "/na-0min.png" });
 await D.waitForTimeout(5 * 60 * 1000 + 30000);
@@ -31,15 +32,15 @@ await D.reload({ waitUntil: "networkidle" }); r.afterReload = (await D.evaluate(
 const P = await (await mkctx()).newPage();
 await signup(P, "/photographer/new", "Demo Photographer", "demo.photographer@example.com");
 await btn(P, "Get a photographer code").click(); await btn(P, "Start shooting").waitFor({ timeout: 60000 }); await btn(P, "Start shooting").click();
-await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]").first().click(); await P.getByText("You are on duty").waitFor();
-await P.getByText(r.code).first().waitFor({ timeout: 30000 });
-await P.locator("div, li").filter({ hasText: r.code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
-await P.getByText("DUBAI G 47213").first().waitFor();
-await D.getByText("will photograph your climb").first().waitFor({ timeout: 30000 }); r.acceptedLater = true;
+await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]:visible").first().click(); await P.getByText("You are on duty").filter({ visible: true }).waitFor();
+await P.getByText(r.code).filter({ visible: true }).first().waitFor({ timeout: 30000 });
+await P.locator("div:visible, li:visible").filter({ hasText: r.code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
+await P.getByText("DUBAI G 47213").filter({ visible: true }).first().waitFor();
+await D.getByText("will photograph your climb").filter({ visible: true }).first().waitFor({ timeout: 30000 }); r.acceptedLater = true;
 // leftovers from an earlier failed try (CLEAR="MS-AAAA MS-BBBB"): accept them too, so they leave the open list
 for (const c of (process.env.CLEAR || "").split(/\s+/).filter(Boolean)) {
   await P.goto(BASE + "/photographer", { waitUntil: "networkidle" });
-  const row = P.locator("div, li").filter({ hasText: c }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first();
+  const row = P.locator("div:visible, li:visible").filter({ hasText: c }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first();
   if (await row.count()) { await row.click(); await P.waitForTimeout(1500); r["cleared_" + c] = true; }
 }
 await D.screenshot({ path: OUT + "/na-accepted.png" });

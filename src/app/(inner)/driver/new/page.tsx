@@ -1,63 +1,37 @@
 "use client";
 import BetaGate from "@/components/BetaGate";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { isInternal, track, uid } from "@/lib/beta";
-import { Disclosure, FieldRow, Page, Row, Section, Switch, Tick } from "@/components/ios";
+import { track } from "@/lib/beta";
+import { PLACES, cleanCode, cleanNumber, joinPlate } from "@/lib/plate";
+import { FieldRow, Fresh, Page, Row, Section, SelectRow, Switch, Tick } from "@/components/ios";
 import { useT } from "@/lib/i18n";
 
 function rememberCode(code: string) {
   try {
     const list: string[] = JSON.parse(localStorage.getItem("ms_codes") || "[]");
-    localStorage.setItem(
-      "ms_codes",
-      JSON.stringify([code, ...list.filter((c) => c !== code)].slice(0, 5)),
-    );
+    localStorage.setItem("ms_codes", JSON.stringify([code, ...list.filter((c) => c !== code)].slice(0, 5)));
   } catch {}
 }
 
+// The plate in three fields, one switch, one tick. The code then opens on its own page (/driver/code).
 function GetCode() {
   const t = useT();
+  const router = useRouter();
   const [agree, setAgree] = useState(false);
-  const [plate, setPlate] = useState("");
+  const [place, setPlace] = useState("");
+  const [letters, setLetters] = useState("");
+  const [number, setNumber] = useState("");
   const [removeOthers, setRemoveOthers] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [code, setCode] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [big, setBig] = useState(false);
-  const [colour, setColour] = useState("");
-  const [model, setModel] = useState("");
-  const [asking, setAsking] = useState(false);
-  const [askError, setAskError] = useState("");
-  const router = useRouter();
-
-  async function requestPhotographer() {
-    if (!code) return;
-    setAsking(true);
-    setAskError("");
-    try {
-      const r = await fetch("/api/request", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "create", code, colour, model, uid: uid(), internal: isInternal() }),
-      });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "Couldn't send the request. Please try again.");
-      track("request_created", { code });
-      router.push(`/driver/request?code=${code}`);
-    } catch (e) {
-      setAskError((e as Error).message);
-      setAsking(false);
-    }
-  }
 
   useEffect(() => {
-    document.body.style.overflow = big ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [big]);
+    try {
+      const kept = localStorage.getItem("ms_place") || ""; // the emirate only, never the plate
+      if (PLACES.some(([v]) => v === kept)) setPlace(kept);
+    } catch {}
+  }, []);
 
   async function getCode() {
     setBusy(true);
@@ -66,94 +40,41 @@ function GetCode() {
       const r = await fetch("/api/optin", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          consent: true,
-          removeOthers,
-          plate,
-        }),
+        body: JSON.stringify({ consent: true, removeOthers, plate: joinPlate(place, letters, number) }),
       });
       const j = await r.json();
-      if (!r.ok || !j.code)
-        throw new Error(
-          j.error || "Could not create a code. Please try again.",
-        );
+      if (!r.ok || !j.code) throw new Error(j.error || "Could not create a code. Please try again.");
       rememberCode(j.code);
+      try {
+        localStorage.setItem("ms_place", place);
+      } catch {}
       track("code_created", { code: j.code, removeOthers, consent: true, consentVersion: 4 });
-      setCode(j.code);
+      router.replace(`/driver/code?code=${j.code}`); // replaces the form, so Back never lands on an empty one
     } catch (e) {
       setError((e as Error).message);
-    } finally {
       setBusy(false);
     }
   }
 
-  if (code)
-    return (
-      <Page title="Your code" back>
-        {big && (
-          <button
-            onClick={() => setBig(false)}
-            aria-label={t("Close full screen code")}
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-bg text-char"
-          >
-            <span className="mono-code text-[15vw] leading-none">{code}</span>
-            <span className="t-foot mt-8 text-stone">{t("Tap to close")}</span>
-          </button>
-        )}
-        <div className="mt-3">
-          <p className="mono-code text-[min(52px,13vw)] leading-none whitespace-nowrap">{code}</p>
-          <p className="t-sub mt-3 text-stone">{t("Keep this code: it's the only way to find your photos.")}</p>
-          <button className="ios-plain small mt-1" onClick={() => (setBig(true), track("code_full_screen", { code }))}>
-            {t("Show the code full screen")}
-          </button>
-        </div>
-
-        <Section
-          prominent
-          header="Ask for a photographer"
-          footer="Stay in your car. Only the photographer who accepts sees your plate."
-        >
-          <div className="grid grid-cols-2 gap-5">
-          <FieldRow label="Colour" id="colour" placeholder="White" autoComplete="off" value={colour} onChange={(e) => setColour(e.target.value)} />
-          <FieldRow label="Model" id="model" placeholder="Land Cruiser" autoComplete="off" value={model} onChange={(e) => setModel(e.target.value)} />
-          </div>
-        </Section>
-        {askError && <p className="t-foot mt-3 text-alert">{t(askError)}</p>}
-        <button className="ios-btn mt-6" disabled={!colour.trim() || !model.trim() || asking} onClick={requestPhotographer}>
-          {asking ? t("Sending your request") : t("Request a photographer")}
-        </button>
-
-        <Section>
-          <Row label="See my photos" href={`/c/${code}`} />
-        </Section>
-
-        <section className="ios-section">
-          <Disclosure label="Test mode">
-            <p className="t-foot text-stone">{t("For trying the app alone, with no photographer: you take the photos yourself on this phone.")}</p>
-            <Link href={`/photographer?code=${code}`} className="ios-plain small mt-1">
-              {t("Test mode: take the photos myself")}
-            </Link>
-          </Disclosure>
-        </section>
-      </Page>
-    );
-
   return (
     <Page title="Get a code" back>
-      <Section footer="Used only to recognise your car in the photos. It is deleted after 3 days.">
-        <FieldRow
-          label="Plate"
-          id="plate"
-          code
-          placeholder="DUBAI A 12345"
-          autoCapitalize="characters"
-          autoComplete="off"
-          spellCheck={false}
-          value={plate}
-          onChange={(e) => setPlate(e.target.value)}
-        />
+      <Section prominent plain header="Your number plate" footer="Used only to find your car. Deleted after 3 days.">
+        <div className="grid grid-cols-[146fr_68fr_103fr] gap-4">
+          <SelectRow label="Emirate" id="plate-place" placeholder="Choose" options={PLACES} value={place} onChange={setPlace} />
+          <FieldRow
+            label="Code"
+            id="plate-code"
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={letters}
+            onChange={(e) => setLetters(cleanCode(e.target.value))}
+          />
+          <FieldRow label="Number" id="plate-number" inputMode="numeric" autoComplete="off" value={number} onChange={(e) => setNumber(cleanNumber(e.target.value))} />
+        </div>
       </Section>
-      <Section footer="Switch this off if you want your friends' cars in the shot.">
+      <Section className="!mt-3">
         <Row label="Remove other cars from my photos">
           <Switch
             label="Remove other cars from my photos"
@@ -162,7 +83,7 @@ function GetCode() {
           />
         </Row>
       </Section>
-      <div className="mt-6">
+      <div className="mt-4">
         <Tick
           text="I agree to be photographed, with everyone in my car."
           checked={agree}
@@ -170,7 +91,7 @@ function GetCode() {
         />
       </div>
       {error && <p className="t-foot mt-3 text-alert">{t(error)}</p>}
-      <button className="ios-btn mt-4" disabled={!agree || !/[0-9]/.test(plate) || busy} onClick={getCode}>
+      <button className="ios-btn mt-4" disabled={!agree || !place || !number || busy} onClick={getCode}>
         {busy ? t("Creating your code") : t("Get my code")}
       </button>
     </Page>
@@ -180,7 +101,9 @@ function GetCode() {
 export default function GatedGetCode() {
   return (
     <BetaGate role="driver">
-      <GetCode />
+      <Fresh>
+        <GetCode />
+      </Fresh>
     </BetaGate>
   );
 }

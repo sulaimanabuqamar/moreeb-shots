@@ -42,10 +42,11 @@
   --ms-shadow: 0 6px 24px rgb(38 35 32 / 0.14), 0 1px 3px rgb(38 35 32 / 0.08);
   --ms-sheet: #ffffff;
   --ms-photo: #dcc7a4; /* before a photo loads */
+  --ms-raised: #ffffff; /* the picked choice in a switcher */
   --ms-field: #ffffff; /* behind a text field, also under autofill */
   color-scheme: light;
 }
-/* data-theme is set before the first paint by THEME_BOOT: Light by default, or the choice made on Home.
+/* data-theme is set before the first paint by THEME_BOOT: Light by default, or the choice made in Settings.
    Dark is the dune after sunset: warm browns, never grey or pure black. */
 :root[data-theme="dark"] {
   --ms-bg: #1c1814;
@@ -66,6 +67,7 @@
   --ms-shadow: 0 6px 24px rgb(0 0 0 / 0.45), 0 0 0 1px #3d352c;
   --ms-sheet: #26211b;
   --ms-photo: #3a3128;
+  --ms-raised: #574b3e;
   --ms-field: #1c1814;
   color-scheme: dark;
 }
@@ -190,13 +192,14 @@ body {
   gap: 3px;
   min-width: 84px;
   min-height: 54px;
-  padding: 4px 12px;
+  padding: 4px 8px;
   border-radius: 999px;
   color: var(--ms-label);
   font-size: 11.5px;
   line-height: 14px;
   font-weight: 600;
 }
+.ios-tabbar:has(> :nth-child(4)) > .ios-tab { min-width: min(80px, calc((100vw - 44px) / 4)); }
 .ios-tab[aria-current="page"] { color: var(--ms-amber); background: var(--ms-fill); }
 
 /* ---------- plain rows with thin lines ---------- */
@@ -264,6 +267,9 @@ button.ios-row:disabled { color: var(--ms-label3); }
   font-weight: 600;
 }
 .ios-input::placeholder { color: var(--ms-label3); font-weight: 400; opacity: 1; }
+.ios-select { -webkit-appearance: none; appearance: none; padding-inline-end: 20px; text-overflow: ellipsis; cursor: pointer; }
+.ios-select.empty { color: var(--ms-label3); font-weight: 400; }
+.ios-select option { color: #262320; background: #ffffff; }
 .ios-input.code { height: 32px; font-size: 22px; font-weight: 800; font-variation-settings: "wdth" 125; text-transform: uppercase; }
 .ios-input.code::placeholder { font-weight: 500; font-variation-settings: "wdth" 112; }
 /* Safari and Chrome paint a yellow or blue box behind a filled-in name or email. It is covered with the page's own colour. */
@@ -333,6 +339,32 @@ button.ios-row:disabled { color: var(--ms-label3); }
 .ios-plain.small { font-size: 16px; text-decoration: underline; text-decoration-color: var(--ms-edge); text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .ios-plain.small.block { display: flex; width: 100%; }
 
+/* Two smaller buttons side by side, each with its icon. */
+.btn-outline.half { min-height: 56px; gap: 10px; padding-inline: 10px; }
+.btn-outline.danger { color: var(--ms-red); }
+
+/* A page's main button. When the page is longer than the screen it waits just above the floating bar, never behind it. */
+.ios-cta { position: sticky; z-index: 20; bottom: calc(max(16px, env(safe-area-inset-bottom) - 6px) + 66px + 10px); }
+.ios-cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10px calc(-1 * var(--side, 0px)) -10px;
+  background: linear-gradient(transparent, var(--ms-bg) 10px);
+}
+.ios-cta > .ios-btn:disabled { opacity: 1; background: color-mix(in srgb, var(--ms-btn) 35%, var(--ms-bg)); }
+
+/* Short screens (Safari with its bars showing): Book fits without scrolling. */
+@media (max-height: 760px) {
+  .book-form { margin-top: 6px !important; }
+  .book-form .ios-choice { min-height: 44px; }
+  .book-form .book-days { gap: 8px 10px; }
+  .book-form .book-part { margin-top: 16px; }
+  .book-form .book-car { margin-top: 4px; }
+  .book-form .book-car .ios-field { padding-block: 8px 6px; }
+  .book-form .ios-cta { margin-top: 14px; }
+}
+
 /* ---------- choices: outlined, sand when picked ---------- */
 .ios-choice {
   display: flex;
@@ -353,6 +385,11 @@ button.ios-row:disabled { color: var(--ms-label3); }
 .ios-choice:active { opacity: 0.8; }
 .ios-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .ios-seg.fit { grid-auto-columns: auto; }
+
+/* A switcher: two or three choices in one sand track, the picked one raised. */
+.ios-switcher { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 6px; padding: 4px; border-radius: 16px; background: var(--ms-fill); }
+.ios-switcher > button { min-height: 44px; min-width: 0; padding: 4px 6px; border-radius: 12px; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--ms-label2); }
+.ios-switcher > button[aria-pressed="true"] { background: var(--ms-raised); color: var(--ms-label); box-shadow: 0 1px 4px rgb(38 35 32 / 0.16); }
 
 .ios-switch {
   position: relative;
@@ -501,12 +538,6 @@ button.ios-row:disabled { color: var(--ms-label3); }
 /* Bottom toolbar (guided demo). */
 .ios-toolbar { position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--ms-bg); box-shadow: 0 -1px 0 var(--ms-sep); }
 
-/* Tap-to-open details: a small row, the detail inside. */
-.ios-disclosure > summary { list-style: none; cursor: pointer; font-weight: 600; }
-.ios-disclosure > summary::-webkit-details-marker { display: none; }
-.ios-disclosure > summary .ios-chevron { transition: transform 200ms; }
-.ios-disclosure[open] > summary .ios-chevron { transform: rotate(90deg) !important; }
-
 :focus-visible { outline: 2px solid var(--ms-label); outline-offset: 3px; }
 .ios-input:focus-visible, .ios-textarea:focus-visible { outline: none; }
 
@@ -523,11 +554,10 @@ button.ios-row:disabled { color: var(--ms-label3); }
 .ios-date > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .ios-date:not(.picked):focus-within { border-color: var(--ms-label); }
 
-/* Small text at the bottom of Home: language, appearance and the rest. */
+/* Small text at the bottom of Home: How it works and the language. */
 .home-link { display: inline-flex; align-items: center; position: relative; min-height: 36px; color: var(--ms-label2); font-size: 15px; line-height: 20px; }
 .home-link::before { content: ""; position: absolute; inset: -4px -8px; }
 .home-link:active { opacity: 0.5; }
-.home-link > select { position: absolute; inset: -4px -8px; width: calc(100% + 16px); height: calc(100% + 8px); opacity: 0; font-size: 17px; cursor: pointer; }
 .home-link:focus-within { outline: 2px solid var(--ms-label); outline-offset: 3px; border-radius: 4px; }
 
 /* Arabic, right to left. No letter spacing (it breaks the joins); chevrons point the other way. */

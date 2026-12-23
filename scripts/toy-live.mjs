@@ -3,8 +3,9 @@
 // Usage: node scripts/toy-live.mjs out
 import { chromium, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { typePlate } from "./plate-fields.mjs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "out";
-const TOYS = new URL("../docs/demo-assets/toys/", import.meta.url).pathname;
+const TOYS = decodeURIComponent(new URL("../docs/demo-assets/toys/", import.meta.url).pathname);
 const FILES = (process.env.TOY_FILES || "t08.jpg,t10.jpg,t05.jpg,t01.jpg").split(",");  // set TOY_FILES=t08.jpg for one
 mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch();
@@ -18,17 +19,17 @@ async function signup(p, path, name, email) {
 const P = await (await mkctx()).newPage(), D = await (await mkctx()).newPage();
 await signup(P, "/photographer/new", "Demo Photographer", "demo.photographer@example.com");
 await btn(P, "Get a photographer code").click(); await btn(P, "Start shooting").waitFor({ timeout: 60000 }); await btn(P, "Start shooting").click();
-await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]").first().click(); await P.getByText("You are on duty").waitFor();
+await P.fill("#duty-name", "Saeed"); await P.locator("[role=switch]:visible").first().click(); await P.getByText("You are on duty").filter({ visible: true }).waitFor();
 await signup(D, "/driver/new", "Demo Driver", "demo.driver@example.com");
-await D.fill("#plate", "A 47"); await D.locator("input[type=checkbox]").last().check();
+await typePlate(D, "A 47"); await D.locator("input[type=checkbox]:visible").last().check();
 await btn(D, "Get my code").click(); await D.locator("#colour").waitFor().catch(async () => { await D.screenshot({ path: `${OUT}/plate-refused.png` }); throw new Error("plate A 47 refused"); });
-const code = (await D.locator("main").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
+const code = (await D.locator("main:visible").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
 await D.fill("#colour", "Blue"); await D.fill("#model", "Toy car");
-await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").waitFor();
-await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText(code).first().waitFor({ timeout: 30000 });
-await P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
-await P.getByText("A 47").first().waitFor(); await btn(P, "Upload photos").click();
-await P.locator("input[type=file]").setInputFiles(FILES.map((f) => TOYS + f));
+await btn(D, "Request a photographer").click(); await D.getByText("Waiting for a photographer").filter({ visible: true }).waitFor();
+await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText(code).filter({ visible: true }).first().waitFor({ timeout: 30000 });
+await P.locator("div:visible, li:visible").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
+await P.getByText("A 47").filter({ visible: true }).first().waitFor(); await btn(P, "Upload photos").click();
+await P.locator("main:visible input[type=file]").setInputFiles(FILES.map((f) => TOYS + f));
 await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
 await P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first().click();
 await P.waitForFunction(() => /\d+ photos? sent to/.test(document.body.innerText), null, { timeout: 300000 });
@@ -42,15 +43,15 @@ var res = { code, files: FILES, readyS: +((Date.now() - t1) / 1000).toFixed(1), 
 // buy the first shown photo with Stripe's test card, so it can be shared
 if (g.photos.length) {
   await D.goto(`${BASE}/c/${code}`, { waitUntil: "networkidle" });
-  try { await D.getByText("How were your photos?").waitFor({ timeout: 9000 }); await btn(D, "Not now").click(); } catch {}
-  await btn(D, "Buy this photo").click(); await D.getByText("Test payment, no money moves.", { exact: true }).first().waitFor();
+  try { await D.getByText("How were your photos?").filter({ visible: true }).waitFor({ timeout: 9000 }); await btn(D, "Not now").click(); } catch {}
+  await btn(D, "Buy this photo").click(); await D.getByText("Test payment, no money moves.", { exact: true }).filter({ visible: true }).first().waitFor();
   await new Promise((r) => setTimeout(r, 3500));
-  const sc = D.getByText("Pay with a test card instead"); if (await sc.count()) await sc.click();
+  const sc = D.getByText("Pay with a test card instead").filter({ visible: true }); if (await sc.count()) await sc.click();
   const f = D.frameLocator('iframe[title*="Secure payment input"]').first();
   await f.locator('input[name="number"]').waitFor({ timeout: 30000 });
   await f.locator('input[name="number"]').fill("4242424242424242"); await f.locator('input[name="expiry"]').fill("12 / 30"); await f.locator('input[name="cvc"]').fill("123");
   if (await f.locator('input[name="postalCode"]').count()) await f.locator('input[name="postalCode"]').fill("12345");
-  await btn(D, "Pay AED").click(); await D.getByText("Download photo").first().waitFor({ timeout: 60000 });
+  await btn(D, "Pay AED").click(); await D.getByText("Download photo").filter({ visible: true }).first().waitFor({ timeout: 60000 });
   res.bought = true;
 }
 const g2 = await D.evaluate(async (c) => (await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json()), code);

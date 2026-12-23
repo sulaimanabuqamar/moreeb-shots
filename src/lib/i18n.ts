@@ -1,7 +1,7 @@
 "use client";
 // English and Arabic. English strings in the code are the keys; Arabic comes from AR (src/lib/ar.ts).
 // The phone's own language decides (Arabic phone, Arabic app; anything else, English) until the person flips the
-// switch on Home; that choice is kept on the phone (localStorage "ms_lang"). Arabic switches the page to right to left.
+// switch on Home or in Settings; that choice is kept on the phone (localStorage "ms_lang"). Arabic switches the page to right to left.
 import { useCallback, useSyncExternalStore } from "react";
 import { AR, AR_PATTERNS, arDate } from "./ar";
 

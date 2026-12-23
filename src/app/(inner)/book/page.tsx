@@ -79,8 +79,8 @@ function Book() {
         </Section>
       )}
 
-      <form onSubmit={submit} className="mt-3.5">
-        <div className="grid grid-cols-2 gap-2.5" role="group" aria-label={t("Weekends")}>
+      <form onSubmit={submit} className="book-form mt-3.5">
+        <div className="book-days grid grid-cols-2 gap-2.5" role="group" aria-label={t("Weekends")}>
           {weekends.map((d) => (
             <button
               key={d}
@@ -106,19 +106,21 @@ function Book() {
           </label>
         </div>
 
-        <div className="mt-6">
+        <div className="book-part mt-6">
           <Segmented fit label="Time of day" options={PARTS.map((p) => [p, p] as [(typeof PARTS)[number], string])} value={part} onChange={setPart} />
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-5">
+        <div className="book-car mt-3 grid grid-cols-2 gap-5">
           <FieldRow label="Colour" id="b-colour" placeholder="White" autoComplete="off" value={colour} onChange={(e) => setColour(e.target.value)} />
           <FieldRow label="Model" id="b-model" placeholder="Land Cruiser" autoComplete="off" value={model} onChange={(e) => setModel(e.target.value)} />
         </div>
 
         {error && <p className="t-foot mt-3 text-alert">{t(error)}</p>}
-        <button className="ios-btn mt-6" disabled={busy || !date || !part || !colour.trim() || !model.trim()}>
+        <div className="ios-cta mt-6">
+        <button className="ios-btn" disabled={busy || !date || !part || !colour.trim() || !model.trim()}>
           {busy ? t("Booking") : date && part ? t(`Book ${dayLabel(date, false)}, ${part.toLowerCase()}`) : t("Book this climb")}
         </button>
+        </div>
         <p className="t-foot mt-3 text-stone">{t("Photographers see the day, the time and your car's colour and model. Never your name or plate.")}</p>
       </form>
 

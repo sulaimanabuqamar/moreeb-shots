@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { track, uid } from "@/lib/beta";
 import { dayLabel } from "@/lib/days";
+import AlbumSwitch from "@/components/AlbumSwitch";
 import ShareSheet from "@/components/ShareSheet";
 import { ActionSheet, Icons, Page, Row, Section } from "@/components/ios";
 import { useT } from "@/lib/i18n";
@@ -16,7 +17,6 @@ type A = { consent: boolean; photos: Photo[]; bookings: Booking[] };
 function Album() {
   const t = useT();
   const [a, setA] = useState<A | null>(null);
-  const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState<{ code: string; id: string } | null>(null);
   const [error, setError] = useState("");
   const [more, setMore] = useState<Photo | null>(null);
@@ -32,23 +32,6 @@ function Album() {
   useEffect(() => {
     load();
   }, [load]);
-
-  async function keep() {
-    setBusy(true);
-    let codes: string[] = [];
-    try {
-      codes = JSON.parse(localStorage.getItem("ms_codes") || "[]");
-    } catch {}
-    const r = await fetch("/api/album", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "consent", uid: uid(), codes }),
-    }).catch(() => null);
-    setBusy(false);
-    if (!r?.ok) return setError("Couldn't start your album. Please try again.");
-    track("album_consent", { checked: true, from: "album" });
-    load();
-  }
 
   async function remove(p: Photo) {
     await fetch("/api/album", {
@@ -96,21 +79,17 @@ function Album() {
       )}
 
       {!a.consent ? (
-        <>
-          <Section
-            footer={
-              <>
-                {t("Album photos stay until you remove them. Without an album they're deleted after 7 days.")}{" "}
-                <Link href="/privacy" className="ios-link">{t("Privacy")}</Link>
-              </>
-            }
-          >
-            <p className="t-body">{t("Every photo you buy, in one album, with the date of each climb.")}</p>
-          </Section>
-          <button className="ios-btn mt-6" disabled={busy} onClick={keep}>
-            {busy ? t("Saving") : t("Keep my photos in an album")}
-          </button>
-        </>
+        <Section
+          className="!mt-0"
+          footer={
+            <>
+              {t("Every photo you buy, in one album, with the date of each climb.")} {t("Album photos stay until you remove them. Without an album they're deleted after 7 days.")}{" "}
+              <Link href="/privacy" className="ios-link">{t("Privacy")}</Link>
+            </>
+          }
+        >
+          <AlbumSwitch from="album" on={false} onChange={load} />
+        </Section>
       ) : days.length === 0 ? (
         <Section footer="Photos you buy show here, with the date of each climb.">
           <Row label="No photos yet" sub="Buy a photo from your gallery and it comes here." />
@@ -126,18 +105,19 @@ function Album() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/api/photo?code=${p.code}&id=${p.id}&kind=full&w=900`} alt={t("Your car on the dune")} className="ios-bleed mt-1.5 min-h-40" />
                   </a>
-                  <div className="mt-1 mb-6 flex items-center gap-6">
-                    <button className="ios-plain small" onClick={() => share(p)}>
-                      {t("Share a link")}
+                  <div className="mt-3 mb-7 grid grid-cols-[1fr_1fr_44px] items-center gap-3">
+                    <button type="button" className="btn-outline half" onClick={() => share(p)}>
+                      {Icons.share}
+                      {t("Share")}
                     </button>
                     <a
-                      className="ios-plain small"
+                      className="btn-outline half"
                       href={`/api/photo?code=${p.code}&id=${p.id}&kind=full&dl=1`}
                       onClick={() => track("photo_downloaded", { code: p.code, photo: p.id, from: "album" })}
                     >
                       {t("Download")}
                     </a>
-                    <button className="ios-plain ms-auto !justify-end" aria-label={t("More")} onClick={() => setMore(p)}>
+                    <button className="ios-plain" aria-label={t("More")} onClick={() => setMore(p)}>
                       {Icons.ellipsis}
                     </button>
                   </div>
@@ -145,6 +125,11 @@ function Album() {
               ))}
           </Section>
         ))
+      )}
+      {a.consent && (
+        <Section>
+          <AlbumSwitch from="album" on onChange={load} />
+        </Section>
       )}
       {sharing && <ShareSheet code={sharing.code} id={sharing.id} onClose={() => setSharing(null)} />}
       {more && (

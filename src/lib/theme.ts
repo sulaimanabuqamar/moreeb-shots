@@ -1,5 +1,5 @@
 "use client";
-// Light, Dark or Automatic (the phone's own setting). Light until the person picks another on Home; the choice is kept on
+// Light, Dark or Automatic (the phone's own setting). Light until the person picks another in Settings; the choice is kept on
 // the phone (localStorage "ms_theme"). THEME_BOOT runs in the page's head, so the first paint already has the right colours:
 // it sets data-theme on <html> (globals.css reads it) and the colour of the bar at the top of the phone.
 import { useSyncExternalStore } from "react";

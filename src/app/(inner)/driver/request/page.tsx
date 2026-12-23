@@ -119,14 +119,12 @@ function RequestStatus() {
           />
         ))}
       </Section>
-      {ready ? (
-        <Link href={`/c/${r.code}`} className="ios-btn mt-8" onClick={() => track("request_open_photos", { code: r.code })}>
-          {t("See your photos")}
-        </Link>
-      ) : (
-        <Section>
-          <Row label="See my photos" href={`/c/${r.code}`} />
-        </Section>
+      {ready && (
+        <div className="ios-cta mt-7">
+          <Link href={`/c/${r.code}`} className="ios-btn" onClick={() => track("request_open_photos", { code: r.code })}>
+            {t("See your photos")}
+          </Link>
+        </div>
       )}
     </Page>
   );

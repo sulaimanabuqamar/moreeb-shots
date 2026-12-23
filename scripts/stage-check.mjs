@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { existsSync, openSync, readSync, closeSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { typePlate } from "./plate-fields.mjs";
 
 const require = createRequire(import.meta.url);
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev";
@@ -56,15 +57,16 @@ console.log(`Moreeb Shots stage check, ${BASE}, ${new Date().toLocaleString("en-
 await line("Home page opens", async () => {
   const r = await D.goto(BASE + "/?t=internal", { waitUntil: "networkidle" });
   if (!r || r.status() !== 200) throw new Error(`status ${r?.status()}`);
-  await D.getByText("Tal Moreeb, Liwa").first().waitFor({ timeout: 10000 });
+  await D.getByText("Tal Moreeb, Liwa").filter({ visible: true }).first().waitFor({ timeout: 10000 });
 });
 const gotCode = await line("Driver gets a code", async () => {
   await signup(D, "/driver/new", "Stage Check Driver", "stage.driver@example.com");
-  await D.fill("#plate", PLATE);
-  await D.locator("input[type=checkbox]").last().check();
+  await typePlate(D, PLATE);
+  await D.locator("input[type=checkbox]:visible").last().check();
   await btn(D, "Get my code").click();
   await D.locator("#colour").waitFor({ timeout: 20000 });
-  code = (await D.locator("main").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
+  code = (await D.locator("main:visible").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
+  if (!D.url().endsWith(`/driver/code?code=${code}`)) throw new Error(`the code page is at ${D.url()}`);
   return code;
 });
 await line("Photographer goes on duty", async () => {
@@ -73,27 +75,27 @@ await line("Photographer goes on duty", async () => {
   await btn(P, "Start shooting").waitFor({ timeout: 30000 });
   await btn(P, "Start shooting").click();
   await P.fill("#duty-name", "Saeed");
-  await P.locator("[role=switch]").first().click();
-  await P.getByText("You are on duty").waitFor({ timeout: 15000 });
+  await P.locator("[role=switch]:visible").first().click();
+  await P.getByText("You are on duty").filter({ visible: true }).waitFor({ timeout: 15000 });
 });
 await line("Driver asks for a photographer", async () => {
   if (!gotCode) throw new Error("no code");
   await D.fill("#colour", "White");
   await D.fill("#model", "Land Cruiser");
   await btn(D, "Request a photographer").click();
-  await D.getByText("Waiting for a photographer").first().waitFor({ timeout: 20000 });
+  await D.getByText("Waiting for a photographer").filter({ visible: true }).first().waitFor({ timeout: 20000 });
 });
 await line("Photographer accepts", async () => {
-  await P.getByText(code).first().waitFor({ timeout: 30000 });
-  await P.locator("div, li").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
-  await P.getByText(PLATE).first().waitFor({ timeout: 20000 });
-  await D.getByText("accepted").first().waitFor({ timeout: 20000 });
+  await P.getByText(code).filter({ visible: true }).first().waitFor({ timeout: 30000 });
+  await P.locator("div:visible, li:visible").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
+  await P.getByText(PLATE).filter({ visible: true }).first().waitFor({ timeout: 20000 });
+  await D.getByText("accepted").filter({ visible: true }).first().waitFor({ timeout: 20000 });
 });
 await line("Upload 2 photos", async () => {
   await btn(P, "Start shooting").click().catch(() => {});
   await sleep(1000);
   await btn(P, "Upload photos").click();
-  await P.locator("input[type=file]").setInputFiles([IMG + "suv-madeup.jpg", IMG + "two-cars-madeup.jpg"]);
+  await P.locator("main:visible input[type=file]").setInputFiles([IMG + "suv-madeup.jpg", IMG + "two-cars-madeup.jpg"]);
   await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
   await P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first().click();
   await P.waitForFunction(() => /\d+ photos? sent to/.test(document.body.innerText), null, { timeout: 180000 });
@@ -109,22 +111,51 @@ await line("Other cars erased, photos ready", async () => {
 await line("Gallery shows the photos", async () => {
   const g = await D.evaluate(async (c) => (await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json()), code);
   await D.locator("a").filter({ hasText: "See your photos" }).click();
-  await D.locator('img[alt="Your car on the dune"]').first().waitFor({ timeout: 20000 });
+  await D.locator('img[alt="Your car on the dune"]:visible').first().waitFor({ timeout: 20000 });
   if (!g.photos?.length) throw new Error("no photo shown");
   return `${g.photos.length} shown, ${g.held ?? 0} held (car not found), ${g.waiting ?? 0} waiting`;
 });
 await line("Payment sheet, Stripe test mode", async () => {
-  // the "How were your photos?" sheet opens a few seconds after the gallery: answer "Not now" so it doesn't cover the payment
-  try { await D.getByText("How were your photos?").waitFor({ timeout: 9000 }); await sleep(800); await btn(D, "Not now").click(); await sleep(700); } catch {}
+  // The review is asked after buying or downloading, never over photos that haven't been bought yet.
+  await sleep(7000);
+  if (await D.getByText("How were your photos?").filter({ visible: true }).count()) throw new Error("the review covered the photos");
   const pay = await D.evaluate(async () => (await (await fetch("/api/pay", { cache: "no-store" })).json()));
   if (!pay.enabled || !pay.test) throw new Error(`pay enabled=${pay.enabled} test=${pay.test}`);
   await btn(D, "Buy this photo").click();
-  await D.getByText("Test payment, no money moves.", { exact: true }).waitFor({ timeout: 15000 });
+  await D.getByText("Test payment, no money moves.", { exact: true }).filter({ visible: true }).waitFor({ timeout: 15000 });
   await sleep(3000);
-  const sc = D.getByText("Pay with a test card instead");
+  const sc = D.getByText("Pay with a test card instead").filter({ visible: true });
   if (await sc.count()) await sc.click();
   await D.frameLocator('iframe[title*="Secure payment input"]').first().locator('input[name="number"]').waitFor({ timeout: 30000 });
   return "card field loaded, nothing paid";
+});
+const barClear = (p, name) => p.evaluate((n) => { // the button is on screen and above the floating bar, without scrolling
+  const bar = [...document.querySelectorAll(".ios-tabbar")].find((e) => e.offsetParent !== null || e.getClientRects().length).getBoundingClientRect();
+  const el = [...document.querySelectorAll("button, a")].find((e) => e.getClientRects().length && new RegExp(n).test(e.textContent.trim())); if (!el) return "not found";
+  const r = el.getBoundingClientRect(); return scrollY === 0 && r.top >= 0 && r.bottom <= bar.top ? "" : `scroll ${scrollY}, bottom ${Math.round(r.bottom)}, bar ${Math.round(bar.top)}`; }, name);
+await line("Back returns to the code", async () => {
+  await btn(D, "Cancel").click(); await sleep(500);
+  const back = async (want) => { await D.locator(".ios-nav button.ios-plain:visible").first().click(); await D.waitForURL((u) => (u.pathname + u.search) === want, { timeout: 10000 }); await sleep(400); };
+  await back(`/driver/request?code=${code}`);
+  await back(`/driver/code?code=${code}`);
+  await back("/driver");
+});
+await line("Book button above the bar", async () => {
+  await D.goto(BASE + "/book", { waitUntil: "networkidle" });
+  await D.locator("button[aria-pressed]:visible").nth(2).click();
+  await btn(D, "Sunset").click();
+  await D.fill("#b-colour", "White"); await D.fill("#b-model", "Land Cruiser");
+  await D.evaluate(() => (document.activeElement?.blur(), scrollTo(0, 0))); await sleep(300);
+  const why = await barClear(D, "^Book (Sat|Sun)");
+  if (why) throw new Error(why);
+  return "not booked, only checked";
+});
+await line("Settings pages", async () => {
+  await D.goto(BASE + "/settings", { waitUntil: "networkidle" });
+  for (const t of ["Language", "Appearance", "Take the photos myself", "How it works", "Privacy", "Report a problem"]) await D.getByText(t, { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
+  await P.goto(BASE + "/photographer/settings", { waitUntil: "networkidle" });
+  for (const t of ["Switch to driver", "Switch code"]) await P.getByText(t, { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
+  return "driver and photographer";
 });
 await line("QR sign points to /driver/new", async () => {
   const Q = await mk();

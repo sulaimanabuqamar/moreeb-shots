@@ -1,6 +1,7 @@
 // A judge's first minute: a phone that has never opened the app scans the QR code (opens /driver/new) and gets a code.
 // Counts taps and typed fields, and times it with a person's pace (a tap every 0.6 s, typing 8 letters a second).
 // Usage: node scripts/judge-minute.mjs out <chromium|webkit> [3g]
+import { typePlate } from "./plate-fields.mjs";
 import { chromium, webkit, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev";
@@ -23,11 +24,11 @@ await type(p.locator("#beta-name"), "Demo Judge", "name");
 await type(p.locator("#beta-email"), "demo.judge@example.com", "email");
 await tap(p.locator("form[data-beta-private] input[type=checkbox]"), "privacy box");
 await tap(p.locator("button:visible").filter({ hasText: "Continue" }).first(), "Continue");
-await type(p.locator("#plate"), "A 47", "plate");
-await tap(p.locator("input[type=checkbox]").last(), "consent box");
+await typePlate(p, "A 47");
+await tap(p.locator("input[type=checkbox]:visible").last(), "consent box");
 await tap(p.locator("button:visible").filter({ hasText: "Get my code" }).first(), "Get my code");
 await p.locator("#colour").waitFor({ timeout: 60000 });
-const code = (await p.locator("main").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
+const code = (await p.locator("main:visible").innerText()).match(/MS-[A-Z0-9]{4}/)[0];
 const r = { engine, net: net || "normal", firstScreenS: firstScreen, codeS: at(), code, taps, typedFields: fields, steps: log };
 await p.screenshot({ path: `${OUT}/judge-${engine}-${net || "normal"}.png` });
 console.log(JSON.stringify(r)); writeFileSync(`${OUT}/judge-${engine}-${net || "normal"}.json`, JSON.stringify(r, null, 1));

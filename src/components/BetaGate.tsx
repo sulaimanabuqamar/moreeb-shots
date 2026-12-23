@@ -1,8 +1,10 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { isSignedUp, signUp, track, type Role } from "@/lib/beta";
 import { FieldRow, Page, Tick } from "@/components/ios";
 import { useT } from "@/lib/i18n";
+import { goBack } from "@/lib/nav";
 
 // Before first use, drivers and photographers give a name and email (beta test). Shown in place of the screen.
 export default function BetaGate({ role, children }: { role: Role; children: React.ReactNode }) {
@@ -13,6 +15,7 @@ export default function BetaGate({ role, children }: { role: Role; children: Rea
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const t = useT();
+  const router = useRouter();
 
   useEffect(() => {
     const ok = isSignedUp();
@@ -40,7 +43,7 @@ export default function BetaGate({ role, children }: { role: Role; children: Rea
   }
 
   return (
-    <Page title={role === "driver" ? "Who's climbing?" : "Who's shooting?"} back>
+    <Page title={role === "driver" ? "Who's climbing?" : "Who's shooting?"} onBack={() => goBack(router, "/")}>
       <form onSubmit={submit} data-beta-private>
         <div className="mt-3">
           <FieldRow label="Name" id="beta-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -58,6 +61,7 @@ export default function BetaGate({ role, children }: { role: Role; children: Rea
         </div>
         <div className="mt-3.5">
           <Tick
+            privacy
             text="I agree to how Moreeb Shots uses my data."
             checked={agree}
             onChange={(v) => (setAgree(v), track("consent_changed", { box: "beta sign-up", role, checked: v }))}
