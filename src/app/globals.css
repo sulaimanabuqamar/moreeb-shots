@@ -487,3 +487,11 @@ input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-
 [dir="rtl"] .ios-back-chevron {
   transform: scaleX(-1);
 }
+
+/* Language switch on Home: a clear, full-size tap target (44 pt) with a globe. */
+.ios-lang-switch {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  border-radius: 999px; background: var(--ms-fill, rgba(120, 120, 128, 0.12)); color: var(--ms-tint);
+  font-size: 17px; font-weight: 600;
+}
+.ios-lang-switch:active { opacity: 0.6; }

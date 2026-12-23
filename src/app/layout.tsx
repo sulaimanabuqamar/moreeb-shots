@@ -22,10 +22,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-svh antialiased">
-        {/* Arabic is right to left: set the direction before the first paint, from the choice kept on the phone. */}
+        {/* Arabic is right to left: set the direction before the first paint (the choice kept on the phone, else the phone's language). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("ms_lang")==="ar"){document.documentElement.lang="ar";document.documentElement.dir="rtl"}}catch(e){}`,
+            __html: `try{var k=localStorage.getItem("ms_lang"),p=((navigator.languages&&navigator.languages[0])||navigator.language||"").toLowerCase();if(k==="ar"||(k!=="en"&&p.indexOf("ar")===0)){document.documentElement.lang="ar";document.documentElement.dir="rtl"}}catch(e){}`,
           }}
         />
         <BetaTracker />

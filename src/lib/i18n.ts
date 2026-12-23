@@ -1,6 +1,7 @@
 "use client";
 // English and Arabic. English strings in the code are the keys; Arabic comes from AR (src/lib/ar.ts).
-// The choice is kept on the phone (localStorage "ms_lang"); Arabic switches the whole page to right to left.
+// The phone's own language decides (Arabic phone, Arabic app; anything else, English) until the person flips the
+// switch on Home; that choice is kept on the phone (localStorage "ms_lang"). Arabic switches the page to right to left.
 import { useCallback, useSyncExternalStore } from "react";
 import { AR, AR_PATTERNS, arDate } from "./ar";
 
@@ -8,21 +9,22 @@ export type Lang = "en" | "ar";
 const KEY = "ms_lang";
 const listeners = new Set<() => void>();
 
-export function getLang(): Lang {
+/** The phone's language: Arabic if the phone's first language is Arabic, otherwise English. */
+export function phoneLang(): Lang {
   try {
-    return localStorage.getItem(KEY) === "ar" ? "ar" : "en";
+    const first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+    return first.toLowerCase().startsWith("ar") ? "ar" : "en";
   } catch {
     return "en";
   }
 }
 
-/** Has this phone chosen a language yet? (First open asks.) */
-export function langChosen(): boolean {
+export function getLang(): Lang {
   try {
-    return localStorage.getItem(KEY) !== null;
-  } catch {
-    return true;
-  }
+    const kept = localStorage.getItem(KEY);
+    if (kept === "ar" || kept === "en") return kept;
+  } catch {}
+  return phoneLang();
 }
 
 export function applyLang(l: Lang) {
