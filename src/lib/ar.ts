@@ -12,6 +12,10 @@ export const AR: Record<string, string> = {
   Earnings: "الأرباح",
   Back: "رجوع",
   Close: "إغلاق",
+  "The photo didn't arrive. Tap Upload to try again.": "لم تصل الصورة. اضغط «ارفع» لتحاول مرة أخرى.",
+  "Didn't finish uploading": "لم يكتمل الرفع",
+  "Upload them now": "ارفعها الآن",
+  "Discard them": "احذفها",
   Cancel: "إلغاء",
   Continue: "متابعة",
   Done: "تم",
@@ -466,6 +470,8 @@ export function arDate(s: string) {
 const DATE = String.raw`((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? \d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: \d{4})?)`;
 
 export const AR_PATTERNS: [RegExp, (...m: string[]) => string][] = [
+  [/^(\d+) photos? for (MS-[A-Z0-9]{4}|drone shots) stopped when the app closed\. They're still on this phone\.$/,
+    (n, c) => `توقّف رفع ${photos(+n)} ${c === "drone shots" ? "من صور الدرون" : "للرمز " + c} عند إغلاق التطبيق. ما زالت على هذا الهاتف.`],
   [/^(\d+) photos? (?:is|are) ready$/, (n) => `${photos(+n)} ${+n === 1 ? "جاهزة" : "جاهزة"}`],
   [/^We couldn't find your car in (\d+) photos?, so (?:it isn't|they aren't) shown\.$/, (n) => `لم نتمكن من العثور على سيارتك في ${photos(+n)}، لذلك لا تُعرض.`],
   [/^We couldn't find your car in (\d+) photos?, so none are shown\. Ask the photographer for another shot with your number plate in view\.$/,

@@ -445,11 +445,11 @@ function Photographer() {
       </p>
       {cutOff.length > 0 && cutGroup.length > 0 && (
         <Section
-          header="Didn't finish uploading"
-          footer={`${cutGroup.length} ${cutGroup.length === 1 ? "photo" : "photos"} for ${cutOff[0].drone ? "drone shots" : cutOff[0].code} stopped when the app closed. They're still on this phone.`}
+          header={t("Didn't finish uploading")}
+          footer={t(`${cutGroup.length} ${cutGroup.length === 1 ? "photo" : "photos"} for ${cutOff[0].drone ? "drone shots" : cutOff[0].code} stopped when the app closed. They're still on this phone.`)}
         >
           <Row
-            label="Upload them now"
+            label={t("Upload them now")}
             onClick={() => {
               const first = cutOff[0];
               const mine = cutGroup;
@@ -467,7 +467,7 @@ function Photographer() {
             }}
           />
           <Row
-            label="Discard them"
+            label={t("Discard them")}
             onClick={() => {
               for (const p of cutGroup) removePending(p.id).catch(() => {});
               setCutOff(cutOff.filter((p) => !cutGroup.includes(p)));
