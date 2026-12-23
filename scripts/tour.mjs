@@ -35,13 +35,19 @@ async function signup(p, path, name, email) {
   await p.locator("form[data-beta-private] input[type=checkbox]").check();
 }
 let code = "", id = "", token = "";
-await step("first open: language choice", async () => {
-  const c = await b.newContext({ ...DEV, colorScheme: dark ? "dark" : "light" }); const F = await c.newPage();
-  await F.goto(BASE + "/?t=internal", { waitUntil: "networkidle" }); await sleep(800); await shot(F, "00-first-open");
-  await F.locator(".ios-alert button").filter({ hasText: LANG === "ar" ? "العربية" : "English" }).click(); await sleep(800); await shot(F, "00b-after-choice");
-  const dir = await F.evaluate(() => document.documentElement.dir || "ltr"); log("dir after choice", dir);
-  if ((LANG === "ar") !== (dir === "rtl")) throw new Error("direction is " + dir);
-  await c.close();
+await step("first open: the phone's language", async () => {
+  // No question at the start: an Arabic phone opens in Arabic, any other phone in English; the switch on Home flips it.
+  for (const [loc, want] of [["ar-AE", "rtl"], ["en-US", "ltr"]]) {
+    const c = await b.newContext({ ...DEV, locale: loc, colorScheme: dark ? "dark" : "light" }); const F = await c.newPage();
+    await F.goto(BASE + "/?t=internal", { waitUntil: "networkidle" }); await sleep(800); await shot(F, `00-first-open-${loc}`);
+    const dir = await F.evaluate(() => document.documentElement.dir || "ltr"); log("phone", loc, "opens", dir);
+    if (dir !== want) throw new Error(`${loc} phone opened ${dir}`);
+    if (await F.locator(".ios-alert").count()) throw new Error("a language question was shown");
+    await F.locator(".ios-lang-switch").click(); await sleep(600);
+    const dir2 = await F.evaluate(() => document.documentElement.dir || "ltr"); log("after the switch", dir2);
+    if (dir2 === want) throw new Error("the switch on Home did nothing");
+    await shot(F, `00b-switched-${loc}`); await c.close();
+  }
 });
 await step("home", async () => { await D.goto(BASE + "/?t=internal", { waitUntil: "networkidle" }); await shot(D, "01-home"); });
 await step("photographer sign-up + duty", async () => {
@@ -155,6 +161,8 @@ await step("photographer booked ahead", async () => {
   await btn(P, "Accept").click(); await txt(P, "Your booked climbs").waitFor({ timeout: 20000 });
 });
 await step("driver home", async () => { await D.goto(BASE + "/driver", { waitUntil: "networkidle" }); await shot(D, "20-driver-home"); });
+await step("privacy", async () => { await D.goto(BASE + "/privacy", { waitUntil: "networkidle" }); await txt(D, "Our server reads the plate").waitFor({ timeout: 15000 }); await txt(D, "Our server reads the plate").scrollIntoViewIfNeeded(); await shot(D, "21-privacy"); });
+await step("how it works", async () => { await D.goto(BASE + "/demo", { waitUntil: "networkidle" }); await shot(D, "22-how-it-works"); });
 await step("deck shots", async () => {
   await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await txt(P, "You are on duty").first().waitFor(); await P.evaluate(() => scrollTo(0, 0)); await shot(P, "deck-duty");
   await D.goto(BASE + "/album", { waitUntil: "networkidle" }); await D.getByText(/Climb on|صعود يوم/).first().waitFor(); await D.waitForFunction(() => [...document.images].every((i) => i.complete)); await shot(D, "deck-album");
