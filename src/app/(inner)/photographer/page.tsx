@@ -8,6 +8,7 @@ import { decodeToCanvas, exportPhoto, REVIEW_MAX } from "@/lib/imaging";
 import { reportError, track } from "@/lib/beta";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
 import DutyPanel, { type Req } from "@/components/DutyPanel";
+import { clearPending, listPending, removePending, savePending, type Pending } from "@/lib/pendingUploads";
 import { Alert, FieldRow, Icons, Page, Row, Section } from "@/components/ios";
 
 type Item = {
@@ -40,6 +41,11 @@ function Photographer() {
   const [req, setReq] = useState<Req | null>(null); // the driver request this upload is for, if any
   const [marking, setMarking] = useState(false);
   const [switching, setSwitching] = useState(false);
+  const [cutOff, setCutOff] = useState<Pending[]>([]); // photos from an upload that was cut off (app closed)
+
+  useEffect(() => {
+    if (pid) listPending().then(setCutOff).catch(() => {});
+  }, [pid]);
 
   useEffect(() => {
     let saved = "";
@@ -122,7 +128,7 @@ function Photographer() {
     else setCodeMsg("No consent on record for this code. Don't photograph this car.");
   }
 
-  async function addFiles(list: FileList | null) {
+  async function addFiles(list: FileList | File[] | null) {
     if (!list) return;
     // The same photo picked twice (same name and size) is added once, so a driver never gets it twice.
     const seen = new Set(items.map((i) => `${i.file.name}|${i.file.size}`));
@@ -167,6 +173,8 @@ function Photographer() {
     const started = Date.now();
     track("upload_started", { count: items.filter((i) => i.state !== "done").length, drone, code: drone ? null : code });
     if (req) reqStep("uploading");
+    // Keep each photo on the phone until it is sent, so closing the app mid-upload loses nothing.
+    await savePending(items.filter((x) => x.state !== "done").map((x) => ({ id: x.id, code, drone, name: x.file.name, type: x.file.type, blob: x.file, at: Date.now() }))).catch(() => {});
     for (const it of items) {
       if (it.state === "done") continue;
       update(it.id, { state: "uploading", error: undefined });
@@ -199,6 +207,7 @@ function Photographer() {
           });
         }
         update(it.id, { state: "done" });
+        removePending(it.id).catch(() => {});
         ok++;
         track("photo_uploaded", { code: drone ? null : code, photo: it.id, drone, kb: Math.round((fullJpeg.size + previewJpeg.size) / 1024), ms: Date.now() - t0 });
       } catch (e) {
@@ -399,6 +408,35 @@ function Photographer() {
       <p className="ios-intro t-sub mt-1 px-1 text-stone">
         Photographer code <span className="mono-code text-char">{pid}</span>
       </p>
+      {cutOff.length > 0 && (
+        <Section
+          header="Didn't finish uploading"
+          footer={`${cutOff.length} ${cutOff.length === 1 ? "photo" : "photos"} for ${cutOff[0].drone ? "drone shots" : cutOff[0].code} stopped when the app closed. They're still on this phone.`}
+        >
+          <Row
+            label="Upload them now"
+            onClick={() => {
+              const first = cutOff[0];
+              const mine = cutOff.filter((p) => p.code === first.code && p.drone === first.drone);
+              if (first.drone) setDrone(true);
+              else {
+                setCodeInput(first.code);
+                setCode(first.code);
+              }
+              clearPending().catch(() => {});
+              setCutOff([]);
+              addFiles(mine.map((p) => new File([p.blob], p.name, { type: p.type || "image/jpeg" })));
+            }}
+          />
+          <Row
+            label="Discard them"
+            onClick={() => {
+              clearPending().catch(() => {});
+              setCutOff([]);
+            }}
+          />
+        </Section>
+      )}
       <DutyPanel
         pid={pid}
         onUpload={(r) => {
