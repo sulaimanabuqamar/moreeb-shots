@@ -97,6 +97,26 @@ for (const closeAt of (process.env.CLOSE_AT || "1200").split(/\s+/).map(Number))
   const g1 = await settle(code, 2);
   return { code, offered, ...g1, expected: 2, ok: g1.shown + g1.held === 2, reopened: after.replace(/\s+/g, " ").slice(0, 200) };
 });
+await test("two codes cut off", async () => {  // the app closed mid-upload for two drivers in a row: each code is offered and finished in turn
+  const a = await newDriver();
+  await pick(["suv-madeup.jpg", "two-cars-madeup.jpg"]); await tapUpload(); await sleep(400);
+  await P.close(); P = await cP.newPage(); await P.goto(BASE + "/photographer", { waitUntil: "networkidle" });
+  const b = await newDriver();
+  await pick(["suv-madeup.jpg", "two-cars-madeup.jpg"]); await tapUpload(); await sleep(400);
+  await P.close(); P = await cP.newPage(); await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await sleep(3000);
+  const offers = [];
+  for (let k = 0; k < 3; k++) {
+    const txt = await P.evaluate(() => document.body.innerText);
+    if (!txt.includes("Didn't finish uploading")) break;
+    offers.push((txt.match(/\d+ photos? for MS-[A-Z0-9]{4} stopped/) || [""])[0]);
+    await btn(P, "Upload them now").click();
+    await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
+    await tapUpload(); await sent();
+    await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await sleep(2000);
+  }
+  const ga = await settle(a.code, 2), gb = await settle(b.code, 2);
+  return { codes: [a.code, b.code], offers, a: ga.shown + ga.held, b: gb.shown + gb.held, expected: 2, ok: ga.shown + ga.held === 2 && gb.shown + gb.held === 2 };
+});
 await test("same photo sent twice", async () => {
   const { code } = await newDriver();
   await pick(["suv-madeup.jpg", "suv-madeup.jpg"]); const n1 = await P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first().innerText();
