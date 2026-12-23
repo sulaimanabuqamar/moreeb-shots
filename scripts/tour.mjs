@@ -16,7 +16,9 @@ mkdirSync(OUT, { recursive: true });
 const b = await (process.env.ENGINE === "chromium" ? chromium : webkit).launch();  // chromium on Linux runners: Stripe never loads in WebKit there
 const dark = process.env.DARK === "1";
 const DEV = devices[process.env.DEVICE || "iPhone 15"];
-const mk = async () => { const c = await b.newContext({ ...DEV, ...(process.env.FULL ? { viewport: DEV.viewport } : {}), colorScheme: dark ? "dark" : "light" });
+// ZOOM=1.5 = Safari's page zoom (aA menu, "larger text" for web pages): the page lays out in a viewport 1.5x narrower, drawn 1.5x bigger
+const Z = +(process.env.ZOOM || 1), ZV = Z === 1 ? {} : { viewport: { width: Math.round(DEV.viewport.width / Z), height: Math.round(DEV.viewport.height / Z) }, deviceScaleFactor: DEV.deviceScaleFactor * Z };
+const mk = async () => { const c = await b.newContext({ ...DEV, ...(process.env.FULL ? { viewport: DEV.viewport } : {}), ...ZV, colorScheme: dark ? "dark" : "light" });
   if (process.env.NO_LANG !== "1") await c.addInitScript((l) => { try { localStorage.setItem("ms_lang", l); } catch {} }, LANG);
   return c.newPage(); };
 const D = await mk(), P = await mk();
