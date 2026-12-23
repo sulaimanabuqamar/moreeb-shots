@@ -53,7 +53,10 @@ async function settle(code, expect) {  // wait until the job has handled every p
   return g;
 }
 const rows = [];
+// ONLY="app closed" runs just the tests whose name contains it; CLOSE_AT="600 1200 2400" closes the app at each of those ms.
+const ONLY = process.env.ONLY || "";
 async function test(name, fn) {
+  if (ONLY && !name.includes(ONLY)) return;
   const t0 = Date.now(); let r;
   try { r = await fn(); } catch (e) { r = { error: e.message.split("\n")[0] }; }
   r = { test: name, secs: +((Date.now() - t0) / 1000).toFixed(1), ...r }; rows.push(r); console.log(JSON.stringify(r));
@@ -80,9 +83,9 @@ await test("connection drops halfway", async () => {
   await sent(240000).catch(() => {});
   const g = await settle(code, 2); return { code, retried, ...g, expected: 2, ok: g.shown + g.held === 2, screenAfterDrop: ui.replace(/\s+/g, " ").slice(0, 200) };
 });
-await test("app closed during upload", async () => {
+for (const closeAt of (process.env.CLOSE_AT || "1200").split(/\s+/).map(Number)) await test(`app closed during upload${closeAt === 1200 ? "" : ` at ${closeAt} ms`}`, async () => {
   const { code } = await newDriver();
-  await pick(["suv-madeup.jpg", "two-cars-madeup.jpg"]); await tapUpload(); await sleep(1200);
+  await pick(["suv-madeup.jpg", "two-cars-madeup.jpg"]); await tapUpload(); await sleep(closeAt);
   await P.close(); P = await cP.newPage(); await P.goto(BASE + "/photographer", { waitUntil: "networkidle" });
   await sleep(3000); const after = await P.evaluate(() => document.body.innerText.slice(0, 500));
   const offered = after.includes("Didn't finish uploading");
