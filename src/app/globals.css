@@ -165,7 +165,7 @@ body {
 }
 .ios-content.bare { padding-top: calc(16px + env(safe-area-inset-top)); }
 .ios-content.has-tabs { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
-.ios-large-title { padding: 8px 0 8px; text-wrap: balance; overflow-wrap: anywhere; }
+.ios-large-title { padding: 8px 0 12px; text-wrap: balance; overflow-wrap: anywhere; }
 
 /* A photo from one edge of the phone to the other. */
 .ios-bleed { display: block; width: calc(100% + 2 * var(--side, 0px)); max-width: none; margin-inline: calc(-1 * var(--side, 0px)); background: var(--ms-photo); }
@@ -213,14 +213,14 @@ form > .ios-section:first-child { margin-top: 38px; }
 .ios-section-header { padding-bottom: 6px; font-size: 14px; line-height: 20px; color: var(--ms-label2); }
 .ios-section-header.prominent {
   padding-bottom: 4px;
-  font-size: 20px;
-  line-height: 25px;
+  font-size: 18.5px;
+  line-height: 24px;
   font-weight: 800;
   font-variation-settings: "wdth" 125;
   letter-spacing: -0.01em;
   color: var(--ms-label);
 }
-.ios-section-footer { padding-top: 10px; font-size: 14px; line-height: 20px; color: var(--ms-label2); }
+.ios-section-footer { padding-top: 9px; font-size: 15px; line-height: 20px; color: var(--ms-label2); }
 .ios-section-footer a { display: inline-block; padding: 12px 0; margin: -12px 0; color: var(--ms-label); }  /* a 44 pt tap area, same layout */
 .ios-row {
   position: relative;
@@ -228,8 +228,8 @@ form > .ios-section:first-child { margin-top: 38px; }
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 56px;
-  padding: 14px 0;
+  min-height: 59px;
+  padding: 15px 0;
   text-align: start;
   font-size: 17px;
   line-height: 23px;
@@ -244,7 +244,7 @@ button.ios-row:disabled { color: var(--ms-label3); }
 .ios-row-sub { font-size: 15px; line-height: 20px; font-weight: 400; color: var(--ms-label2); }
 .ios-row-detail { color: var(--ms-label2); font-weight: 400; text-align: end; flex-shrink: 0; }
 .ios-row-detail .mono-code { font-size: 19px; }
-.ios-chevron { flex-shrink: 0; color: var(--ms-label3); }
+.ios-chevron { flex-shrink: 0; margin-inline-end: 5px; color: var(--ms-label3); }
 .ios-row.destructive { color: var(--ms-red); }
 .ios-row.centered { justify-content: center; text-align: center; }
 
@@ -354,8 +354,9 @@ button.ios-row:disabled { color: var(--ms-label3); }
 }
 .ios-cta > .ios-btn:disabled { opacity: 1; background: color-mix(in srgb, var(--ms-btn) 35%, var(--ms-bg)); }
 
-/* Short screens (Safari with its bars showing): Book fits without scrolling. */
+/* Short screens (Safari with its bars showing): Book and the request steps fit without scrolling. */
 @media (max-height: 760px) {
+  .steps .ios-row { min-height: 48px; padding-block: 9px; }
   .book-form { margin-top: 6px !important; }
   .book-form .ios-choice { min-height: 44px; }
   .book-form .book-days { gap: 8px 10px; }
@@ -457,7 +458,8 @@ button.ios-row:disabled { color: var(--ms-label3); }
   .ios-choice { padding-inline: 5px; font-size: 15px; }
   .ios-seg.fit > .ios-choice { min-width: max-content; }
   .grid-cols-2 > :is(.ios-btn, .btn-outline) { padding-inline: 6px; font-size: 16px; }
-  .ios-section-header.prominent { font-size: 18.5px; }
+  .ios-section-header.prominent { font-size: 17.5px; }
+  .ios-section-footer { font-size: 14px; }
   [dir="rtl"] .grid-cols-2 > :is(.ios-btn, .btn-outline) { padding-inline: 4px; font-size: 14.5px; }
 }
 

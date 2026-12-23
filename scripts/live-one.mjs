@@ -1,14 +1,14 @@
 // One upload through the live job with a chosen photo and plate (team test accounts, ?t=internal).
 // Usage: IMG=ai-check/c02.jpg PLATE="DUBAI A 47213" node scripts/live-one.mjs out
 // Prints the code, the upload time and what the driver sees (shown / held) once the job has handled the photo.
-import { chromium, devices } from "playwright";
+import { chromium, webkit, devices } from "playwright";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { typePlate } from "./plate-fields.mjs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "out";
 const IMG = decodeURIComponent(new URL("../docs/demo-assets/" + (process.env.IMG || "ai-check/c02.jpg"), import.meta.url).pathname);
 const PLATE = process.env.PLATE || "DUBAI A 47213", COLOUR = process.env.COLOUR || "White", MODEL = process.env.MODEL || "Land Cruiser";
 mkdirSync(OUT, { recursive: true });
-const b = await chromium.launch();
+const b = await (process.env.ENGINE === "chromium" ? chromium : webkit).launch();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: t }).first();
 const mkctx = async () => { const c = await b.newContext({ ...devices["iPhone 15"] }); await c.addInitScript(() => { try { localStorage.setItem("ms_lang", "en"); } catch {} }); return c; };

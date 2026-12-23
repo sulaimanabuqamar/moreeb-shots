@@ -39,7 +39,7 @@ export const Icons = {
 export function Chevron() {
   return (
     <svg className="ios-chevron" width="8" height="14" viewBox="0 0 8 14" aria-hidden="true">
-      <path d="M1.5 1.5L6.5 7l-5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M1.2 1.2L6.800 7l-5.600 5.800" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

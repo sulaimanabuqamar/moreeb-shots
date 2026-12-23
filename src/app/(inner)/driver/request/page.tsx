@@ -102,7 +102,7 @@ function RequestStatus() {
       <p className="ios-intro t-sub text-stone">
         {r.colour} {r.model}{t(", code")} <span className="mono-code text-char">{r.code}</span>
       </p>
-      <Section footer={t(note)}>
+      <Section className="steps" footer={t(note)}>
         {steps.map(([label, done], i) => (
           <Row
             key={i}
