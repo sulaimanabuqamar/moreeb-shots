@@ -174,7 +174,7 @@ body {
 .ios-section-header { padding: 0 16px 7px; font-size: 13px; line-height: 18px; color: var(--ms-label2); }
 .ios-section-header.prominent { padding: 0 4px 8px; font-size: 20px; line-height: 25px; font-weight: 600; color: var(--ms-label); letter-spacing: 0.38px; }
 .ios-section-footer { padding: 7px 16px 0; font-size: 13px; line-height: 18px; color: var(--ms-label2); }
-.ios-section-footer a { color: var(--ms-tint); }
+.ios-section-footer a { color: var(--ms-tint); display: inline-block; padding: 13px 0; margin: -13px 0; }  /* a 44 pt tap area, same layout */
 .ios-group { background: var(--ms-cell); border-radius: 10px; overflow: hidden; }
 .ios-row {
   position: relative;

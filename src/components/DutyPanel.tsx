@@ -128,7 +128,7 @@ export default function DutyPanel({ pid, onUpload }: { pid: string; onUpload: (r
       {sales && sales.count > 0 && (
         <Section footer={`You have earned AED ${sales.earned} from ${sales.count} ${sales.count === 1 ? "photo" : "photos"}. Test payments, no money moves.`}>
           {recentSale ? (
-            <Row label={<span className="font-semibold">Sold: a photo for {recentSale.code}, AED {recentSale.share} to you.</span>} href="/ledger" />
+            <Row label={<span className="font-semibold">Sold: a photo for <span className="whitespace-nowrap">{recentSale.code}</span>, AED {recentSale.share} to you.</span>} href="/ledger" />
           ) : (
             <Row label="Earnings" detail={`AED ${sales.earned}`} href="/ledger" />
           )}

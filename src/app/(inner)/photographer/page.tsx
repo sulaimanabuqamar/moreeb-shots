@@ -325,12 +325,18 @@ function Photographer() {
                     {it.state === "done" && "Uploaded"}
                     {it.state === "error" && "Failed"}
                   </span>
-                  {it.state === "ready" && !uploading && (
-                    <button className="-m-2 p-2 font-semibold" onClick={() => remove(it.id)} aria-label="Remove this photo">
-                      Remove
-                    </button>
-                  )}
                 </figcaption>
+                {it.state === "ready" && !uploading && (
+                  <button
+                    className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center"
+                    onClick={() => remove(it.id)}
+                    aria-label="Remove this photo"
+                  >
+                    <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-[15px] leading-none text-white">
+                      ×
+                    </span>
+                  </button>
+                )}
               </figure>
             ))}
           </div>
