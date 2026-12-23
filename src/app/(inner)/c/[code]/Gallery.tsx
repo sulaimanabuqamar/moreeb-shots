@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { makeClimbCard } from "@/lib/card";
-import { PHOTOGRAPHER_SHARE, PROCESSING_MINUTES, normalizeCode } from "@/lib/codes";
+import { PHOTOGRAPHER_SHARE, normalizeCode } from "@/lib/codes";
 import { track, uid } from "@/lib/beta";
 import ShareSheet from "@/components/ShareSheet";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
@@ -216,10 +216,10 @@ export default function Gallery({ code: raw }: { code: string }) {
         <Section
           footer={
             g.waiting
-              ? `Your ${g.waiting === 1 ? "photo is" : `${g.waiting} photos are`} being prepared. This takes about ${PROCESSING_MINUTES} minutes, and this page updates by itself.`
+              ? `Your ${g.waiting === 1 ? "photo is" : `${g.waiting} photos are`} being prepared. This usually takes under a minute, and this page updates by itself.`
               : g.held
                 ? heldNote(0, g.held)
-                : `There are no photos yet. They show here about ${PROCESSING_MINUTES} minutes after the photographer uploads them, and this page updates by itself.`
+                : `There are no photos yet. They usually show here under a minute after the photographer uploads them, and this page updates by itself.`
           }
         >
           <Row label="Check again" tone="tinted" onClick={load} />
@@ -229,7 +229,7 @@ export default function Gallery({ code: raw }: { code: string }) {
           {(g.held ?? 0) > 0 && <p className="t-foot mt-3 px-4 text-stone">{t(heldNote(photos.length, g.held ?? 0))}</p>}
           {(g.waiting ?? 0) > 0 && (
             <p className="t-foot mt-3 px-4 text-stone">
-              {t(`${g.waiting} more ${g.waiting === 1 ? "photo is" : "photos are"} being prepared. This takes about ${PROCESSING_MINUTES} minutes.`)}
+              {t(`${g.waiting} more ${g.waiting === 1 ? "photo is" : "photos are"} being prepared. This usually takes under a minute.`)}
             </p>
           )}
           {photos.map((p) => (

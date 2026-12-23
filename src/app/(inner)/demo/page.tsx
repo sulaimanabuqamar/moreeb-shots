@@ -162,7 +162,7 @@ const STEPS: Step[] = [
   {
     side: "driver",
     title: "Find your photos with your code",
-    body: "Within a few minutes of the upload, Claude picks out the driver's car by its plate, then by its look, and every other car is erased. The driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.",
+    body: "Our server reads the plate. If it can't, Claude looks at the photo. Every other car is erased. The driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.",
     screen: (
       <Phone>
         <H>Your photos</H>

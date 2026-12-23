@@ -3,6 +3,13 @@
 // Lines with numbers or names in them are matched by AR_PATTERNS below.
 
 export const AR: Record<string, string> = {
+  "Our server reads the plate. If it can't, Claude looks at the photo (Claude is an AI model by Anthropic). Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.": "يقرأ خادمنا اللوحة. وإن لم يستطع، ينظر Claude إلى الصورة (وClaude نموذج ذكاء اصطناعي من Anthropic). ثم تُزال كل السيارات الأخرى بأداة LaMa، وهي أداة صور مفتوحة المصدر، ويُملأ مكانها بالرمل.",
+  "Your photos usually appear under a minute after the photographer uploads them.": "تظهر صورك عادةً بعد أقل من دقيقة من رفع المصوّر لها.",
+  "Our server reads the plate. If it can't, Claude looks at the photo. Every other car is erased. The driver enters the code and sees watermarked previews. Unbought photos are deleted after 24 hours.": "يقرأ خادمنا اللوحة. وإن لم يستطع، ينظر Claude إلى الصورة. ثم تُزال كل السيارات الأخرى. يُدخل السائق الرمز ويرى معاينات عليها علامة مائية. وتُحذف الصور غير المشتراة بعد 24 ساعة.",
+  "There are no photos yet. They usually show here under a minute after the photographer uploads them, and this page updates by itself.": "لا توجد صور بعد. تظهر هنا عادةً بعد أقل من دقيقة من رفع المصوّر لها، وتتحدّث هذه الصفحة تلقائيًا.",
+  "Usually in under a minute, each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted.": "عادةً خلال أقل من دقيقة تُرسل كل صورة إلى السائق الذي تظهر لوحته فيها، وتُحذف الصور التي لا تطابق أي لوحة.",
+  "The driver usually sees them with their code in under a minute, once other cars are removed. Photos nobody buys are deleted after 24 hours.": "يراها السائق برمزه عادةً خلال أقل من دقيقة، بعد إزالة السيارات الأخرى. وتُحذف الصور التي لا يشتريها أحد بعد 24 ساعة.",
+  "Your photo is being prepared. This usually takes under a minute, and this page updates by itself.": "جارٍ تجهيز صورتك. يستغرق ذلك عادةً أقل من دقيقة، وتتحدّث هذه الصفحة تلقائيًا.",
   // ---- tabs, navigation, common buttons
   Tabs: "التبويبات",
   Climb: "صعودي",
@@ -476,6 +483,9 @@ export function arDate(s: string) {
 const DATE = String.raw`((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? \d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: \d{4})?)`;
 
 export const AR_PATTERNS: [RegExp, (...m: string[]) => string][] = [
+  [/^Your (\d+) photos are being prepared\. This usually takes under a minute, and this page updates by itself\.$/, (n) => `جارٍ تجهيز ${photos(+n)}. يستغرق ذلك عادةً أقل من دقيقة، وتتحدّث هذه الصفحة تلقائيًا.`],
+  [/^(\d+) photos? (?:is|are) being prepared\. This usually takes under a minute, and this page updates by itself\.$/, (n) => `جارٍ تجهيز ${photos(+n)}. يستغرق ذلك عادةً أقل من دقيقة، وتتحدّث هذه الصفحة تلقائيًا.`],
+  [/^(\d+) more photos? (?:is|are) being prepared\. This usually takes under a minute\.$/, (n) => `جارٍ تجهيز ${photos(+n)} أخرى. يستغرق ذلك عادةً أقل من دقيقة.`],
   [/^(\d+) photos? for (MS-[A-Z0-9]{4}|drone shots) stopped when the app closed\. They're still on this phone\.$/,
     (n, c) => `توقّف رفع ${photos(+n)} ${c === "drone shots" ? "من صور الدرون" : "للرمز " + c} عند إغلاق التطبيق. ما زالت على هذا الهاتف.`],
   [/^(\d+) photos? (?:is|are) ready$/, (n) => `${photos(+n)} ${+n === 1 ? "جاهزة" : "جاهزة"}`],

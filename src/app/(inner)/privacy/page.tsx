@@ -38,10 +38,10 @@ const sections: [string, string[]][] = [
   [
     "Other cars are removed",
     [
-      "A few minutes after upload, an AI model (Claude, by Anthropic) looks at each photo and picks out your car, first by its plate and then by how it looks. Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",
+      "Our server reads the plate. If it can't, Claude looks at the photo (Claude is an AI model by Anthropic). Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",
       "If your car can't be recognised in a photo, that photo is never shown.",
       "If you'd rather keep other cars in your photos, for example your friends', untick \"Remove other cars\" when you get your code.",
-      "Your photos appear a few minutes after the photographer uploads them.",
+      "Your photos usually appear under a minute after the photographer uploads them.",
       "Some photographers use a drone and upload all their shots at once. Within minutes, each shot is sent to the driver whose plate is in it. Shots with no customer's plate are deleted.",
     ],
   ],

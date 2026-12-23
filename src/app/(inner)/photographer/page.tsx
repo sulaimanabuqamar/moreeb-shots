@@ -3,7 +3,7 @@ import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
 import { upload } from "@vercel/blob/client";
 import { useEffect, useState } from "react";
-import { PROCESSING_MINUTES, newPhotoId, normalizeCode, photoPath } from "@/lib/codes";
+import { newPhotoId, normalizeCode, photoPath } from "@/lib/codes";
 import { decodeToCanvas, exportPhoto, REVIEW_MAX } from "@/lib/imaging";
 import { reportError, track } from "@/lib/beta";
 import FeedbackSheet, { firstAsk } from "@/components/FeedbackSheet";
@@ -403,8 +403,8 @@ function Photographer() {
             <Section
               footer={
                 drone
-                  ? `In about ${PROCESSING_MINUTES} minutes each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted.`
-                  : `The driver sees them with their code in about ${PROCESSING_MINUTES} minutes, once other cars are removed. Photos nobody buys are deleted after 24 hours.`
+                  ? "Usually in under a minute, each photo is sent to the driver whose plate is in it. Photos with no matching plate are deleted."
+                  : "The driver usually sees them with their code in under a minute, once other cars are removed. Photos nobody buys are deleted after 24 hours."
               }
             >
               <Row

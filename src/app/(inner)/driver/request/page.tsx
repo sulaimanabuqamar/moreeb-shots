@@ -94,7 +94,7 @@ function RequestStatus() {
       : r.processed && counts && counts.held > 0
         ? heldNote(counts.ready, counts.held)
         : r.status === "done" && !r.processed
-          ? `${r.photos} ${r.photos === 1 ? "photo is" : "photos are"} being prepared. This takes about 2 minutes, and this page updates by itself.`
+          ? `${r.photos} ${r.photos === 1 ? "photo is" : "photos are"} being prepared. This usually takes under a minute, and this page updates by itself.`
           : "This page updates by itself.";
 
   return (
