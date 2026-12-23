@@ -12,7 +12,7 @@ import DutyPanel, { type Req } from "@/components/DutyPanel";
 import { listPending, removePending, savePending, type Pending } from "@/lib/pendingUploads";
 import { DoneMark, FieldRow, Fresh, Icons, Page, Row, Section } from "@/components/ios";
 import { goBack } from "@/lib/nav";
-import { useT } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n";
 
 type Item = {
   id: string;
@@ -33,6 +33,7 @@ type Mode = "shoot" | "upload" | "drone";
 
 function Photographer({ mode }: { mode: Mode }) {
   const t = useT();
+  const lang = useLang();
   const router = useRouter();
   const drone = mode === "drone";
   const [pid, setPid] = useState<string | null>(null); // null = loading, "" = not signed in
@@ -285,6 +286,7 @@ function Photographer({ mode }: { mode: Mode }) {
     }
     setUploading(false);
     setDoneCount(ok);
+    if (ok > 0 && failed === 0) window.scrollTo({ top: 0, behavior: "smooth" });
     track("upload_finished", { ok, failed, drone, code: drone ? null : code, kb: Math.round(bytes / 1024), ms: Date.now() - started });
     if (ok > 0 && failed === 0) setTimeout(() => canAsk() && setAskFeedback(true), 2500);
   }
@@ -370,23 +372,39 @@ function Photographer({ mode }: { mode: Mode }) {
   if (mode !== "shoot")
     return (
       <Page title={drone ? "Drone shots" : "Upload"} back={!uploading} tabs="photographer">
-        <Section
-          footer={
-            drone
-              ? "Within minutes, each photo goes to the driver whose plate is in it. The rest are deleted."
-              : undefined
-          }
-        >
-          {drone ? (
-            <Row icon={Icons.camera} label="Sorted by plate after upload" />
-          ) : (
+        {/* What this upload is; once it is sent, that it arrived, so the news and the button are on one screen. */}
+        {doneCount !== null && allDone ? (
+          <Section
+            footer={
+              drone
+                ? "Usually in a few minutes, each photo goes to the driver whose plate is in it. The rest are deleted."
+                : "The driver usually sees them in under a minute. Photos nobody buys are deleted after 24 hours."
+            }
+          >
             <Row
-              icon={Icons.car}
-              label={req ? `${req.colour} ${req.model}` : <span className="mono-code">{code}</span>}
-              sub={<>{t("The driver of")} <span className="mono-code">{code}</span> {t("has agreed to be photographed.")}</>}
+              icon={<DoneMark />}
+              label={<span className="font-semibold">{t(`${doneCount} ${doneCount === 1 ? "photo" : "photos"} ${drone ? "uploaded" : `sent to ${code}`}`)}</span>}
             />
-          )}
-        </Section>
+          </Section>
+        ) : (
+          <Section
+            footer={
+              drone
+                ? "Within minutes, each photo goes to the driver whose plate is in it. The rest are deleted."
+                : undefined
+            }
+          >
+            {drone ? (
+              <Row icon={Icons.camera} label="Sorted by plate after upload" />
+            ) : (
+              <Row
+                icon={Icons.car}
+                label={req ? `${req.colour} ${req.model}` : <span className="mono-code">{code}</span>}
+                sub={<>{t("The driver of")} <span className="mono-code">{code}</span> {t("has agreed to be photographed.")}</>}
+              />
+            )}
+          </Section>
+        )}
 
         {!allDone && (
           <div className="mt-6">
@@ -418,7 +436,7 @@ function Photographer({ mode }: { mode: Mode }) {
                   <span>
                     {it.state === "ready" && t("Ready")}
                     {it.state === "uploading" && t("Uploading…")}
-                    {it.state === "done" && t("Uploaded")}
+                    {it.state === "done" && (lang === "ar" ? "رُفعت" : "Uploaded")}
                     {it.state === "error" && t("Failed")}
                   </span>
                 </figcaption>
@@ -448,18 +466,6 @@ function Photographer({ mode }: { mode: Mode }) {
 
         {doneCount !== null && allDone && (
           <>
-            <Section
-              footer={
-                drone
-                  ? "Usually in a few minutes, each photo goes to the driver whose plate is in it. The rest are deleted."
-                  : "The driver usually sees them in under a minute. Photos nobody buys are deleted after 24 hours."
-              }
-            >
-              <Row
-                icon={<DoneMark />}
-                label={<span className="font-semibold">{t(`${doneCount} ${doneCount === 1 ? "photo" : "photos"} ${drone ? "uploaded" : `sent to ${code}`}`)}</span>}
-              />
-            </Section>
             {req ? (
               <div className="ios-cta mt-7">
                 <button className="ios-btn" disabled={marking} onClick={markDone}>

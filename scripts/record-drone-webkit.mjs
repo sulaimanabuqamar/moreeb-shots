@@ -13,7 +13,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: t }).first();
 const tap = async (l) => { await l.scrollIntoViewIfNeeded(); await sleep(500); await l.click(); };
 const b = await webkit.launch();
-const page = async () => { const c = await b.newContext({ ...devices["iPhone 15"], locale: "en-US", colorScheme: "light" }); await c.addInitScript(() => { try { localStorage.setItem("ms_lang", "en"); } catch {} }); return c.newPage(); };
+const page = async () => { const c = await b.newContext({ ...devices["iPhone 15"], locale: "en-US", colorScheme: "light" }); await c.addInitScript(() => { try { localStorage.setItem("ms_lang", "en"); localStorage.setItem("ms_fb", "1"); } catch {} }); return c.newPage(); };
 async function signup(p, path, name, email) {
   await p.goto(BASE + path + "?t=internal", { waitUntil: "networkidle" });
   await p.fill("#beta-name", name); await p.fill("#beta-email", email);
