@@ -5,7 +5,7 @@ import { chromium, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "out";
 const TOYS = new URL("../docs/demo-assets/toys/", import.meta.url).pathname;
-const FILES = (process.env.TOY_FILES || "t08.jpg,t10.jpg,t05.jpg,t01.jpg").split(",");
+const FILES = (process.env.TOY_FILES || "t08.jpg,t10.jpg,t05.jpg,t01.jpg").split(",");  // set TOY_FILES=t08.jpg for one
 mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch();
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: t }).first();
@@ -62,7 +62,7 @@ for (const [i, ph] of g2.photos.entries()) {
   const sh = await D.evaluate(async ({ c, id }) => (await (await fetch("/api/share", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: c, id, hidePlate: true }) })).json()), { c: code, id: ph.id });
   res["share" + (i + 1)] = { hidePlate: sh.hidePlate, token: !!sh.token, error: sh.error };
   if (sh.token) {
-    const img = await D.evaluate(async (t) => { const r = await fetch(`/api/shared?token=${t}`); const b = new Uint8Array(await r.arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return { st: r.status, b: btoa(s) }; }, sh.token);
+    const img = await D.evaluate(async (t) => { const r = await fetch(`/api/shared?t=${t}`); const b = new Uint8Array(await r.arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return { st: r.status, b: btoa(s) }; }, sh.token);
     if (img.st === 200) writeFileSync(`${OUT}/shared-${i + 1}.jpg`, Buffer.from(img.b, "base64"));
     res["share" + (i + 1)].status = img.st;
   }
