@@ -117,7 +117,9 @@ await step("buy with test card", async () => {
   await txt(D, "Test payment, no money moves.").waitFor();
   await sleep(4000);
   const sc = txt(D, "Pay with a test card instead"); if (await sc.count()) await sc.click();
-  const f = D.frameLocator('iframe[title*="Secure payment input"]').first();
+  // The card form's frame, found by its number box: its title is in the app's language.
+  let f = null; for (let i = 0; i < 60 && !f; i++) { for (const x of D.frames()) if (await x.locator('input[name="number"]').count().catch(() => 0)) f = x; if (!f) await sleep(500); }
+  if (!f) throw new Error("no card form");
   await f.locator('input[name="number"]').waitFor({ timeout: 30000 });
   await f.locator('input[name="number"]').fill("4242424242424242"); await f.locator('input[name="expiry"]').fill("12 / 30"); await f.locator('input[name="cvc"]').fill("123");
   if (await f.locator('input[name="postalCode"]').count()) await f.locator('input[name="postalCode"]').fill("12345");
