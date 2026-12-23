@@ -22,7 +22,7 @@ const BG = { light: "rgb(255, 255, 255)", dark: "rgb(28, 24, 20)" }, BAR = { lig
 const DEV = devices[process.env.DEVICE || "iPhone 15"];
 // ZOOM=1.5 = Safari's page zoom (aA menu, "larger text" for web pages): the page lays out in a viewport 1.5x narrower, drawn 1.5x bigger
 const Z = +(process.env.ZOOM || 1), ZV = Z === 1 ? {} : { viewport: { width: Math.round(DEV.viewport.width / Z), height: Math.round(DEV.viewport.height / Z) }, deviceScaleFactor: DEV.deviceScaleFactor * Z };
-const mk = async () => { const c = await b.newContext({ ...DEV, ...(process.env.FULL ? { viewport: DEV.viewport } : {}), ...ZV, colorScheme: dark ? "dark" : "light" });
+const mk = async () => { const c = await b.newContext({ ...DEV, ...(process.env.FULL ? { viewport: DEV.screen } : {}), ...ZV, colorScheme: dark ? "dark" : "light" });
   if (process.env.NO_LANG !== "1") await c.addInitScript((l) => { try { localStorage.setItem("ms_lang", l); } catch {} }, LANG);
   await c.addInitScript((v) => {
     try { if (v) localStorage.setItem("ms_theme", v); } catch {}
