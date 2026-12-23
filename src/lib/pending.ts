@@ -3,11 +3,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { ensureSchema, sql } from "./db";
 
-export async function markPending() {
+/** last = this photo was the last of the photographer's batch, so the erase job need not wait for more. */
+export async function markPending(last = false) {
   await ensureSchema();
   await sql.query(
-    `insert into beta_pending (id, pending_since, last_upload) values (1, now(), now())
-     on conflict (id) do update set pending_since = coalesce(beta_pending.pending_since, now()), last_upload = now()`,
+    `insert into beta_pending (id, pending_since, last_upload, batch_done) values (1, now(), now(), $1)
+     on conflict (id) do update set pending_since = coalesce(beta_pending.pending_since, now()), last_upload = now(), batch_done = $1`,
+    [last],
   );
 }
 

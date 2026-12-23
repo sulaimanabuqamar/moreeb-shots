@@ -22,8 +22,9 @@ while [ "$(date +%s)" -lt "$END" ]; do
   if echo "$R" | grep -q '"pending":true'; then
     # A phone uploads a batch one photo at a time. Wait until no photo has arrived for QUIET_SECONDS (at most 40 s),
     # so the whole batch goes through one pass: shots where the plate can't be read learn the car from the others.
+    # Skip the wait when the phone said its last photo of the batch is in ("done":true).
     Q=$(echo "$R" | sed -n 's/.*"quiet":\([0-9][0-9]*\).*/\1/p')
-    if [ -n "$Q" ] && [ "$Q" -lt "${QUIET_SECONDS:-8}" ] && [ "$WAITED" -lt 40 ]; then
+    if ! echo "$R" | grep -q '"done":true' && [ -n "$Q" ] && [ "$Q" -lt "${QUIET_SECONDS:-8}" ] && [ "$WAITED" -lt 40 ]; then
       WAITED=$((WAITED + 2)); sleep 2; continue
     fi
     WAITED=0

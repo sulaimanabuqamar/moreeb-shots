@@ -47,6 +47,8 @@ const SCHEMA = [
   // Erase job reports already read from the photo store.
   `create table if not exists beta_jobs (pathname text primary key, ingested_at timestamptz not null default now())`,
   // Feedback screen, 14 Dec: who the tester is and whether they are from Al Dhafra (one tap each).
+  // Set when a photographer's batch has finished uploading, so the erase job starts at once instead of waiting for quiet.
+  `alter table beta_pending add column if not exists batch_done boolean not null default false`,
   `alter table beta_feedback add column if not exists who text`,
   `alter table beta_feedback add column if not exists from_dhafra boolean`,
   // Photographer requests (driver taps "Request a photographer" from the car). Colour and model; the plate stays in plates/ and only the accepting photographer can read it.

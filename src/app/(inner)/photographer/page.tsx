@@ -175,8 +175,10 @@ function Photographer() {
     if (req) reqStep("uploading");
     // Keep each photo on the phone until it is sent, so closing the app mid-upload loses nothing.
     await savePending(items.filter((x) => x.state !== "done").map((x) => ({ id: x.id, code, drone, name: x.file.name, type: x.file.type, blob: x.file, at: Date.now() }))).catch(() => {});
+    const todo = items.filter((x) => x.state !== "done");
     for (const it of items) {
       if (it.state === "done") continue;
+      const last = it === todo[todo.length - 1]; // tells the erase job the batch is complete, so it starts at once
       update(it.id, { state: "uploading", error: undefined });
       try {
         // Full photo (location data stripped by re-encoding) and a watermarked preview, made on the phone.
@@ -195,7 +197,7 @@ function Photographer() {
           await fetch("/api/uploaded", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ drone: true, id: it.id, pid }),
+            body: JSON.stringify({ drone: true, id: it.id, pid, last }),
           });
         } else {
           await upload(photoPath(code, it.id, pid, "preview"), previewJpeg, opts);
@@ -203,7 +205,7 @@ function Photographer() {
           await fetch("/api/uploaded", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ code, id: it.id, pid }),
+            body: JSON.stringify({ code, id: it.id, pid, last }),
           });
         }
         update(it.id, { state: "done" });
