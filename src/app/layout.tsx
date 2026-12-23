@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import BetaTracker from "@/components/BetaTracker";
+import { THEME_BOOT } from "@/lib/themeBoot";
 
 export const metadata: Metadata = {
   title: "Moreeb Shots at Tal Moreeb, Liwa",
@@ -12,15 +13,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Light or dark, before the first paint: light unless the person picked otherwise on Home. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body className="min-h-svh antialiased">
         {/* Arabic is right to left: set the direction before the first paint (the choice kept on the phone, else the phone's language). */}
         <script

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useT } from "@/lib/i18n";
 import LanguagePicker from "@/components/LanguagePicker";
+import AppearancePicker from "@/components/AppearancePicker";
 
 // The first screen: one photo, one sentence, two ways in.
 export default function Home() {
@@ -44,7 +45,10 @@ export default function Home() {
             {t("Report a problem")}
           </Link>
         </div>
-        <LanguagePicker />
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
+          <LanguagePicker />
+          <AppearancePicker />
+        </div>
       </section>
     </main>
   );

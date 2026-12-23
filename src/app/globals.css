@@ -23,28 +23,27 @@
   --ms-photo: #e5ddd0;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ms-bg: #000000;
-    --ms-cell: #1c1c1e;
-    --ms-label: #ffffff;
-    --ms-label2: rgb(235 235 245 / 0.6);
-    --ms-label3: rgb(235 235 245 / 0.3);
-    --ms-sep: rgb(84 84 88 / 0.6);
-    --ms-fill: rgb(118 118 128 / 0.24);
-    --ms-fill2: rgb(120 120 128 / 0.36);
-    --ms-tint: #e0a34e;
-    --ms-on-tint: #1d1206;
-    --ms-red: #ff453a;
-    --ms-green: #30d158;
-    --ms-bar: rgb(22 22 24 / 0.9);
-    --ms-glass: rgb(36 36 38 / 0.88);
-    --ms-glass-edge: rgb(255 255 255 / 0.14);
-    --ms-shadow: 0 8px 30px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
-    --ms-sheet: #1c1c1e;
-    --ms-photo: #2c2c2e;
-    color-scheme: dark;
-  }
+/* data-theme is set before the first paint by THEME_BOOT: Light by default, or the choice made on Home. */
+:root[data-theme="dark"] {
+  --ms-bg: #000000;
+  --ms-cell: #1c1c1e;
+  --ms-label: #ffffff;
+  --ms-label2: rgb(235 235 245 / 0.6);
+  --ms-label3: rgb(235 235 245 / 0.3);
+  --ms-sep: rgb(84 84 88 / 0.6);
+  --ms-fill: rgb(118 118 128 / 0.24);
+  --ms-fill2: rgb(120 120 128 / 0.36);
+  --ms-tint: #e0a34e;
+  --ms-on-tint: #1d1206;
+  --ms-red: #ff453a;
+  --ms-green: #30d158;
+  --ms-bar: rgb(22 22 24 / 0.9);
+  --ms-glass: rgb(36 36 38 / 0.88);
+  --ms-glass-edge: rgb(255 255 255 / 0.14);
+  --ms-shadow: 0 8px 30px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+  --ms-sheet: #1c1c1e;
+  --ms-photo: #2c2c2e;
+  color-scheme: dark;
 }
 
 /* Old names, mapped onto the system colours so every screen follows light and dark. */
@@ -332,9 +331,7 @@ input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-
   font-weight: 600;
   box-shadow: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
 }
-@media (prefers-color-scheme: dark) {
-  .ios-seg > button[aria-pressed="true"] { background: #636366; }
-}
+[data-theme="dark"] .ios-seg > button[aria-pressed="true"] { background: #636366; }
 /* The segmented control sits inside a row, which gives it its 44 pt height. */
 .ios-seg-row { padding: 6px 16px; min-height: 44px; display: flex; align-items: center; }
 .ios-seg-row > .ios-seg { flex: 1; }
@@ -406,9 +403,7 @@ input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-
   background: var(--ms-sheet);
 }
 .ios-sheet .ios-group { background: var(--ms-cell); }
-@media (prefers-color-scheme: dark) {
-  .ios-sheet .ios-group, .ios-sheet .ios-row, .ios-sheet .ios-textarea { background: #2c2c2e; }
-}
+[data-theme="dark"] .ios-sheet :is(.ios-group, .ios-row, .ios-textarea) { background: #2c2c2e; }
 
 .ios-alert-dim { align-items: center; padding: 24px; }
 .ios-alert {
@@ -489,9 +484,12 @@ input[type="date"].ios-input { -webkit-appearance: none; appearance: none; text-
 }
 
 /* Language switch on Home: a clear, full-size tap target (44 pt) with a globe. */
-.ios-lang-switch {
+.ios-lang-switch, .ios-appearance {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
   border-radius: 999px; background: var(--ms-fill, rgba(120, 120, 128, 0.12)); color: var(--ms-tint);
   font-size: 17px; font-weight: 600;
 }
-.ios-lang-switch:active { opacity: 0.6; }
+.ios-lang-switch:active, .ios-appearance:active { opacity: 0.6; }
+.ios-appearance { position: relative; }
+.ios-appearance:focus-within { outline: 2px solid var(--ms-tint); outline-offset: 2px; }
+.ios-appearance > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 17px; cursor: pointer; }

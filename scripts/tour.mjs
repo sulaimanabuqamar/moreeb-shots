@@ -15,17 +15,28 @@ const IMG = REPO + "docs/demo-assets/";
 mkdirSync(OUT, { recursive: true });
 const b = await (process.env.ENGINE === "chromium" ? chromium : webkit).launch();  // chromium on Linux runners: Stripe never loads in WebKit there
 const dark = process.env.DARK === "1";
+// THEME=dark | auto = the choice made on Home (default: none made, so the app must be light even with DARK=1, a phone in dark mode).
+// Every screenshot also checks that the page, its top bar and every frame drawn since it opened have the right colours.
+const THEME = process.env.THEME || "", WANT = THEME === "dark" || (THEME === "auto" && dark) ? "dark" : "light";
+const BG = { light: "rgb(242, 242, 247)", dark: "rgb(0, 0, 0)" }, BAR = { light: "#f2f2f7", dark: "#000000" };
 const DEV = devices[process.env.DEVICE || "iPhone 15"];
 // ZOOM=1.5 = Safari's page zoom (aA menu, "larger text" for web pages): the page lays out in a viewport 1.5x narrower, drawn 1.5x bigger
 const Z = +(process.env.ZOOM || 1), ZV = Z === 1 ? {} : { viewport: { width: Math.round(DEV.viewport.width / Z), height: Math.round(DEV.viewport.height / Z) }, deviceScaleFactor: DEV.deviceScaleFactor * Z };
 const mk = async () => { const c = await b.newContext({ ...DEV, ...(process.env.FULL ? { viewport: DEV.viewport } : {}), ...ZV, colorScheme: dark ? "dark" : "light" });
   if (process.env.NO_LANG !== "1") await c.addInitScript((l) => { try { localStorage.setItem("ms_lang", l); } catch {} }, LANG);
+  await c.addInitScript((v) => {
+    try { if (v) localStorage.setItem("ms_theme", v); } catch {}
+    window.__seen = {}; const f = () => { if (document.body) { const k = getComputedStyle(document.body).backgroundColor + " / " + getComputedStyle(document.documentElement).backgroundColor; window.__seen[k] = (window.__seen[k] || 0) + 1; } requestAnimationFrame(f); }; requestAnimationFrame(f);
+  }, THEME);
   return c.newPage(); };
 const D = await mk(), P = await mk();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toLocaleTimeString("en-GB"), ...a);
 const fails = [];
-const shot = async (p, n) => { await sleep(700); await p.screenshot({ path: `${OUT}/${n}.png` }); log("shot", n); };
+const shot = async (p, n) => { await sleep(700); await p.screenshot({ path: `${OUT}/${n}.png` }); log("shot", n);
+  const c = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, bar: [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.content).join(), seen: window.__seen || {} }));
+  const odd = Object.keys(c.seen).filter((k) => k !== `${BG[WANT]} / ${BG[WANT]}`);
+  if (c.theme !== WANT || c.bar !== BAR[WANT] || odd.length) { fails.push(`${n}: colours ${JSON.stringify(c)}`); log("COLOURS WRONG", n, JSON.stringify(c)); } };
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: typeof t === "string" ? rx(t) : t }).first();
 const txt = (p, t) => p.getByText(typeof t === "string" ? rx(t) : t).first();
 async function step(name, fn) { try { await fn(); } catch (e) { fails.push(name + ": " + e.message.split("\n")[0]); log("FAIL", name, e.message.split("\n")[0]); } }

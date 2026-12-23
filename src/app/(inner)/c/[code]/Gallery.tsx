@@ -338,7 +338,7 @@ export default function Gallery({ code: raw }: { code: string }) {
       {askFeedback && <FeedbackSheet title="How were your photos?" onClose={() => setAskFeedback(false)} />}
 
       {card && (
-        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-black p-6 pb-[max(24px,env(safe-area-inset-bottom))]">
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-bg p-6 pb-[max(24px,env(safe-area-inset-bottom))]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={card.url} alt={t("My climb card")} className="max-h-[72svh] rounded-xl" />
           <div className="grid w-full max-w-sm gap-1">
@@ -346,7 +346,7 @@ export default function Gallery({ code: raw }: { code: string }) {
               {t("Share")}
             </button>
             <button
-              className="ios-plain block text-white"
+              className="ios-plain block"
               onClick={() => {
                 URL.revokeObjectURL(card.url);
                 setCard(null);

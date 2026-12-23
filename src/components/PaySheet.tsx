@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { isInternal, track, uid } from "@/lib/beta";
 import { Row, Section, Sheet } from "@/components/ios";
 import { getLang, useT } from "@/lib/i18n";
+import { isDark, onTheme } from "@/lib/theme";
 
 type Props = { code: string; id: string; price: number; share: number; pk: string; onPaid: (inAlbum: boolean) => void; onClose: () => void };
 
@@ -13,6 +14,22 @@ const post = (body: object) =>
   fetch("/api/pay", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(
     async (r) => ({ ok: r.ok, ...(await r.json().catch(() => ({}))) }),
   );
+
+// Stripe draws its form in its own frame, so it is told whether the app is light or dark (not the phone).
+const look = () => {
+  const dark = isDark();
+  return {
+    theme: (dark ? "night" : "stripe") as "night" | "stripe",
+    variables: {
+      colorPrimary: dark ? "#e0a34e" : "#9a5b13",
+      borderRadius: "10px",
+      fontSizeBase: "17px",
+      fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+      colorBackground: dark ? "#2c2c2e" : "#ffffff",
+    },
+  };
+};
+const buttonTheme = () => ({ applePay: isDark() ? "white" : "black", googlePay: isDark() ? "white" : "black" }) as const;
 
 export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }: Props) {
   const t = useT();
@@ -61,7 +78,7 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
 
   useEffect(() => {
     let gone = false;
-    const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+    let off = () => {};
     (async () => {
       // The app's language, and no floating Stripe test badge over the card form.
       const stripe = await loadStripe(pk, { locale: getLang(), developerTools: { assistant: { enabled: false } } });
@@ -71,20 +88,12 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
         amount: price * 100,
         currency: "aed",
         allowedPaymentMethodTypes: ["card"],
-        appearance: {
-          theme: (dark ? "night" : "stripe") as "night" | "stripe",
-          variables: {
-            colorPrimary: dark ? "#e0a34e" : "#9a5b13",
-            borderRadius: "10px",
-            fontSizeBase: "17px",
-            fontFamily: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif",
-            colorBackground: dark ? "#2c2c2e" : "#ffffff",
-          },
-        },
+        appearance: look(),
       };
       st.current = { stripe, wallet: stripe.elements(opts), card: stripe.elements(opts) };
       const ec = st.current.wallet.create("expressCheckout", {
         buttonType: { applePay: "buy", googlePay: "buy" },
+        buttonTheme: buttonTheme(),
         buttonHeight: 52,
         paymentMethods: { link: "never" },
       });
@@ -94,9 +103,15 @@ export default function PaySheet({ code, id, price, share, pk, onPaid, onClose }
         if (!(await pay("wallet"))) e.paymentFailed({ reason: "fail" });
       });
       ec.mount(wallet.current);
+      // Automatic, and the phone changes while the sheet is open.
+      off = onTheme(() => {
+        st.current?.wallet.update({ appearance: look() });
+        st.current?.card.update({ appearance: look() });
+      });
     })().catch((e) => setError((e as Error).message));
     return () => {
       gone = true;
+      off();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pk]);

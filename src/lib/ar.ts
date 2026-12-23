@@ -47,6 +47,10 @@ export const AR: Record<string, string> = {
   "See how it works": "شاهد كيف يعمل",
 
   // ---- home and sign-up
+  Appearance: "المظهر",
+  Light: "فاتح",
+  Dark: "داكن",
+  Automatic: "تلقائي",
   "Tal Moreeb, Liwa": "تل مرعب، ليوا",
   "Your climb, shot by a local photographer.": "صعودك على التل، بعدسة مصوّر من المنطقة.",
   "I'm a driver": "أنا سائق",

@@ -94,10 +94,10 @@ function GetCode() {
           <button
             onClick={() => setBig(false)}
             aria-label={t("Close full screen code")}
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black text-white"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-bg text-char"
           >
             <span className="mono-code text-[19vw] leading-none font-bold">{code}</span>
-            <span className="t-foot mt-8 text-white/60">{t("Tap to close")}</span>
+            <span className="t-foot mt-8 text-stone">{t("Tap to close")}</span>
           </button>
         )}
         <div className="ios-group mt-2 px-4 py-5 text-center">
