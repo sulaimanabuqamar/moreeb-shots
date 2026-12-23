@@ -21,6 +21,7 @@ Payments in the video are simulated. No money moves.
 | Slide 1 photo of Tal Moreeb from the air (docs/deck/img/moreeb-dune.jpg) | "Moreeb dunes.jpg" by Zamir at en.wikipedia, Wikimedia Commons, 8 Apr 2010 | Public domain |
 | Slide 2 photo of a car on the dunes (docs/deck/img/liwa.jpg) | Liwa Desert Safari Abu Dhabi on Unsplash | Unsplash License |
 | Slide 7 toy car photo (docs/deck/img/toy-before.jpg and toy-after.jpg) | "Rc car racing - Cars racing on my Targa style Magracing circuit..JPG" by Wesray, Wikimedia Commons; made-up plates added, the second car erased by our app | CC BY-SA 4.0 |
+| Slide 8 phone screen (docs/deck/img/screen-pay-iphone.png) | Screenshot from the team's own iPhone, 23 Dec 2026, Apple Pay in test mode | Ours |
 | Slide 4 video, drone scene: the 4 photos on the phone screen | Wikimedia Commons: "Dune bashing, Dubai, 2007" (08), (13) and (14) by Bahnfrend; "Dune Bashing Qatar" by Christine und Hagen Graf; made-up plates added (docs/demo-assets/drone-flight) | CC BY-SA 4.0; CC BY 2.0 |
 
 ## The app's fonts

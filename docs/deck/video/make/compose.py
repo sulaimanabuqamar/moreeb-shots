@@ -96,23 +96,23 @@ SHOTS = [
     (0, S[1], "one", [STORY(0.0, 4.0, 0.95)]),
     (S[1], S[3], "one", [STORY(4.05, 11.45)]),
     # he asks: car colour and model, the button, then "waiting for a photographer"
-    (S[3], S[3] + 4.3, "pair", [STORY(9.0, 11.45, 0.42), app("D", "D:tap request", 3.9, 1.0, "screen-request.png", ((0, 0.60, 1.0, 0.5), (0.8, 0.63, 1.0, 0.5)))]),
-    (S[3] + 4.3, S[5], "pair", [STORY(9.0 + 4.3 * 0.42, 11.45, 0.42), app("D", "D:waiting", -0.1, 1.0, "screen-request.png", ((0, 0.337, 1.0, 0.5),))]),
+    (S[3], S[3] + 4.3, "pair", [STORY(9.0, 11.45, 0.42), app("D", "D:tap request", 3.9, 1.0, "screen-request.png", ((0, 0.337, 1.0, 0.5),))]),
+    (S[3] + 4.3, S[5], "pair", [STORY(9.0 + 4.3 * 0.42, 11.45, 0.42), app("D", "D:waiting", -0.1, 1.0, "screen-request.png", ((0, 0.38, 1.0, 0.5),))]),
     # the request comes in, accept, the plate
-    (S[5], S[6], "pair", [STORY(18.15, 20.85, 0.5), app("P", "P:request in", 0.5, 1.4, "screen-duty.png", ((0, 0.40, 1.0, 0.5), (2.6, 0.48, 1.0, 0.5), (3.7, 0.56, 1.3, 0.385)))]),
-    (S[6], S[8], "pair", [STORY(25.85, 29.9), app("P", "P:photos picked", 0.2, 2.0, "screen-plate.png", ((0, 0.50, 1.0, 0.5),))]),
-    (S[8], S[9], "one", [app("D", "D:removing other", -2.6, 1.0, "screen-ready.png", ((0, 0.60, 1.05, 0.5),))]),
+    (S[5], S[6], "pair", [STORY(18.15, 20.85, 0.5), app("P", "P:request in", 0.5, 1.4, "screen-duty.png", ((0, 0.421, 1.0, 0.5), (2.6, 0.47, 1.0, 0.5)))]),
+    (S[6], S[8], "pair", [STORY(25.85, 29.9), app("P", "P:photos picked", 0.2, 1.7, "screen-plate.png", ((0, 0.48, 1.0, 0.5),))]),
+    (S[8], S[9], "one", [app("D", "D:removing other", -2.6, 1.0, "screen-ready.png", ((0, 0.65, 1.0, 0.5),))]),
     (S[9], S[10], "ba", [("ba", os.environ.get("BEFORE", "../../../demo-assets/two-cars-madeup.jpg"), f"{REC}/after.jpg" if REC else DECK + "after.jpg")]),
-    (S[10], S[11], "one", [app("D", "D:ready", 0.0, 1.0, "screen-ready.png", ((0, 0.655, 1.05, 0.5),))]),
+    (S[10], S[11], "one", [app("D", "D:ready", 0.0, 1.0, "screen-ready.png", ((0, 0.70, 1.05, 0.5),))]),
     # he buys it: the price, the photographer's share and the test payment line, then the card form
-    (S[11], S[11] + 1.5, "one", [app("D", "D:tap buy", 0.5, 1.0, "screen-ready.png", ((0, 0.50, 1.0, 0.5), (0.5, 0.64, 1.0, 0.5)))]),
+    (S[11], S[11] + 1.5, "one", [app("D", "D:tap buy", 0.5, 1.0, "screen-ready.png", ((0, 0.50, 1.0, 0.5), (0.5, 0.605, 1.0, 0.5)))]),
     (S[11] + 1.5, S[11] + 3.3, "one", [app("D", "D:tap pay", 1.6, 1.0, "screen-ready.png", ((0, 0.245, 1.0, 0.5),))]),
     (S[11] + 3.3, S[12], "pair", [STORY(48.9, 53.3), app("P", "D:full photo", -0.4, 1.0, "screen-duty.png", ((0, 0.337, 1.0, 0.5),))]),
-    (S[12], S[13], "pair", [STORY(53.4, 57.0, 0.85), app("N", "N:drone tap upload", 0.75, 2.3, "screen-drone.png", ((0, 0.52, 1.0, 0.5),))]),
-    (S[13], S[13] + 1.55, "one", [app("N", "N:drone tap upload", 0.75 - (S[13] - S[12]) * 2.3, 2.15, "screen-drone.png", ((0, 0.58, 1.0, 0.5),))]),
-    (S[13] + 1.55, S[14], "one", [app("N", "N:drone sent", -0.12, 0.25, "screen-drone.png", ((0, 0.455, 1.0, 0.5),))]),
+    (S[12], S[13], "pair", [STORY(53.4, 57.0, 0.85), app("N", "N:drone tap upload", 0.75, 2.3, "screen-drone.png", ((0, 0.53, 1.0, 0.5),))]),
+    (S[13], S[13] + 1.55, "one", [app("N", "N:drone tap upload", 0.75 - (S[13] - S[12]) * 2.3, 2.15, "screen-drone.png", ((0, 0.649, 1.08, 0.5),))]),
+    (S[13] + 1.55, S[14], "one", [app("N", "N:drone sent", -0.12, 0.25, "screen-drone.png", ((0, 0.42, 1.0, 0.5),))]),
     (S[14], S[14] + 2.6, "one", [app("D", "D:album", -0.6, 1.0, "screen-album.png", ((0, 0.48, 1.0, 0.5),))]),
-    (S[14] + 2.6, TOTAL, "one", [app("B", "B:tap day", 0.5, 1.1, "screen-book.png", ((0, 0.40, 1.0, 0.5), (1.4, 0.52, 1.0, 0.5), (2.3, 0.60, 1.0, 0.5)))]),
+    (S[14] + 2.6, TOTAL, "one", [app("B", "B:tap day", 0.5, 1.1, "screen-book.png", ((0, 0.40, 1.0, 0.5), (1.9, 0.62, 1.0, 0.5)))]),
 ]
 
 # ---- geometry: phone screens big enough to read from the back of a hall
