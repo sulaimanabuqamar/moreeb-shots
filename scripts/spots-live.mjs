@@ -46,7 +46,7 @@ await line("driver: Book, Where, Hotspots, drive times from Abu Dhabi city", asy
 });
 await line("the spot's page, then book there", async () => {
   await D.locator(`.spots a[href="/hotspots/${SPOT}"]:visible`).click(); await D.waitForURL(new RegExp(`/hotspots/${SPOT}$`)); await txt(D, "Stay on the road. Sand needs a 4x4 and a second car.").waitFor(); await D.waitForFunction(() => [...document.querySelectorAll(".spot-hero")].some((i) => i.offsetParent && i.complete && i.naturalWidth > 0)); await shot(D, "4-spot");
-  await btn(D, "Book a photographer here").click(); await D.waitForURL(new RegExp(`/book\\?spot=${SPOT}`)); must((await D.locator(".book-where:visible").innerText()).includes(tr(NAME)), "Where shows another place");
+  await btn(D, "Book a photographer here").click(); await D.waitForURL(new RegExp(`/book\\?spot=${SPOT}`)); await D.locator(".book-where:visible").filter({ hasText: tr(NAME) }).waitFor({ timeout: 10000 });
   await D.locator(".book-days button:visible").nth(2).click(); await btn(D, "Sunset").click(); await D.fill("#b-colour:visible", "White"); await D.fill("#b-model:visible", "Land Cruiser"); await D.evaluate(() => (document.activeElement?.blur(), scrollTo(0, 0))); await shot(D, "5-book");
   await btn(D, /^(Book (Sat|Sun)|احجز (السبت|الأحد))/).click(); await txt(D, "Waiting for a photographer").waitFor({ timeout: 30000 });
   bid = Number(((await sees(P, "p1")).bookings).at(-1)); must(bid, `the photographer does not see the booking`); return `booking ${bid}`;

@@ -7,7 +7,7 @@ import { dayLabel } from "@/lib/days";
 import AlbumSwitch from "@/components/AlbumSwitch";
 import ShareSheet from "@/components/ShareSheet";
 import { ActionSheet, Icons, Page, Row, Section } from "@/components/ios";
-import { useT } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n";
 import { DEFAULT_SPOT, SPOTS, spotOf } from "@/lib/spots";
 
 type Photo = { code: string; id: string; climbOn: string; spot?: string };
@@ -17,6 +17,7 @@ type A = { consent: boolean; photos: Photo[]; bookings: Booking[]; spots?: strin
 // The driver's album: every bought photo, grouped by the day of the climb, and their next booked climb.
 function Album() {
   const t = useT();
+  const lang = useLang();
   const [a, setA] = useState<A | null>(null);
   const [sharing, setSharing] = useState<{ code: string; id: string } | null>(null);
   const [error, setError] = useState("");
@@ -107,7 +108,7 @@ function Album() {
         </Section>
       ) : (
         days.map((d) => (
-          <Section key={d} prominent header={d.endsWith(` ${DEFAULT_SPOT}`) ? `Climb on ${dayLabel(d.slice(0, 10))}` : `${t(spotOf(d.slice(11)).name)}, ${t(dayLabel(d.slice(0, 10)))}`}>
+          <Section key={d} prominent header={d.endsWith(` ${DEFAULT_SPOT}`) ? `Climb on ${dayLabel(d.slice(0, 10))}` : `${t(spotOf(d.slice(11)).name)}${lang === "ar" ? "،" : ","} ${t(dayLabel(d.slice(0, 10)))}`}>
             {a.photos
               .filter((p) => group(p) === d)
               .map((p) => (
