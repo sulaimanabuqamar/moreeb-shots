@@ -33,7 +33,9 @@ await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) 
 await P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first().click();
 await P.waitForFunction(() => /\d+ photos? sent to/.test(document.body.innerText), null, { timeout: 300000 });
 const t1 = Date.now();
-await D.waitForFunction(async (c) => { const g = await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json(); return !g.waiting && (g.photos.length + (g.held || 0)) >= 1; }, code, { timeout: 600000, polling: 5000 });
+let g0; const until = Date.now() + 8 * 60 * 1000;
+do { await new Promise((r) => setTimeout(r, 5000)); g0 = await D.evaluate(async (c) => (await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json()), code); }
+while (Date.now() < until && (g0.waiting || g0.photos.length + (g0.held || 0) < FILES.length));
 await new Promise((r) => setTimeout(r, 8000));
 const g = await D.evaluate(async (c) => (await (await fetch("/api/gallery?code=" + c, { cache: "no-store" })).json()), code);
 var res = { code, files: FILES, readyS: +((Date.now() - t1) / 1000).toFixed(1), shown: g.photos.length, held: g.held, waiting: g.waiting };
