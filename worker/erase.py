@@ -24,6 +24,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import cv2
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -602,11 +603,17 @@ def cast_shadow(img, v, k, cars):
 
 def erase(img, vs, keep, leave=()):
     """Erase every vehicle except vs[keep] and the ones to leave. Each one is filled in from its own neighbourhood; while one is
-    filled in, the others to erase are masked too, so nothing is copied from a car that is about to go."""
+    filled in, the other cars are masked too, so nothing is copied from them."""
     W, H = img.size
     k = max(10, round(max(W, H) * 0.015))
     cars = np.any([v["mask"] for v in vs], axis=0)
-    keep_mask = vs[keep]["mask"] | dilate(cast_shadow(img, vs[keep], k, cars), 2)  # the customer's car and its own shadow stay
+    others = np.any([v["mask"] for i, v in enumerate(vs) if i != keep and i not in leave] or [np.zeros((H, W), bool)], axis=0)
+    # The customer's car and its own shadow stay. Where that shadow runs into another car's, each dark spot goes with the nearer car.
+    own = vs[keep]["mask"]
+    dark = cast_shadow(img, vs[keep], k, cars)
+    far_from = lambda m: cv2.distanceTransform((~m).astype(np.uint8), cv2.DIST_L2, 3) if m.any() else np.full((H, W), 1e9, np.float32)
+    mine = far_from(own) <= far_from(others)
+    keep_mask = own | (dilate(dark & mine, 2) & mine)
     masks = {}
     for i, v in enumerate(vs):
         if i == keep or i in leave:
@@ -618,11 +625,13 @@ def erase(img, vs, keep, leave=()):
             shadow[dy:] |= v["mask"][: v["mask"].shape[0] - dy]
         masks[i] = dilate(v["mask"] | shadow | cast_shadow(img, v, k, cars), k) & ~keep_mask  # never paint over the customer's car
     out = img.copy()
-    todo = np.zeros((H, W), bool)
+    todo = dilate(dark & ~mine, k) & ~keep_mask
     for m in masks.values():
         todo |= m
-    for m in masks.values():
-        m = m & todo
+    # Cars whose areas touch are filled in together, so no seam or leftover stays between them.
+    n, parts = cv2.connectedComponents(todo.astype(np.uint8))
+    for part in range(1, n):
+        m = parts == part
         ys, xs = np.nonzero(m)
         if len(xs) == 0:
             continue
@@ -632,7 +641,7 @@ def erase(img, vs, keep, leave=()):
         cx0, cy0, cx1, cy1 = max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad)
         region = out.crop((cx0, cy0, cx1, cy1))
         rmask = m[cy0:cy1, cx0:cx1]
-        hole = todo[cy0:cy1, cx0:cx1]
+        hole = (todo | own)[cy0:cy1, cx0:cx1]  # the customer's car is hidden too, so its paint isn't copied into the sand
         s = min(1.0, LAMA_MAX / max(region.size))
         if s < 1:
             small = region.resize((round(region.width * s), round(region.height * s)), Image.LANCZOS)
@@ -643,7 +652,6 @@ def erase(img, vs, keep, leave=()):
         soft = Image.fromarray(rmask.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(2))
         region.paste(filled, (0, 0), soft)
         out.paste(region, (cx0, cy0))
-        todo &= ~m
     return out
 
 
