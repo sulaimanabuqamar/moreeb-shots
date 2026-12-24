@@ -348,8 +348,8 @@
       if (v) v.addEventListener("ended", () => { if (i === n) { i = Math.min(slides.length - 1, n + 1); show(); } });
     });
     addEventListener("keydown", (e) => {
-      if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) i = Math.min(slides.length - 1, i + 1);
-      else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) i = Math.max(0, i - 1);
+      if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) i = Math.min(slides.length - 1, i + 1);
+      else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) i = Math.max(0, i - 1);
       else if (e.key === "f" || e.key === "F") return document.documentElement.requestFullscreen?.();
       else return;
       e.preventDefault(); show();
