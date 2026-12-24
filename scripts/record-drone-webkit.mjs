@@ -1,13 +1,13 @@
-// Records the drone scene of the slide 4 video on the live site: one upload of 4 different photos, filmed in WebKit at
-// iPhone 15 size like record-demo-webkit.mjs. A test driver (plate DUBAI A 47213) gets a code first,
-// off camera, so the job has a driver to send the photos to. Then waits and logs how many photos reached that driver.
+// Records the drone scene of the slide 4 video on the live site: one upload of 4 of our own photos taken from
+// up the dune, filmed in WebKit at iPhone 15 size like record-demo-webkit.mjs. Four test drivers, one for each photo's made-up plate,
+// get a code first, off camera. Then waits and logs how many photos reached each driver.
 // Usage (Mac): node scripts/record-drone-webkit.mjs <outdir>
 import { webkit, devices } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { typePlate } from "./plate-fields.mjs";
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev", OUT = process.argv[2] || "/tmp/ms_drone";
-const REPO = decodeURIComponent(new URL("..", import.meta.url).pathname), IMG = REPO + "docs/demo-assets/drone-flight/";
-const FILES = [1, 2, 3, 4].map((n) => `${IMG}flight-${n}.jpg`);
+const REPO = decodeURIComponent(new URL("..", import.meta.url).pathname), IMG = REPO + "docs/demo-assets/tal-moreeb/";
+const FILES = [1, 2, 3, 4].map((n) => `${IMG}from-above-${n}.jpg`);
 mkdirSync(`${OUT}/drone`, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const btn = (p, t) => p.locator("button:visible, a:visible").filter({ hasText: t }).first();
@@ -21,7 +21,7 @@ async function signup(p, path, name, email) {
 }
 const marks = []; const mark = (beat) => { marks.push({ who: "N", beat, epoch: Date.now() / 1000 }); console.log(beat); };
 const drivers = [];
-for (const plate of ["DUBAI A 47213"]) {
+for (const plate of ["DUBAI G 47213", "DUBAI K 71942", "DUBAI L 58204", "DUBAI M 63178"]) {
   const D = await page(); await signup(D, "/driver/new", "Demo Driver", "demo.driver@example.com");
   await typePlate(D, plate); await D.locator("input[type=checkbox]:visible").last().check();
   await btn(D, "Get my code").click(); await D.locator("#colour").waitFor();

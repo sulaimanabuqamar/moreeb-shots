@@ -11,12 +11,12 @@ export default function Home() {
     <main className="mx-auto flex min-h-svh max-w-[640px] flex-col">
       <div className="relative h-[51.6svh] min-h-60 w-full bg-sand">
         <Image
-          src="/img/liwa-4x4.jpg"
-          alt={t("A white 4x4 throwing up sand on a dune in the Liwa desert")}
+          src="/img/moreeb-home.jpg"
+          alt={t("Cars climbing Tal Moreeb, one throwing up sand")}
           fill
           priority
           sizes="(min-width: 640px) 640px, 100vw"
-          className="object-cover object-[42%_50%]"
+          className="object-cover object-[45%_80%]"
         />
       </div>
       <section className="flex flex-1 flex-col px-[22px] pt-6 pb-[max(14px,env(safe-area-inset-bottom))]">

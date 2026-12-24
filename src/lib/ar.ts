@@ -150,7 +150,7 @@ export const AR: Record<string, string> = {
   "Your climb, shot by a local photographer.": "صعودك على التل، بعدسة مصوّر من المنطقة.",
   "I'm a driver": "أنا سائق",
   "I'm a photographer": "أنا مصوّر",
-  "A white 4x4 throwing up sand on a dune in the Liwa desert": "سيارة دفع رباعي بيضاء تثير الرمل على كثيب في صحراء ليوا",
+  "Cars climbing Tal Moreeb, one throwing up sand": "سيارات تصعد تل مرعب، إحداها تثير الرمل",
   Name: "الاسم",
   Email: "البريد",
   "Your name": "اسمك",

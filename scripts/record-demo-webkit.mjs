@@ -60,11 +60,11 @@ try {
   await btn(D, "Get my code").click(); await D.locator("#colour").waitFor();
   code = (await D.locator("main:visible").innerText()).match(/MS-[A-Z0-9]{4}/)[0]; mark("D", "code " + code);
   await sleep(1200);
-  await D.locator("#colour").pressSequentially("White", { delay: 110 }); await D.locator("#model").pressSequentially("Land Cruiser", { delay: 110 });
+  await D.locator("#colour").pressSequentially("White", { delay: 110 }); await D.locator("#model").pressSequentially("Nissan Patrol", { delay: 110 });
   await sleep(800); mark("D", "tap request");
   await tap(D, btn(D, "Request a photographer")); await D.getByText("Waiting for a photographer").filter({ visible: true }).waitFor(); mark("D", "waiting");
 
-  await P.getByText("White Land Cruiser").filter({ visible: true }).first().waitFor({ timeout: 30000 }); mark("P", "request in");
+  await P.getByText("White Nissan Patrol").filter({ visible: true }).first().waitFor({ timeout: 30000 }); mark("P", "request in");
   await sleep(1800); mark("P", "tap accept");
   await tap(P, P.locator("div:visible, li:visible").filter({ hasText: code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first());
   await P.getByText("DUBAI G 47213").filter({ visible: true }).first().waitFor(); mark("P", "accepted, plate shown");
@@ -72,7 +72,7 @@ try {
   await sleep(2200);
   await tap(P, btn(P, "Start shooting")); await sleep(1500);
   await tap(P, P.locator("div:visible, li:visible").filter({ hasText: code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first());
-  await P.locator("main:visible input[type=file]").setInputFiles([IMG + "two-cars-madeup.jpg"]);
+  await P.locator("main:visible input[type=file]").setInputFiles([IMG + "tal-moreeb/two-cars.jpg"]);
   await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
   mark("P", "photos picked"); await sleep(1800);
   mark("P", "tap upload");
@@ -115,14 +115,14 @@ try {
   await D.goto(BASE + "/book", { waitUntil: "networkidle" }); await D.locator("button[aria-pressed]:visible").first().waitFor(); mark("D", "book");
   await sleep(1200); await tap(D, D.locator("button[aria-pressed]:visible").first()); await sleep(800);
   await btn(D, "Sunset").click().catch(() => {}); await sleep(700);
-  for (const [id, v] of [["#b-colour", "White"], ["#b-model", "Land Cruiser"]]) { const x = D.locator(id); if (await x.count() && !(await x.inputValue())) await x.pressSequentially(v, { delay: 80 }); }
+  for (const [id, v] of [["#b-colour", "White"], ["#b-model", "Nissan Patrol"]]) { const x = D.locator(id); if (await x.count() && !(await x.inputValue())) await x.pressSequentially(v, { delay: 80 }); }
   await sleep(900); mark("D", "tap book");
   await tap(D, btn(D, "Book ")); await D.getByText("Waiting for a photographer").filter({ visible: true }).first().waitFor({ timeout: 30000 }); mark("D", "booked");
   await sleep(2500);
   await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText("You are on duty").filter({ visible: true }).first().waitFor(); mark("P", "duty page");
   await sleep(1000);
   const drone = btn(P, "Upload drone shots"); if (await drone.count()) { await tap(P, drone); await sleep(1500); mark("P", "drone screen"); }
-  await P.locator("main:visible input[type=file]").setInputFiles([IMG + "two-cars-madeup.jpg"]);
+  await P.locator("main:visible input[type=file]").setInputFiles([IMG + "tal-moreeb/two-cars.jpg"]);
   await P.waitForFunction(() => [...document.querySelectorAll("button")].some((e) => /^Upload \d+ photos?/.test(e.textContent.trim()) && !e.disabled), null, { timeout: 90000 });
   await sleep(1400); mark("P", "drone tap upload"); await tap(P, P.locator("button").filter({ hasText: /^Upload \d+ photos?/ }).first());
   await P.waitForFunction(() => /uploaded|sent/i.test(document.body.innerText), null, { timeout: 120000 }).catch(() => {}); mark("P", "drone sent");

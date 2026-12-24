@@ -51,7 +51,7 @@ function CardStep() {
   const [card, setCard] = useState("");
   useEffect(() => {
     let url = "";
-    fetch("/demo/suv.jpg")
+    fetch("/demo/car-1.jpg")
       .then((r) => r.blob())
       .then(makeClimbCard)
       .then((b) => setCard((url = URL.createObjectURL(b))))
@@ -64,7 +64,7 @@ function CardStep() {
     <Phone>
       <div className="grid grid-cols-2 items-start gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/suv.jpg" alt="The bought photo, no watermark" className="rounded-lg" />
+        <img src="/demo/car-1.jpg" alt="The bought photo, no watermark" className="rounded-lg" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {card ? <img src={card} alt="My climb card" className="rounded-lg" /> : <div className="aspect-[9/16] rounded-lg bg-sand-soft" />}
       </div>
@@ -156,9 +156,9 @@ const STEPS: Step[] = [
           Photos for <span className="wide font-bold">{CODE}</span>
         </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/suv.jpg" alt="Sample photo of the car on the dune" className="mt-3 rounded-xl" />
+        <img src="/demo/car-1.jpg" alt="Sample photo of the car on the dune" className="mt-3 rounded-xl" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/dust.jpg" alt="Second sample photo" className="mt-2 rounded-xl" />
+        <img src="/demo/car-2.jpg" alt="Second sample photo" className="mt-2 rounded-xl" />
         <div className="mt-auto pt-4">
           <Btn>Upload 2 photos</Btn>
         </div>
@@ -177,9 +177,9 @@ const STEPS: Step[] = [
         </p>
         <div className="mt-3 grid gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/demo/suv-preview.jpg" alt="Watermarked preview" className="rounded-xl" />
+          <img src="/demo/car-1-preview.jpg" alt="Watermarked preview" className="rounded-xl" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/demo/dust-preview.jpg" alt="Watermarked preview" className="rounded-xl" />
+          <img src="/demo/car-2-preview.jpg" alt="Watermarked preview" className="rounded-xl" />
         </div>
         <div className="mt-auto pt-4">
           <Btn>Buy this photo</Btn>
@@ -194,7 +194,7 @@ const STEPS: Step[] = [
     screen: (
       <Phone>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/suv-preview.jpg" alt="Watermarked preview" className="rounded-xl opacity-60" />
+        <img src="/demo/car-1-preview.jpg" alt="Watermarked preview" className="rounded-xl opacity-60" />
         <div className="mt-auto border-t border-line pt-4">
           <p className="display text-[18px]"><L s={"Buy this photo"} /></p>
           <p className="mt-2 text-[12px] leading-snug">
