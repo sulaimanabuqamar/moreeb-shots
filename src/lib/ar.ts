@@ -412,8 +412,8 @@ export const AR: Record<string, string> = {
 
   // ---- shared page
   "A climb at Tal Moreeb": "صعود في تل مرعب",
-  "Shot at Tal Moreeb in Al Dhafra by a young local photographer, booked from the car with Moreeb Shots.":
-    "التقطها في تل مرعب بمنطقة الظفرة مصوّر شاب من المنطقة، وحُجز من السيارة عبر «Moreeb Shots».",
+  "Shot at Tal Moreeb in Al Dhafra by a young local photographer, booked with Moreeb Shots.":
+    "التقطها في تل مرعب بمنطقة الظفرة مصوّر شاب من المنطقة، حُجز عبر «Moreeb Shots».",
   "This photo is no longer here.": "هذه الصورة لم تعد موجودة.",
   "A car on Tal Moreeb": "سيارة على تل مرعب",
   "Book your own climb": "احجز صعودك",

@@ -16,7 +16,7 @@ export default function Shared({ token, spot }: { token: string; spot: SpotId })
 
   return (
     <Page title={home ? "A climb at Tal Moreeb" : t("A car {where}", { where })}>
-      <Section footer={home ? "Shot at Tal Moreeb in Al Dhafra by a young local photographer, booked from the car with Moreeb Shots." : t("Shot {where} by a young local photographer, booked with Moreeb Shots.", { where })}>
+      <Section footer={home ? "Shot at Tal Moreeb in Al Dhafra by a young local photographer, booked with Moreeb Shots." : t("Shot {where} by a young local photographer, booked with Moreeb Shots.", { where })}>
         {gone ? (
           <p className="t-body mt-2">{t("This photo is no longer here.")}</p>
         ) : (

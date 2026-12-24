@@ -1,5 +1,5 @@
 // N visitors open (each path in turn) the live site at the same moment: each loads the page and every script, style and font it needs,
-// then the first API call a driver makes. Prints status counts and times. Usage: node scripts/load-visitors.mjs 30 / /driver/new
+// then the first API call a driver makes. Prints status counts and times. Usage: node scripts/load-visitors.mjs 30 / /driver
 const BASE = process.env.SITE || "https://moreeb-shots.abuqamar.dev";
 const N = +(process.argv[2] || 30), PATHS = process.argv.slice(3).length ? process.argv.slice(3) : ["/"];
 let PATH = "/";
