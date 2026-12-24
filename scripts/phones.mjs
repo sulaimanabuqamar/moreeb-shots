@@ -41,7 +41,7 @@ export async function phone({ w = 402, h = 874, lang = "en", dark = false, name 
   const p = await c.newPage();
   p.setDefaultTimeout(20000);
   p.errors = [];
-  p.on("pageerror", (e) => p.errors.push(e.message.slice(0, 200)));
+  p.on("pageerror", (e) => p.errors.push(`${new URL(p.url()).pathname}: ${String(e?.stack || e?.message || e).slice(0, 300)}`));
   p.vis = (sel, o) => p.locator(sel, o).filter({ visible: true }); // the app keeps the page before in memory, hidden
   p.btn = (re) => p.vis("button, a, label", { hasText: re }).first();
   p.title = (re) => p.vis("h1", { hasText: re }).first();
