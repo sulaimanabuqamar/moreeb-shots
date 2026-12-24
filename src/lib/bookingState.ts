@@ -44,7 +44,8 @@ export function stateOf(b: Facts, at = Date.now()): State {
   if (b.wasReady && !stillIn) return "gone";
   if (b.held > 0 && !b.waiting && !stillIn) return "not-found";
   if (b.photos > 0 || b.waiting > 0) return b.lastUploadAt !== null && at - b.lastUploadAt > UNSOLD_TTL_MS ? "gone" : "preparing";
-  if (isPast(b, at)) return "passed";
+  // A code from the old app that no photographer was ever asked about: it is over, not waiting.
+  if (isPast(b, at) || (b.status === "live" && !b.job)) return "passed";
   if (!b.hasCode) return "needs-car";
   if (b.job === "shooting" || b.job === "uploading") return "taking";
   if (b.accepted) return b.day > dubaiToday(at) ? "booked" : "coming";

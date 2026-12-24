@@ -1,6 +1,7 @@
 // Server only. The photographer's side of a booking: a job. Jobs for today are rows in ms_requests, jobs for a later day rows in
 // ms_bookings (see bookings.ts). A job is named by its booking number; one asked for in the old app, by its code.
 import { goLive } from "./bookings";
+import { carName } from "./car";
 import { plateOf } from "./consent";
 import { ensureSchema, sql } from "./db";
 import { dubaiToday, timeHasCome } from "./days";
@@ -26,8 +27,9 @@ const LATER = `
   select b.id::text as ref, coalesce(b.code, '') as code, to_char(b.climb_on, 'YYYY-MM-DD') as day, b.part, b.spot, b.colour, b.model, 0 as photos, b.status,
     b.accepted_pid as pid, false as live
   from ms_bookings b`;
-// Still worth driving to: "Now" for a day, the others until their day ends.
-const FRESH = (today: string) => `(case when coalesce(b.part, 'Now') = 'Now' then r.created_at > now() - interval '1 day' else b.climb_on >= ${today}::date end)`;
+// Still worth driving to: "Now" for a day, the others until their day ends. An accepted job stays a day longer (more = 1), for photos
+// that are only sent after midnight.
+const FRESH = (today: string, more = 0) => `(case when coalesce(b.part, 'Now') = 'Now' then r.created_at > now() - interval '${1 + more} days' else b.climb_on >= ${today}::date - ${more} end)`;
 
 const job = (r: Row): Job => ({
   ref: String(r.ref), day: String(r.day), part: String(r.part), spot: spotOf(r.spot).id, colour: String(r.colour), model: String(r.model), photos: Number(r.photos),
@@ -70,7 +72,7 @@ export async function jobsFor(pid: string, uid: string) {
     // The 30 newest, so a new driver always shows.
     duty.on ? sql.query(`${LIVE} where r.status = 'waiting' and r.spot = any($1::text[]) and ${FRESH("$2")} order by r.created_at desc limit 30`, [spots, today]) : [],
     duty.on ? sql.query(`${LATER} where b.status = 'waiting' and b.climb_on >= $2::date and b.spot = any($1::text[]) order by b.climb_on, b.id limit 30`, [spots, today]) : [],
-    sql.query(`${LIVE} where r.accepted_pid = $1 and r.status not in ('waiting', 'done') and ${FRESH("$2")} order by r.accepted_at`, [pid, today]),
+    sql.query(`${LIVE} where r.accepted_pid = $1 and r.status not in ('waiting', 'done') and ${FRESH("$2", 1)} order by r.accepted_at`, [pid, today]),
     sql.query(`${LATER} where b.status = 'accepted' and b.accepted_pid = $1 and b.climb_on >= $2::date order by b.climb_on, b.id limit 60`, [pid, today]),
     sql.query(`${LIVE} where r.accepted_pid = $1 and r.status = 'done' and (r.done_at at time zone 'Asia/Dubai')::date = $2::date order by r.done_at desc limit 20`, [pid, today]),
     // The latest sale of the last quarter of an hour, so the photographer sees it happen.
@@ -87,7 +89,7 @@ export async function jobsFor(pid: string, uid: string) {
     open: [...open.reverse(), ...openLater].map(job).sort(byTime),
     mine: [...mine, ...mineLater].map(job).sort(byTime),
     done: done.map(job),
-    sale: sale[0] ? { share: Number(sale[0].share), car: `${sale[0].colour} ${sale[0].model}`.trim() } : null,
+    sale: sale[0] ? { share: Number(sale[0].share), car: carName({ colour: String(sale[0].colour), model: String(sale[0].model) }) } : null,
   };
 }
 
@@ -144,6 +146,13 @@ export async function startJob(pid: string, ref: string, to: "shooting" | "uploa
     [j.code, pid, to, to === "shooting" ? ["accepted"] : ["accepted", "shooting"]],
   );
   return { ok: true };
+}
+
+/** Photos for a booking come from the photographer who accepted it. A code from the old app that nobody accepted takes them as before. */
+export async function mayUpload(code: string, pid: string) {
+  await ensureSchema();
+  const r = (await sql.query(`select accepted_pid from ms_requests where code = $1`, [code])) as { accepted_pid: string | null }[];
+  return !r[0]?.accepted_pid || r[0].accepted_pid === pid;
 }
 
 /** The last photo of a batch is in: the job closes by itself. More photos can still be added that day. */

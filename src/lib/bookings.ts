@@ -153,14 +153,15 @@ async function adopt(uid: string, codes: string[]) {
   for (const code of mine.filter((c) => !have.includes(c))) {
     const agreed = Date.parse((await readJson<{ consentAt?: string }>(`codes/${code}.json`))?.consentAt ?? "");
     if (!Number.isFinite(agreed)) continue;
-    await sql.query(
+    const made = (await sql.query(
       `insert into ms_bookings (user_id, climb_on, part, colour, model, internal, spot, code, status, live_at, created_at, photos, last_upload_at)
        select coalesce((select user_id from beta_links where kind = 'code' and value = $2), $1), $4::date, 'Now', coalesce(r.colour, ''), coalesce(r.model, ''),
          coalesce(r.internal, false), coalesce(r.spot, 'moreeb'), $2, 'live', coalesce(r.created_at, $3::timestamptz), coalesce(r.created_at, $3::timestamptz),
          coalesce(r.photos, 0), r.last_upload_at
-       from (select 1) x left join ms_requests r on r.code = $2 on conflict do nothing`,
+       from (select 1) x left join ms_requests r on r.code = $2 on conflict do nothing returning id::int, code, held, ready_at`,
       [uid, code, new Date(agreed).toISOString(), dubaiToday(agreed)],
-    );
+    )) as Row[];
+    if (made[0]) await count(made[0]).catch(() => {}); // its photos may have come long ago
   }
 }
 

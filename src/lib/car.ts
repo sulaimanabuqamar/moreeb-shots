@@ -1,4 +1,4 @@
-// Browser only. The driver's car, kept on this phone: typed once, used for every booking. The plate is sent only with a booking.
+// The driver's car, kept on their phone: typed once, used for every booking. The plate is sent only with a booking.
 import type { T } from "./i18n";
 import { PLACES, joinPlate } from "./plate";
 
@@ -23,7 +23,8 @@ export function saveCar(c: Car) {
 /** Everything a booking needs, the agreement included. */
 export const carReady = (c: Car) => !!(c.colour && c.model && c.place && c.number && c.agreedAt);
 
-export const carName = (c: { colour: string; model: string }) => `${c.colour} ${c.model}`.trim();
+/** "White Patrol"; typed in Arabic, the model comes first: "باترول أبيض". */
+export const carName = (c: { colour: string; model: string }) => (/[\u0600-\u06ff]/.test(c.colour) ? `${c.model} ${c.colour}` : `${c.colour} ${c.model}`).trim();
 /** "Dubai G 47213", as the driver reads it. */
 export function plateText(t: T, c: Car) {
   const place = PLACES.find(([v]) => v === c.place)?.[1];

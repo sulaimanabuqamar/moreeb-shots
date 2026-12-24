@@ -604,17 +604,17 @@ button.ios-row:disabled { color: var(--ms-label3); }
 /* The live map: the drawn one lies under its tiles, for when there is no signal. */
 .live-map { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
 .live-map.leaflet-container { background: var(--ms-fill); font: inherit; }
-.live-map .map-tiles { filter: saturate(0.5) sepia(0.1); }
-[data-theme="dark"] .live-map .map-tiles { filter: invert(1) hue-rotate(180deg) saturate(0.5) sepia(0.35) brightness(0.85) contrast(0.88); }
+.live-map .map-tiles { filter: saturate(0.4) sepia(0.16) brightness(0.98); }
+[data-theme="dark"] .live-map .map-tiles { filter: invert(1) hue-rotate(180deg) saturate(0.35) sepia(0.3) brightness(1.05) contrast(0.8); }
 .drawn-map .sea { fill: var(--ms-sea); }
 .drawn-map .road { fill: none; stroke: var(--ms-road); stroke-width: 0.9; stroke-linejoin: round; }
 .drawn-map .road.small { stroke-width: 0.5; }
 .drawn-map circle.town { fill: var(--ms-label3); }
 .drawn-map text.town { fill: var(--ms-label2); font-size: 4.2px; font-weight: 500; }
 .spot-pin { position: absolute; width: 0; height: 0; }
-.spot-pin > .line { position: absolute; width: 1px; height: 1px; overflow: visible; }
+.live-map .spot-pin > .line { position: absolute; z-index: 0; width: 1px; height: 1px; overflow: visible; }
 .spot-pin > .line line { stroke: var(--ms-btn); stroke-width: 1.5; }
-.spot-pin > .dot { position: absolute; inset: -9px auto auto -9px; display: grid; place-items: center; width: 18px; height: 18px; border: 2.5px solid var(--ms-bg); border-radius: 999px; background: var(--ms-btn); color: var(--ms-on-tint); box-shadow: 0 1px 4px rgb(38 35 32 / 0.3); }
+.spot-pin > .dot { position: absolute; z-index: 1; inset: -9px auto auto -9px; display: grid; place-items: center; width: 18px; height: 18px; border: 2.5px solid var(--ms-bg); border-radius: 999px; background: var(--ms-btn); color: var(--ms-on-tint); box-shadow: 0 1px 4px rgb(38 35 32 / 0.3); }
 .spot-pin.done > .dot { inset: -11px auto auto -11px; width: 22px; height: 22px; }
 .spot-pin.picked > .dot { inset: -13px auto auto -13px; width: 26px; height: 26px; background: var(--ms-amber); }
 .spot-pin > .dot > svg { display: none; }

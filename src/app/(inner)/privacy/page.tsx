@@ -7,33 +7,36 @@ const sections: [string, string[]][] = [
   [
     "Consent comes first",
     [
-      "No one photographs your car until you agree and get a code.",
-      "Photographers can only upload photos to a code that has your consent behind it. Without a code, uploads are refused.",
-      "You agree to two things, one at a time: how we use your data when you sign up, and being photographed when you get a code.",
+      "No one photographs your car until you book and agree to it.",
+      "Photographers can only add photos to a booking that has your agreement behind it. Without it, uploads are refused.",
+      "You agree to two things, one at a time: how we use your data when you sign up, and being photographed when you add your car. We record that second agreement again, with the time, for every booking.",
     ],
   ],
   [
     "Your photos, as they were taken",
     [
       "Photos are not blurred. You, your car and the people in it appear as the photographer took them, because the photos are for you.",
-      "When you get a code you agree for yourself and everyone in your car. If someone in your car doesn't want to be photographed, don't get a code.",
-      "Only cars whose driver has a code are photographed.",
+      "You agree for yourself and everyone in your car. If someone in your car doesn't want to be photographed, don't book.",
+      "Only cars whose driver has booked are photographed.",
     ],
   ],
   [
     "Your number plate",
     [
-      "When you get a code we ask for your plate number. It is used to recognise your car in the photos and, if you ask for a photographer from your car, to let the photographer who accepts find your car. It is never used to find photos, and it is deleted automatically after 3 days.",
-      "Your photos are found by your code only.",
+      "Your car and your plate are saved on your phone, so you type them once. Each booking also sends us the plate, for two things: the photographer who accepts can find your car, and we can recognise it in the photos.",
+      "We delete the plate automatically 3 days after the day of the booking. If you cancel, we delete it at once.",
+      "If you book for a later day, your plate waits until then. No photo is matched to it before that day.",
     ],
   ],
   [
-    "Asking for a photographer from your car",
+    "Booking a photographer",
     [
-      "You can ask for a photographer without leaving your car. For that we ask your car's colour and model, so a photographer can spot it.",
-      "Photographers on duty see the colour, the model and your code. Only the photographer who accepts your request also sees your plate, so he can find your car among the others. No photographer ever sees your name or email.",
-      "The photographer who accepts tells us the name you will see, for example their first name. We keep that name with their photographer code, and show it only to the driver whose request they accepted.",
-      "We record when you asked, when a photographer accepted, when they started shooting and when they finished. The request, with its colour and model, is deleted after 3 days.",
+      "You can book for now, for later today, or for any day in the next 180 days, festival or not. We keep the place, the day, the time and your car's colour and model.",
+      "Photographers on duty see those. Only the one who accepts your booking also sees your plate, from the day of the booking until the photos are sent. No photographer ever sees your name or email.",
+      "If you are a photographer, drivers whose bookings you accept see your first name, from your sign-up.",
+      "We record when you booked, when a photographer accepted, when they started and when they finished. Those times are deleted after 3 days. The booking itself stays in your list.",
+      "You can cancel until the first photo is in. Your agreement and your plate for that booking are deleted with it.",
+      "The map's pictures come straight from OpenStreetMap, so OpenStreetMap sees your phone's internet address, as any website does. Drive times from you are worked out on your phone. Your location is never sent to us.",
     ],
   ],
   [
@@ -41,7 +44,7 @@ const sections: [string, string[]][] = [
     [
       "Our server reads the plate. If it can't, Claude looks at the photo (Claude is an AI model by Anthropic). Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",
       "If your car can't be recognised in a photo, that photo is never shown.",
-      "If you'd rather keep other cars in your photos, for example your friends', switch off \"Remove other cars from my photos\" when you get your code.",
+      "If you'd rather keep other cars in your photos, for example your friends', switch off \"Remove other cars from my photos\" under Your car.",
       "Your photos usually appear under a minute after the photographer uploads them.",
       "Some photographers use a drone and upload all their shots at once. Within minutes, each shot is sent to the driver whose plate is in it. Shots with no customer's plate are deleted.",
     ],
@@ -51,9 +54,8 @@ const sections: [string, string[]][] = [
     [
       "Moreeb Shots is being tested with a small group. Before you use it, as a driver or a photographer, we ask for your name and email.",
       "When you sign up you agree to this: while the test runs, Moreeb Shots records your name, your email, how you use the app and any errors, to run the test.",
-      "We also record how the app is used: which screens you open and for how long, what you tap, codes created, uploads, processing results, demo purchases, errors and any feedback you send. With it we keep your country and region, your type of device, its system and browser, and the app version. We never keep your IP address.",
-      "Your name and email are kept apart from your photos and your plate. They never appear in the app, in photos or in galleries. Only the Moreeb Shots team can see this information, behind a password, and it is used only to run the test.",
-      "Inside the app you are still known by your code only.",
+      "We also record how the app is used: which screens you open and for how long, what you tap, bookings, uploads, processing results, demo purchases, errors and any feedback you send. With it we keep your country and region, your type of device, its system and browser, and the app version. We never keep your IP address.",
+      "Your name and email are kept apart from your photos and your plate. Except for a photographer's first name, they never appear in the app. Only the Moreeb Shots team can see them, behind a password, and they are used only to run the test.",
     ],
   ],
   [
@@ -75,18 +77,9 @@ const sections: [string, string[]][] = [
     ],
   ],
   [
-    "Booking a climb ahead",
-    [
-      "You can book a climb for any day in the next 180 days, festival or not. We keep the place, the day, the time of day and your car's colour and model.",
-      "Photographers on duty see those, never your name, email or plate. The photographer who accepts is shown to you by the name they chose.",
-      "You can cancel a booking any time.",
-      "On Hotspots, drive times from you are worked out on your phone. Your location is never sent to us.",
-    ],
-  ],
-  [
     "Sharing a photo",
     [
-      "\"Share\" makes a link to one photo you bought. The page shows the photo and a button to book a climb. It never shows your code, your name or your plate number in its text.",
+      "\"Share\" makes a link to one photo you bought. The page shows the photo and a button to book a climb. It never shows your name or your plate number in its text.",
       "\"Hide my plate\" is on unless you switch it off: your number plate is blurred in the shared copy. Your own photo and download stay sharp. When we can't find a plate in the photo, the share screen says so and nothing is blurred.",
       "Anything else visible in the photo can be seen by whoever you send the link to.",
       "We count how many times a link is opened, nothing about who opened it.",

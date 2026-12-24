@@ -18,6 +18,7 @@ export type Item = {
   resumed?: boolean; // kept from an upload that was cut off
 };
 const MAX = { job: 30, drone: 100 };
+const sameKey = (f: File) => `${f.name}|${f.size}`;
 
 export type For = { drone: true } | { drone?: false; code: string; job: string; car: string };
 
@@ -36,11 +37,8 @@ export function useUpload(pid: string, to: For | null) {
     async (list: FileList | File[] | null, keepIds?: Map<File, string>) => {
       if (!list?.length) return;
       // The same photo picked twice (same name and size) is added once, so a driver never gets it twice.
-      const seen = new Set(items.map((i) => `${i.file.name}|${i.file.size}`));
-      const fresh = Array.from(list).filter((f) => {
-        const k = `${f.name}|${f.size}`;
-        return !seen.has(k) && !!seen.add(k);
-      });
+      const seen = new Set(items.map((i) => sameKey(i.file)));
+      const fresh = Array.from(list).filter((f) => !seen.has(sameKey(f)) && !!seen.add(sameKey(f)));
       const files = fresh.slice(0, (drone ? MAX.drone : MAX.job) - items.length);
       setSent(null);
       setMessage("");
@@ -50,7 +48,7 @@ export function useUpload(pid: string, to: For | null) {
         try {
           const view = (await decodeToCanvas(file, REVIEW_MAX)).toDataURL("image/jpeg", 0.8);
           const kept = keepIds?.get(file);
-          setItems((xs) => [...xs, { id: kept ?? newPhotoId(), file, view, state: "ready", resumed: !!kept }]);
+          setItems((xs) => (xs.some((x) => sameKey(x.file) === sameKey(file)) ? xs : [...xs, { id: kept ?? newPhotoId(), file, view, state: "ready", resumed: !!kept }]));
         } catch (e) {
           reportError("upload", `Couldn't read a photo (${file.type || "unknown type"}, ${Math.round(file.size / 1024)} KB): ${(e as Error).message}`, (e as Error).stack);
           setMessage(`Couldn't read ${file.name}.`);

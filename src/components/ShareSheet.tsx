@@ -57,7 +57,7 @@ export default function ShareSheet({ code, id, onClose }: { code: string; id: st
       <button className="ios-btn mt-8" disabled={busy || found === null} onClick={go}>
         {busy ? t("Making the link…") : t("Share link")}
       </button>
-      {msg && <p className="t-foot mt-3 text-stone">{msg}</p>}
+      {msg && <p className="t-foot mt-3 text-stone">{t(msg)}</p>}
     </Sheet>
   );
 }
