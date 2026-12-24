@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Moreeb Shots script</title>
+<link rel="stylesheet" href="/presentation/fonts/archivo.css">
+<style>
+:root { --ink: #262320; --soft: #6f6860; --line: #e2ddd6; --luna: #1c6f8c; --sul: #b4471f; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: "Archivo", system-ui, sans-serif; color: var(--ink); background: #fff; max-width: 860px; margin: 0 auto; padding: 28px 20px 80px; -webkit-text-size-adjust: 100%; }
+h1 { font-size: 32px; line-height: 1.15; letter-spacing: -0.01em; }
+header p { color: var(--soft); font-size: 16px; line-height: 1.5; margin-top: 8px; }
+nav { position: sticky; top: 0; background: #fff; display: flex; gap: 8px; padding: 14px 0; margin-top: 10px; border-bottom: 1px solid var(--line); z-index: 1; }
+button { font: inherit; font-size: 16px; font-weight: 600; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+section { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+section.dim { opacity: .3; }
+img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+.at p { display: flex; justify-content: space-between; font-size: 15px; color: var(--soft); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.who { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+[data-who="Luna"] .who { color: var(--luna); }
+[data-who="Sulaiman"] .who { color: var(--sul); }
+.say { font-size: 23px; line-height: 1.45; text-wrap: pretty; }
+.note { font-size: 16px; line-height: 1.45; color: var(--soft); margin-top: 10px; }
+.note b { color: var(--ink); }
+@media (max-width: 640px) {
+  section { grid-template-columns: 1fr; gap: 12px; }
+  .at { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; }
+  .at p { margin: 0; }
+}
+@media print { nav { display: none; } body { padding: 0; } .say { font-size: 17px; } section { padding: 12px 0; } }
+</style>
+</head>
+<body>
+<header>
+<h1>Moreeb Shots script</h1>
+<p>Saturday 26 December, 4:00 PM. Luna opens and closes, Sulaiman takes the middle. At a calm pace you finish at 2:35, and the organisers stop you at 3:00.</p>
+</header>
+<nav aria-label="Whose lines to show"><button aria-pressed="true" data-f="">Both</button><button aria-pressed="false" data-f="Luna">Luna</button><button aria-pressed="false" data-f="Sulaiman">Sulaiman</button></nav>
+<main>
+<section data-who="Luna"><div class="at"><img src="s1.jpg" width="480" height="270" alt="Slide 1"><p>Slide 1<span>0:00</span></p></div><div><p class="who">Luna</p><p class="say">People drive up Tal Moreeb in their own cars. It's three hundred metres of sand, as tall as a hundred-storey building. Last season, more than seven hundred thousand people came. But no one's there to photograph your climb.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Luna"><div class="at"><img src="s2.jpg" width="480" height="270" alt="Slide 2"><p>Slide 2<span>0:20</span></p></div><div><p class="who">Luna</p><p class="say">Moreeb Shots fixes that. From your car, you ask for a photographer. A young person from Al Dhafra takes the photos, and our AI keeps your car and removes the others.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Luna"><div class="at"><img src="s3.jpg" width="480" height="270" alt="Slide 3"><p>Slide 3<span>0:37</span></p></div><div><p class="who">Luna</p><p class="say">9pic makes you search by car number, and Magic Eraser makes you erase the other cars yourself. Here's ours working.</p><p class="note">Press to start the video.</p></div></section>
+<section data-who="video"><div class="at"><img src="s4.jpg" width="480" height="270" alt="Slide 4"><p>Slide 4<span>0:48</span></p></div><div><p class="who">Video</p><p class="note">Nobody talks for 44 seconds. It moves to slide 5 by itself, so don't press. Then <b>Sulaiman</b> starts.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s5.jpg" width="480" height="270" alt="Slide 5"><p>Slide 5<span>1:32</span></p></div><div><p class="who">Sulaiman</p><p class="say">On twenty-seven of our own photos from Tal Moreeb, our AI never kept the wrong car.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s6.jpg" width="480" height="270" alt="Slide 6"><p>Slide 6<span>1:42</span></p></div><div><p class="who">Sulaiman</p><p class="say">Nine people outside our team tried it, and everyone who rated it gave it five out of five.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s7.jpg" width="480" height="270" alt="Slide 7"><p>Slide 7<span>1:52</span></p></div><div><p class="who">Sulaiman</p><p class="say">Since the nineteenth of December, photos come back in about half the time, you can book four more hotspots, like the desert from Dune, and Apple Pay works in test mode.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s8.jpg" width="480" height="270" alt="Slide 8"><p>Slide 8<span>2:08</span></p></div><div><p class="who">Sulaiman</p><p class="say">The driver pays twenty-five dirhams, and the photographer keeps twenty. The AI costs us under three fils a photo, on average.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s9.jpg" width="480" height="270" alt="Slide 9"><p>Slide 9<span>2:20</span></p></div><div><p class="who">Sulaiman</p><p class="say">Next, we sign up photographers for every hotspot. The festival lasts three weeks, but the dune is there all year.</p><p class="note">Press the right arrow. <b>Luna</b> takes the last slide.</p></div></section>
+<section data-who="Luna"><div class="at"><img src="s10.jpg" width="480" height="270" alt="Slide 10"><p>Slide 10<span>2:31</span></p></div><div><p class="who">Luna</p><p class="say">Moreeb Shots: your climb, on camera. Thank you.</p><p class="note">Stop here and leave the QR code on the screen.</p></div></section>
+</main>
+<script>
+const buttons = document.querySelectorAll("button");
+buttons.forEach((b) => b.addEventListener("click", () => {
+  buttons.forEach((x) => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("dim", !!b.dataset.f && s.dataset.who !== b.dataset.f));
+}));
+</script>
+</body>
+</html>
