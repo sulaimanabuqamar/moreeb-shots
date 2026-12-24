@@ -1,28 +1,12 @@
 import { CODE_RE, PHOTO_ID_RE } from "@/lib/codes";
-import { UID_RE, ensureSchema, sql } from "@/lib/db";
-import { albumOf, giveConsent, leaveAlbum, removeFromAlbum } from "@/lib/album";
-import { bookingsOf } from "@/lib/bookings";
+import { giveConsent, leaveAlbum, removeFromAlbum } from "@/lib/album";
 import { json } from "@/lib/store";
-import { collected } from "@/lib/workSpots";
+import { signedUp } from "@/lib/users";
 
-// The driver's album (bought photos across visits, with each climb's date) and their booked climbs.
-// GET  ?uid=…                                   album + coming climbs
+// The driver's album: bought photos kept across visits, with the day of each climb. They show on Photos (/api/photos).
 // POST { action: "consent", uid, codes }       keep an album (adds everything already bought)
 // POST { action: "remove", uid, code, id }     take one photo out (back to the 7-day rule)
 // POST { action: "leave", uid }                stop keeping an album
-async function signedUp(uid: string) {
-  if (!UID_RE.test(uid)) return false;
-  await ensureSchema();
-  return ((await sql.query(`select 1 from beta_users where id = $1`, [uid])) as unknown[]).length > 0;
-}
-
-export async function GET(req: Request) {
-  const uid = new URL(req.url).searchParams.get("uid") ?? "";
-  if (!(await signedUp(uid))) return json({ error: "Sign up first." }, 401);
-  const [album, bookings, spots] = await Promise.all([albumOf(uid), bookingsOf(uid), collected(uid)]);
-  return json({ ...album, bookings, spots });
-}
-
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
   const uid = String(b?.uid ?? "");

@@ -1,4 +1,4 @@
-// Server only. Where photographers work, and which spots a driver has collected.
+// Server only. Where photographers work, and the spots where a driver has bought a photo (the ticks on the map).
 import { ensureSchema, sql } from "./db";
 import { DEFAULT_SPOT, SPOTS, isSpot, type SpotId } from "./spots";
 
@@ -42,18 +42,18 @@ export async function collected(uid: string): Promise<SpotId[]> {
   await ensureSchema();
   const r = (await sql.query(
     `select spot from ms_sales where user_id = $1
-        or code in (select value from beta_links where kind = 'code' and user_id = $1 union select code from ms_requests where user_id = $1)
+        or code in (select value from beta_links where kind = 'code' and user_id = $1 union select code from ms_bookings where user_id = $1 and code is not null)
      union select spot from ms_album where user_id = $1`,
     [uid],
   )) as Row[];
   return SPOTS.map((s) => s.id).filter((id) => r.some((x) => x.spot === id));
 }
 
-/** Where a code's photos were taken: the spot of its request. Without a request, Tal Moreeb. */
+/** Where a code's photos were taken: the spot of its booking. Without one, Tal Moreeb. */
 export async function spotOfCode(code: string): Promise<SpotId> {
   await ensureSchema();
   const r = ((await sql.query(
-    `select coalesce((select spot from ms_requests where code = $1), (select spot from ms_sales where code = $1 order by at desc limit 1)) as spot`,
+    `select coalesce((select spot from ms_bookings where code = $1), (select spot from ms_requests where code = $1), (select spot from ms_sales where code = $1 order by at desc limit 1)) as spot`,
     [code],
   )) as Row[])[0];
   return isSpot(r?.spot) ? r.spot : DEFAULT_SPOT;

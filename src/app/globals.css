@@ -84,6 +84,7 @@
   --color-stone: var(--ms-label2);
   --color-line: var(--ms-sep);
   --color-alert: var(--ms-red);
+  --color-amber: var(--ms-amber);
   --color-tint: var(--ms-tint);
   --color-bg: var(--ms-bg);
   --color-cell: var(--ms-cell);
@@ -345,6 +346,11 @@ button.ios-row:disabled { color: var(--ms-label3); }
 
 /* Two smaller buttons side by side, each with its icon. */
 .btn-outline.half { min-height: 56px; gap: 10px; padding-inline: 10px; }
+[dir="rtl"] .btn-outline.half { gap: 7px; padding-inline: 6px; }
+@media (max-width: 389px) {
+  .btn-outline.half.tight { gap: 5px; padding-inline: 4px; font-size: 15px; }
+  [dir="rtl"] .btn-outline.half.tight { font-size: 13.5px; }
+}
 .btn-outline.danger { color: var(--ms-red); }
 
 /* A page's main button. When the page is longer than the screen it waits just above the floating bar, never behind it. */
@@ -358,18 +364,45 @@ button.ios-row:disabled { color: var(--ms-label3); }
 }
 .ios-cta > .ios-btn:disabled { opacity: 1; background: color-mix(in srgb, var(--ms-btn) 35%, var(--ms-bg)); }
 
-/* Short screens (Safari with its bars showing): Book and the request steps fit without scrolling. */
+/* The same on a page without the floating bar. */
+.ios-cta.low { bottom: max(14px, env(safe-area-inset-bottom)); margin-top: 32px; }
+
+.ios-sub { margin-top: 4px; }
+.book-form > h2 { margin: 28px 0 8px; }
+
+/* On or off duty: the one filled box on Jobs. */
+.duty { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; padding: 16px 20px; border-radius: 18px; background: var(--ms-fill); }
+.duty .ios-switch[aria-checked="false"] { background: var(--ms-label3); }
+
+/* An accepted job: a card with the car, its plate, the time and the place. The plate looks like one, in light and dark. */
+.job-card { display: block; min-width: 0; padding: 15px 18px 16px; border: 1px solid var(--ms-edge); border-radius: 18px; background: var(--ms-bg); }
+.job-card:active { background: var(--ms-fill); }
+.plate {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 9px;
+  padding: 4px 13px;
+  border: 2px solid #262320;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #262320;
+  font-size: clamp(17px, 5.2vw, 21px);
+  line-height: 30px;
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Three plate fields side by side: their names stay on one line. */
+.plate-fields .ios-field-label { white-space: nowrap; }
+
+/* Short screens (Safari with its bars showing): Book and the steps of a booking fit without scrolling. */
 @media (max-height: 760px) {
   .steps .ios-row { min-height: 48px; padding-block: 9px; }
-  .book-form { margin-top: 6px !important; }
+  .book-form > h2 { margin: 18px 0 4px; }
+  .book-form > h2:first-child { margin-top: 4px; }
   .book-form .ios-choice { min-height: 44px; }
-  .book-form .book-where { min-height: 44px; padding-block: 8px; }
-  .book-form .book-days { gap: 8px 10px; margin-top: 12px; }
-  .book-form .book-days > button:nth-of-type(n + 7) { display: none; }
-  .book-form .book-part { margin-top: 16px; }
-  .book-form .book-car { margin-top: 4px; }
-  .book-form .book-car .ios-field { padding-block: 8px 6px; }
-  .book-form .ios-cta { margin-top: 14px; }
+  .ios-cta.low { margin-top: 18px; }
 }
 
 /* ---------- choices: outlined, sand when picked ---------- */
@@ -556,9 +589,10 @@ button.ios-row:disabled { color: var(--ms-label3); }
   .ios-sheet, .ios-actions, .ios-alert, .ios-dim { animation: none; }
 }
 
-/* "Another day": the whole choice opens the phone's date picker. */
+/* "Pick a day" and "Pick a time": the whole choice opens the phone's own picker. */
 .ios-date { position: relative; }
-.ios-date > input { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 17px; cursor: pointer; }
+.ios-date > :is(input, select) { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 17px; cursor: pointer; }
+.ios-date option, .ios-date optgroup { color: #262320; background: #ffffff; }
 .ios-date > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .ios-date:not(.picked):focus-within { border-color: var(--ms-label); }
 
@@ -582,24 +616,62 @@ button.ios-row:disabled { color: var(--ms-label3); }
 [dir="rtl"] .ios-choice { font-size: 14.5px; }
 [dir="rtl"] .home-link { font-size: 14px; }
 
-/* ---------- Hotspots: the map, the list and a spot's page ---------- */
-.spot-map { position: relative; margin-inline: calc(-1 * var(--side, 0px)); background: var(--ms-fill); overflow: hidden; }
-.spot-map > svg { display: block; width: 100%; height: auto; }
+/* ---------- the map, its card and a spot's page ---------- */
+.map-page { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--ms-fill); }
+.map-area { position: relative; flex: 1; min-height: 0; margin-bottom: -24px; overflow: hidden; }
+.map-credit { position: absolute; z-index: 2; right: 12px; bottom: 32px; padding: 2px 7px; border-radius: 7px; background: var(--ms-bar); color: var(--ms-label2); font-size: 11px; line-height: 16px; }
+.map-credit::before { content: ""; position: absolute; inset: -12px -8px; }
+.map-card { position: relative; z-index: 3; padding: 20px 22px calc(max(16px, env(safe-area-inset-bottom) - 6px) + 66px + 20px); border-radius: 24px 24px 0 0; background: var(--ms-bg); box-shadow: 0 -6px 24px rgb(38 35 32 / 0.12); }
+.map-card > * { max-width: 596px; margin-inline: auto; }
+.map-spot { display: flex; align-items: center; gap: 16px; }
+.map-spot > img { width: 92px; height: 92px; flex-shrink: 0; border-radius: 16px; object-fit: cover; background: var(--ms-photo); }
+.map-spot:active { opacity: 0.6; }
+
+/* The live map: the drawn one lies under its tiles, for when there is no signal. */
+.live-map { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
+.live-map.leaflet-container { background: var(--ms-fill); font: inherit; }
+.live-map .map-tiles { filter: saturate(0.4) sepia(0.16) brightness(0.98); }
+[data-theme="dark"] .live-map .map-tiles { filter: invert(1) hue-rotate(180deg) saturate(0.35) sepia(0.3) brightness(1.05) contrast(0.8); }
+.drawn-map .sea { fill: var(--ms-sea); }
+.drawn-map .road { fill: none; stroke: var(--ms-road); stroke-width: 0.9; stroke-linejoin: round; }
+.drawn-map .road.small { stroke-width: 0.5; }
+.drawn-map circle.town { fill: var(--ms-label3); }
+.drawn-map text.town { fill: var(--ms-label2); font-size: 4.2px; font-weight: 500; }
+.spot-pin { position: absolute; width: 0; height: 0; }
+.live-map .spot-pin > .line { position: absolute; z-index: 0; width: 1px; height: 1px; overflow: visible; }
+.spot-pin > .line line { stroke: var(--ms-btn); stroke-width: 1.5; }
+.spot-pin > .dot { position: absolute; z-index: 1; inset: -9px auto auto -9px; display: grid; place-items: center; width: 18px; height: 18px; border: 2.5px solid var(--ms-bg); border-radius: 999px; background: var(--ms-btn); color: var(--ms-on-tint); box-shadow: 0 1px 4px rgb(38 35 32 / 0.3); }
+.spot-pin.done > .dot { inset: -11px auto auto -11px; width: 22px; height: 22px; }
+.spot-pin.picked > .dot { inset: -13px auto auto -13px; width: 26px; height: 26px; background: var(--ms-amber); }
+.spot-pin > .dot > svg { display: none; }
+.spot-pin.done > .dot > svg { display: block; }
+.spot-pin > .name { position: absolute; top: calc(var(--dy, 0px) - 19px); display: flex; align-items: center; height: 38px; padding-inline: 5px; pointer-events: auto; }
+.spot-pin.right > .name { left: 11px; }
+.spot-pin.left > .name { right: 11px; }
+.spot-pin > .name > span, .spot-label > span { padding: 3px 9px; border-radius: 9px; background: var(--ms-bg); color: var(--ms-label); font-size: 13.5px; line-height: 20px; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 4px rgb(38 35 32 / 0.14); }
+.spot-pin.picked > .name > span, .spot-label.picked > span { background: var(--ms-btn); color: var(--ms-on-tint); }
+
+/* The car on an accepted job, while its driver shares their live location. */
+.car-map .frame { position: relative; height: clamp(190px, 27svh, 260px); overflow: hidden; border-radius: 18px; background: var(--ms-fill); }
+.car-map .map-credit { bottom: 10px; }
+.car-map .spot-pin > .name { pointer-events: none; }
+.car-map .spot-pin > .name > span { max-width: 138px; overflow: hidden; text-overflow: ellipsis; }
+.spot-pin.you > .dot { background: var(--ms-sea); border-color: var(--ms-btn); }
+.car-map path.near { fill: var(--ms-amber); fill-opacity: 0.12; stroke: var(--ms-amber); stroke-opacity: 0.5; stroke-width: 1; }
+
+/* The drawn map alone, when the live one can't load. */
+.spot-map { position: absolute; inset: 0; display: grid; align-content: center; background: var(--ms-fill); }
+.spot-map > div { position: relative; }
+.spot-map svg { display: block; width: 100%; height: auto; }
 .spot-map .sea { fill: var(--ms-sea); }
 .spot-map .road { fill: none; stroke: var(--ms-road); stroke-linejoin: round; }
 .spot-map circle.town { fill: var(--ms-label3); }
 .spot-map text.town { fill: var(--ms-label2); font-size: 9.5px; font-weight: 500; }
-.spot-map text.credit { font-size: 7.5px; }
 .spot-map .lead { fill: none; stroke: var(--ms-label); stroke-width: 1; }
 .spot-map .pin { fill: var(--ms-btn); stroke: var(--ms-bg); stroke-width: 1.5; }
-.spot-map .pin.done { fill: var(--ms-amber); }
+.spot-map .pin.picked { fill: var(--ms-amber); }
 .spot-label { position: absolute; display: flex; align-items: center; min-height: 32px; transform: translateY(-50%); }
-.spot-label > span { padding: 4px 9px; border-radius: 9px; background: var(--ms-bg); color: var(--ms-label); font-size: min(13px, 3.4vw); line-height: 17px; font-weight: 700; white-space: nowrap; }
+.spot-label > span { font-size: min(13px, 3.4vw); line-height: 17px; }
 .spot-label::before { content: ""; position: absolute; inset: 1px -6px; }
-.spots .ios-row { align-items: flex-start; padding-block: 14px; }
-.spots .ios-row > .ios-chevron { align-self: center; }
-.spot-photo { position: relative; flex-shrink: 0; }
-.spot-photo > img { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; background: var(--ms-photo); }
-.spot-photo > .ios-step { position: absolute; inset-inline-end: -6px; bottom: -6px; box-shadow: 0 0 0 2px var(--ms-bg); }
 .spot-hero { aspect-ratio: 3 / 2; height: auto; object-fit: cover; }
 .spot-line { font-size: 21px; line-height: 27px; font-weight: 700; text-wrap: balance; }

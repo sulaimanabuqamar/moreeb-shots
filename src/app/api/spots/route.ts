@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
   const pid = String(b?.pid ?? "");
   if (!PID_RE.test(pid)) return json({ error: "Bad request." }, 400);
-  if (!(await exists(`photographers/${pid}.json`))) return json({ error: "Unknown photographer code." }, 401);
+  if (!(await exists(`photographers/${pid}.json`))) return json({ error: "Sign up first." }, 401);
   const r = await setWorkSpots(pid, b?.spots);
   return json(r, "error" in r ? 400 : 200);
 }

@@ -1,3 +1,4 @@
+// This films the app as it was before 25 December 2026 (tag before-simple-app); the screens it taps are gone. Run it from that tag.
 // Records the drone scene of the slide 4 video on the live site: one upload of 4 of our own photos taken from
 // up the dune, filmed in WebKit at iPhone 15 size like record-demo-webkit.mjs. Four test drivers, one for each photo's made-up plate,
 // get a code first, off camera. Then waits and logs how many photos reached each driver.

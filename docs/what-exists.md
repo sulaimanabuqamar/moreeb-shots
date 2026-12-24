@@ -17,16 +17,16 @@ At Tal Moreeb itself we found no service that sells drivers photos of their own 
 
 ## Where we overlap
 
-- **Finding photos by a number is not new.** Our claim code works like a bib number (FindMyShots, 9pic) or a PhotoPass card code. Searching by a car's number is exactly what 9pic does at track days.
+- **Finding photos by a number is not new.** Bib numbers (FindMyShots) and card codes (PhotoPass) do it, and searching by a car's number is exactly what 9pic does at track days.
 - **Watermarked previews and pay-to-download are standard.** Every photo-sales service above does it.
 - **No app to install.** 9pic also works in the browser.
 - **Removing other people or cars is not new either.** Magic Eraser does it, but the owner of the photo does it by hand, one photo at a time.
 
 ## Where Moreeb Shots is different
 
-- **Consent comes before the photo.** The photographer's upload is refused unless the driver has already agreed and holds a code. In the services above, photographers shoot first and people search afterwards.
+- **Consent comes before the photo.** The photographer's upload is refused unless the driver has already booked and agreed. In the services above, photographers shoot first and people search afterwards.
 - **Other cars are removed before the driver sees the photo.** After upload, our server finds the driver's car by its plate, Claude looks at the photo when the plate can't be read, and LaMa erases every other car. The driver can choose to keep them. A photo where the car can't be picked is held back, never shown. None of the photo services above says it does this.
-- **Drone shots are sorted by plate.** A photographer can upload drone shots without codes; each shot goes to the drivers whose plates are in it, and shots with no matching plate are deleted.
+- **Drone shots are sorted by plate.** A photographer can upload drone shots of many cars at once; each shot goes to the drivers whose plates are in it, and shots with no matching plate are deleted.
 - **The photographer is a young person from Al Dhafra with a phone or a drone, not event staff,** and keeps most of each sale (demo split: AED 20 of AED 25).
 - **Little is kept.** No names are stored for the photo flow (the beta sign-up is separate); plates are deleted after 3 days; unsold photos after 24 hours.
 - **It is built for one place:** cars climbing Tal Moreeb during the Liwa season.

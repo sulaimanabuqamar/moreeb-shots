@@ -18,11 +18,11 @@ export async function hasConsent(uid: string) {
   return ((await sql.query(`select 1 from ms_album_consent where user_id = $1`, [uid])) as Row[]).length > 0;
 }
 
-/** Codes this account made or asked a photographer with, plus the codes saved on the phone. */
+/** The codes of this account's bookings, plus the ones saved on the phone by the old app. */
 async function codesOf(uid: string, phoneCodes: string[]) {
   const r = (await sql.query(
     `select value as code from beta_links where kind = 'code' and user_id = $1
-     union select code from ms_requests where user_id = $1`,
+     union select code from ms_bookings where user_id = $1 and code is not null`,
     [uid],
   )) as Row[];
   return [...new Set([...r.map((x) => String(x.code)), ...phoneCodes.filter((c) => CODE_RE.test(c))])].slice(0, 30);

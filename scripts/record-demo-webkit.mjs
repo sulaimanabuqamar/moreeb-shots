@@ -1,3 +1,4 @@
+// This films the app as it was before 25 December 2026 (tag before-simple-app); the screens it taps are gone. Run it from that tag.
 // Records the app on the live site for the slide 4 video, in WebKit (Safari's engine) at iPhone 15 size (393 x 852, 3x),
 // on a Mac: two phones (driver, photographer), one real run, ?t=internal, team test accounts (example.com), made-up plate,
 // Stripe test card. Each phone is filmed as a stream of full-resolution screenshots with their times; every beat is logged.

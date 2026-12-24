@@ -1,5 +1,5 @@
 # Runs one browser script against the live site on a GitHub runner (keeps heavy browser work off the team's laptops).
-# By hand only: Actions > Browser run > Run workflow, e.g. script "scripts/stage-check.mjs", or "scripts/record-demo.mjs out".
+# By hand only: Actions > Browser run > Run workflow, e.g. script "scripts/stage-check.mjs", or "scripts/cases.mjs".
 name: Browser run
 on:
   workflow_dispatch:

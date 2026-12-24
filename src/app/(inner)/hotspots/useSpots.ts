@@ -1,5 +1,5 @@
 "use client";
-// Shared by the Hotspots page and each spot's page: who covers each spot, what this driver has collected, and drive times
+// Shared by the map and each spot's page: who covers each spot, where this driver has bought a photo, and drive times
 // from the driver once they share their location (kept for this visit only, on the phone).
 import { useCallback, useEffect, useState } from "react";
 import { track, uid } from "@/lib/beta";

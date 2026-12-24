@@ -1,6 +1,6 @@
 # Test on our own photos from Tal Moreeb
 
-24 December 2026, on the live app, with `scripts/own-photos-test.mjs`.
+24 December 2026, on the live app, with `scripts/own-photos-test.mjs` (tag `before-simple-app`).
 
 - **The photos:** 27 of the photos we took at Tal Moreeb in December 2026. The list was fixed before any result: every photo taken from outside our car, on the dune, with two or more vehicles on the sand and at least one plate big enough to have been read. No photo was added, swapped or dropped afterwards.
 - **Privacy:** the test used covered copies. Every readable plate, name, phone number and face was covered, the camera data was removed, and one car in each photo got a made-up plate. The test uploads were deleted afterwards.

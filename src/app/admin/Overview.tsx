@@ -110,7 +110,7 @@ export default function Overview({ o, csv, push, team }: { o: R; csv: (table: st
       () =>
         kv([
           ["Saw the sign-up and left", str(ab.signup_left)],
-          ["Opened Get a code and left without a code", str(ab.get_code_left)],
+          ["Opened Book and left without booking", str(ab.get_code_left)],
           ["Chose photos and never tapped Upload", str(ab.photos_chosen_not_uploaded)],
           ["Uploads started / finished", `${str(ab.uploads_started)} / ${str(ab.uploads_finished)}`],
           ["Buy sheets opened / confirmed", `${str(ab.buy_opened)} / ${str(ab.buy_confirmed)}`],

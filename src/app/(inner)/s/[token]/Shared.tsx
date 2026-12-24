@@ -16,7 +16,7 @@ export default function Shared({ token, spot }: { token: string; spot: SpotId })
 
   return (
     <Page title={home ? "A climb at Tal Moreeb" : t("A car {where}", { where })}>
-      <Section footer={home ? "Shot at Tal Moreeb in Al Dhafra by a young local photographer, booked from the car with Moreeb Shots." : t("Shot {where} by a young local photographer, booked with Moreeb Shots.", { where })}>
+      <Section footer={home ? "Shot at Tal Moreeb in Al Dhafra by a young local photographer, booked with Moreeb Shots." : t("Shot {where} by a young local photographer, booked with Moreeb Shots.", { where })}>
         {gone ? (
           <p className="t-body mt-2">{t("This photo is no longer here.")}</p>
         ) : (
@@ -24,7 +24,7 @@ export default function Shared({ token, spot }: { token: string; spot: SpotId })
           <img src={`/api/shared?t=${token}`} alt={home ? t("A car on Tal Moreeb") : place} className="ios-bleed min-h-40" onError={() => setGone(true)} />
         )}
       </Section>
-      <Link href={home ? "/book" : `/book?spot=${spot}`} className="ios-btn mt-8" onClick={() => track("book_opened", { from: "shared" })}>
+      <Link href={`/book?spot=${spot}`} className="ios-btn mt-8" onClick={() => track("book_opened", { from: "shared" })}>
         {t("Book your own climb")}
       </Link>
       <Link href="/" className="btn-outline mt-3">

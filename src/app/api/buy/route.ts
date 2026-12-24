@@ -2,8 +2,9 @@ import { setTtl } from "@vercel/blob";
 import { PHOTOGRAPHER_SHARE, PHOTO_ID_RE, PRICE_AED, UNSOLD_TTL_MS, normalizeCode } from "@/lib/codes";
 import { payTestMode } from "@/lib/pay";
 import { afterSale } from "@/lib/album";
-import { UID_RE } from "@/lib/db";
+import { UID_RE, ensureSchema, sql } from "@/lib/db";
 import { json, listAll, photosFor, putOnce } from "@/lib/store";
+import { spotOfCode } from "@/lib/workSpots";
 
 // MOCK payment. No money moves and no card details are ever asked for.
 export async function POST(req: Request) {
@@ -20,16 +21,20 @@ export async function POST(req: Request) {
   if (Date.now() - photo.uploadedAt.getTime() > UNSOLD_TTL_MS)
     return json({ error: "This photo was deleted after 24 h." }, 410);
 
-  await putOnce(`sold/${code}/${id}__${photo.pid}.json`, {
-    demo: true,
-    priceAED: PRICE_AED,
-    photographerShareAED: PRICE_AED * PHOTOGRAPHER_SHARE,
-    at: new Date().toISOString(),
-  });
+  const share = PRICE_AED * PHOTOGRAPHER_SHARE;
+  await putOnce(`sold/${code}/${id}__${photo.pid}.json`, { demo: true, priceAED: PRICE_AED, photographerShareAED: share, at: new Date().toISOString() });
+  // The sale itself, as with the test checkout: the photographer sees it at once and the place gets its tick on the map.
+  const uid = UID_RE.test(String(body?.uid ?? "")) ? String(body.uid) : null;
+  await ensureSchema();
+  await sql.query(
+    `insert into ms_sales (pi, code, photo, pid, price_aed, share_aed, test, internal, spot, user_id)
+     values ($1, $2, $3, $4, $5, $6, true, coalesce((select internal from beta_users where id = $8), false), $7, $8) on conflict (pi) do nothing`,
+    [`demo_${code}_${id}`, code, id, photo.pid, PRICE_AED, share, await spotOfCode(code), uid],
+  );
   // Bought photos (and the driver's own crops, if any) are kept 7 days from upload, then deleted.
   const all = (await listAll(`img/${code}/${id}/`)).map((b) => b.pathname);
   await setTtl(all, { ttlDays: 7 }).catch(() => {});
   // If the buyer keeps an album, the photo goes in (and is kept while it's there).
-  const inAlbum = await afterSale(UID_RE.test(String(body?.uid ?? "")) ? String(body.uid) : null, code, id).catch(() => false);
+  const inAlbum = await afterSale(uid, code, id).catch(() => false);
   return json({ ok: true, inAlbum });
 }

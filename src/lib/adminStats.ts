@@ -77,7 +77,7 @@ export async function overview(all: boolean) {
       q(`with ${EV} select
            (select count(*) from (select distinct user_id from ev where name = 'signup_shown'
               except select distinct user_id from ev where name = 'signed_up') x)::int as signup_left,
-           (select count(*) from (select distinct user_id from ev where name = 'screen_view' and screen = '/driver/new'
+           (select count(*) from (select distinct user_id from ev where name = 'screen_view' and screen in ('/book', '/driver/new')
               except select distinct user_id from ev where name = 'code_created') x)::int as get_code_left,
            (select count(*) from (select distinct user_id from ev where name = 'photos_added'
               except select distinct user_id from ev where name = 'upload_started') x)::int as photos_chosen_not_uploaded,
@@ -256,14 +256,16 @@ export async function comeBackStats(all: boolean) {
 /** Coming back: albums kept, photos in albums, climbs booked ahead (and accepted), share links and their views. */
 export async function returningStats(all: boolean) {
   const r = ((await sql.query(
-    `with us as (select id from beta_users where $1 or not internal)
+    `with us as (select id from beta_users where $1 or not internal),
+       ahead as (select b.*, coalesce(b.accepted_pid, r.accepted_pid) is not null as taken from ms_bookings b join us on us.id = b.user_id
+         left join ms_requests r on r.code = b.code where b.part <> 'Now' and b.status <> 'cancelled')
      select
        (select count(*) from ms_album_consent c join us on us.id = c.user_id)::int as albums,
        (select count(*) from ms_album a join us on us.id = a.user_id)::int as album_photos,
        (select count(distinct (a.user_id, a.climb_on)) from ms_album a join us on us.id = a.user_id)::int as album_climbs,
-       (select count(*) from ms_bookings b join us on us.id = b.user_id where b.status <> 'cancelled')::int as booked,
-       (select count(*) from ms_bookings b join us on us.id = b.user_id where b.status = 'accepted')::int as booked_accepted,
-       (select count(*) from ms_bookings b join us on us.id = b.user_id where b.status <> 'cancelled' and extract(isodow from b.climb_on) in (6, 7))::int as booked_weekend,
+       (select count(*) from ahead)::int as booked,
+       (select count(*) from ahead where taken)::int as booked_accepted,
+       (select count(*) from ahead where extract(isodow from climb_on) in (6, 7))::int as booked_weekend,
        (select count(*) from ms_shares s join us on us.id = s.user_id)::int as share_links,
        (select coalesce(sum(s.views), 0) from ms_shares s join us on us.id = s.user_id)::int as share_views`,
     [all],

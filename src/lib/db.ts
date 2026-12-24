@@ -1,5 +1,6 @@
 // Server only. Beta-test records live in Postgres (Neon, free plan), apart from the photo store.
-// Names and emails are only in beta_users. Plates are never here: they stay in the photo store, deleted after 3 days.
+// Names and emails are only in beta_users, except a photographer's first name (ms_duty), which drivers see.
+// Plates are never here: they stay in the photo store, which deletes them by itself.
 import { neon } from "@neondatabase/serverless";
 
 export const sql = neon(process.env.DATABASE_URL || "postgres://missing");
@@ -99,6 +100,32 @@ const SCHEMA = [
   `alter table ms_sales add column if not exists user_id text`,
   // The spots a photographer works at. No row: Tal Moreeb.
   `create table if not exists ms_work_spots (pid text primary key, spots text[] not null, updated_at timestamptz not null default now())`,
+  // One booking for now, later today or another day, 25 Dec (src/lib/bookings.ts). Each has its own code, which nobody sees.
+  // status 'live' = its day has come and the job is a row in ms_requests; the photo counts are kept here for later visits.
+  `alter table ms_bookings add column if not exists code text`,
+  `create unique index if not exists ms_bookings_code on ms_bookings (code)`,
+  `create index if not exists ms_bookings_user on ms_bookings (user_id, climb_on)`,
+  `alter table ms_bookings add column if not exists live_at timestamptz`,
+  `alter table ms_bookings add column if not exists photos int not null default 0`,
+  `alter table ms_bookings add column if not exists last_upload_at timestamptz`,
+  `alter table ms_bookings add column if not exists ready int not null default 0`,
+  `alter table ms_bookings add column if not exists held int not null default 0`,
+  `alter table ms_bookings add column if not exists waiting int not null default 0`,
+  `alter table ms_bookings add column if not exists ready_at timestamptz`,
+  `alter table ms_bookings add column if not exists counted_at timestamptz`,
+  // Half-hour slots, 25 Dec: "16:30" is 4:30 to 5 PM. Empty for "now", and for the times of day of the old app (part).
+  `alter table ms_bookings add column if not exists slot text`,
+  // Up to three photographers can accept one job (src/lib/jobs.ts). place 1 to 3 is unique for a job, so there is never a fourth.
+  // The first one is also in accepted_pid and accepted_name, as before.
+  `create table if not exists ms_takers (
+    code text not null, place int not null, pid text not null, name text not null,
+    accepted_at timestamptz not null default now(), opened_at timestamptz, done_at timestamptz, photos int not null default 0,
+    primary key (code, place), unique (code, pid))`,
+  `create index if not exists ms_takers_pid on ms_takers (pid)`,
+  // A driver's live location, only while they share it: the latest point and nothing before it (src/lib/live.ts).
+  `create table if not exists ms_live (
+    code text primary key, until timestamptz not null, lat double precision not null, lon double precision not null,
+    acc real, at timestamptz not null default now())`,
 ];
 
 let ready: Promise<void> | null = null;

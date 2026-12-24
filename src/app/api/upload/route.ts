@@ -1,9 +1,10 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { UNSORTED_RE, UPLOAD_FILE_RE } from "@/lib/codes";
+import { mayUpload } from "@/lib/jobs";
 import { choicesFor, exists, json } from "@/lib/store";
 
 // Issues a short-lived token so the photographer's phone uploads straight to the private store.
-// Only to a claim code with consent on record, only by a registered photographer code.
+// Only for a booking with consent on record, only from a signed-up photographer, and only from the one who accepted it.
 // own-face / own-plate (unblurred) are accepted ONLY if the driver ticked that choice.
 // Every file expires automatically (ttlDays) unless the photo is bought.
 export async function POST(request: Request) {
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
           try {
             dpid = JSON.parse(clientPayload ?? "{}").pid ?? "";
           } catch {}
-          if (dpid !== d[1] || !(await exists(`photographers/${dpid}.json`))) throw new Error("Unknown photographer code.");
+          if (dpid !== d[1] || !(await exists(`photographers/${dpid}.json`))) throw new Error("Sign up first.");
           return {
             allowedContentTypes: ["image/jpeg"],
             maximumSizeInBytes: 8 * 1024 * 1024,
@@ -37,12 +38,13 @@ export async function POST(request: Request) {
           pid = JSON.parse(clientPayload ?? "{}").pid ?? "";
         } catch {}
         if (pid !== pathPid || !(await exists(`photographers/${pid}.json`)))
-          throw new Error("Unknown photographer code.");
+          throw new Error("Sign up first.");
         const choices = await choicesFor(code);
-        if (!choices) throw new Error("No consent on record for this claim code.");
+        if (!choices) throw new Error("This driver hasn't agreed to photos, or cancelled.");
+        if (!(await mayUpload(code, pid))) throw new Error("Another photographer has this job.");
         if (file === "own-face.jpg" && !choices.showFace) throw new Error("The driver did not choose to show their face.");
         if (file === "own-plate.jpg" && !choices.showPlate) throw new Error("The driver did not choose to show their plate.");
-        if (file === "boxes.json" && !choices.showFace && !choices.showPlate) throw new Error("Not needed for this code.");
+        if (file === "boxes.json" && !choices.showFace && !choices.showPlate) throw new Error("Not needed.");
         return {
           allowedContentTypes: file.endsWith(".json") ? ["application/json"] : ["image/jpeg"],
           maximumSizeInBytes: 8 * 1024 * 1024,

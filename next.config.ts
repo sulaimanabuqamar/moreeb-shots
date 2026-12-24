@@ -4,11 +4,21 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   async redirects() {
-    return [
-      { source: "/optin", destination: "/driver/new", permanent: false },
-      { source: "/find", destination: "/driver", permanent: false },
-      { source: "/shoot", destination: "/photographer", permanent: false },
+    // Old addresses: printed QR codes (/driver/new), links people kept, and pages of the app before 25 December.
+    const moved: [string, string][] = [
+      ["/optin", "/driver"],
+      ["/find", "/driver"],
+      ["/driver/new", "/driver"],
+      ["/hotspots", "/driver"],
+      ["/driver/code", "/booking"],
+      ["/driver/request", "/booking"],
+      ["/album", "/photos"],
+      ["/shoot", "/photographer"],
+      ["/photographer/new", "/photographer"],
+      ["/photographer/upload", "/photographer/job"],
+      ["/photographer/drone", "/photographer"],
     ];
+    return moved.map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   partialPrefetching: true,
   turbopack: {
