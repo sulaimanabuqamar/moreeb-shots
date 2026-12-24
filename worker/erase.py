@@ -540,6 +540,34 @@ def lama(img, mask):
     return Image.fromarray(np.clip(out * 255, 0, 255).astype(np.uint8))
 
 
+def fill(region, hole):
+    """LaMa on a region of any size (large ones are filled small and enlarged)."""
+    s = min(1.0, LAMA_MAX / max(region.size))
+    if s == 1:
+        return lama(region, hole)
+    small = region.resize((round(region.width * s), round(region.height * s)), Image.LANCZOS)
+    smask = np.asarray(Image.fromarray(hole.astype(np.uint8) * 255).resize(small.size, Image.NEAREST)) > 0
+    return lama(small, smask).resize(region.size, Image.LANCZOS)
+
+
+ODD_TONES = 0.02  # this share of a fill may be darker or lighter than everything around it
+
+
+def tone_range(region, around):
+    """The darkest and lightest tones the ground and sky around a fill have, with a little room."""
+    low, high = np.percentile(np.asarray(region.convert("L"))[around], (0.5, 99.5))
+    return low - 12, high + 12
+
+
+def odd_tones(filled, mask, region, around):
+    """The share of the filled-in pixels that are darker or lighter than the ground and sky around them."""
+    if around.sum() < 200 or not mask.any():
+        return 0.0
+    low, high = tone_range(region, around)
+    got = np.asarray(filled.convert("L"))[mask]
+    return float(((got < low) | (got > high)).mean())
+
+
 def far_crowd(img, vs, keep):
     """The parked cars far behind the climb (seen from up the dune, the car park shows dozens). When there are FAR_CROWD or more
     vehicles under 2% of the photo's long side and under 30% of the driver's car, they are scenery: erasing them one by one
@@ -630,6 +658,7 @@ def erase(img, vs, keep, leave=()):
         todo |= m
     # Cars whose areas touch are filled in together, so no seam or leftover stays between them.
     n, parts = cv2.connectedComponents(todo.astype(np.uint8))
+    open_ground = ~(todo | dilate(cars | keep_mask, k))  # no car and no shadow of one
     for part in range(1, n):
         m = parts == part
         ys, xs = np.nonzero(m)
@@ -637,18 +666,36 @@ def erase(img, vs, keep, leave=()):
             continue
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         mw, mh = x1 - x0, y1 - y0
-        pad = round(max(mw, mh) * 0.75)
+        pad = max(32, round(max(mw, mh) * 0.75))  # a tiny leftover spot still gets enough sand around it (LaMa fails under 17 pixels)
         cx0, cy0, cx1, cy1 = max(0, x0 - pad), max(0, y0 - pad), min(W, x1 + pad), min(H, y1 + pad)
         region = out.crop((cx0, cy0, cx1, cy1))
         rmask = m[cy0:cy1, cx0:cx1]
         hole = (todo | own)[cy0:cy1, cx0:cx1]  # the customer's car is hidden too, so its paint isn't copied into the sand
-        s = min(1.0, LAMA_MAX / max(region.size))
-        if s < 1:
-            small = region.resize((round(region.width * s), round(region.height * s)), Image.LANCZOS)
-            smask = np.asarray(Image.fromarray(hole.astype(np.uint8) * 255).resize(small.size, Image.NEAREST)) > 0
-            filled = lama(small, smask).resize(region.size, Image.LANCZOS)
-        else:
-            filled = lama(region, hole)
+        filled = fill(region, hole)
+        # With the customer's car hidden there is sometimes too little ground left to copy, and the fill turns dark. When it holds
+        # tones the ground and sky around it don't have, try again with the car visible and keep whichever fits better.
+        around = open_ground[cy0:cy1, cx0:cx1]
+        odd = odd_tones(filled, rmask, region, around)
+        if odd > ODD_TONES and own[cy0:cy1, cx0:cx1].any():
+            mine_here = own[cy0:cy1, cx0:cx1]
+            second = fill(region, hole & ~mine_here)
+            # Whatever odd patch is left is filled once more, now from the fresh ground around it.
+            low, high = tone_range(region, around)
+            lum = np.asarray(second.convert("L"))
+            spot = dilate(((lum < low) | (lum > high)) & rmask, k) & ~mine_here
+            ns, spots = cv2.connectedComponents(spot.astype(np.uint8))
+            for i in range(1, ns):  # close in on each patch, so the ground next to it fills the frame
+                sy, sx = np.nonzero(spots == i)
+                sp = max(64, 2 * max(sx.max() - sx.min(), sy.max() - sy.min()))
+                bx = (max(0, int(sx.min()) - sp), max(0, int(sy.min()) - sp), min(region.width, int(sx.max()) + sp), min(region.height, int(sy.max()) + sp))
+                near = region.copy()
+                near.paste(second, (0, 0), Image.fromarray(rmask.astype(np.uint8) * 255))
+                near = near.crop(bx)
+                m1 = (spots == i)[bx[1]:bx[3], bx[0]:bx[2]]
+                third = fill(near, m1 | mine_here[bx[1]:bx[3], bx[0]:bx[2]])
+                second.paste(third, bx[:2], Image.fromarray(m1.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(2)))
+            if odd_tones(second, rmask, region, around) < odd:
+                filled, rmask = second, rmask | spot
         soft = Image.fromarray(rmask.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(2))
         region.paste(filled, (0, 0), soft)
         out.paste(region, (cx0, cy0))
