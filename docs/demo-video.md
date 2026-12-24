@@ -13,6 +13,6 @@ One person on one phone-size screen, as in the tester guide:
 7. Opens the photographer side again and shows the drone upload option.
 
 Notes:
-- The demo car photo is `public/demo/suv.jpg` with its number plate painted over with the made-up number, so no real plate appears. Claude could not read the painted plate with confidence, so the app matched the car in the two-car photo by its look, learned from the photo of the car alone. The caption says so.
+- The demo car photo is the old sample photo `public/demo/suv.jpg` (in the repo until 24 Dec 2026) with its number plate painted over with the made-up number, so no real plate appears. Claude could not read the painted plate with confidence, so the app matched the car in the two-car photo by its look, learned from the photo of the car alone. The caption says so.
 - The video was recorded in headless Chrome: the live app runs inside a phone frame on a 1080×1920 page that adds the captions, the tap marks and the before/after panel. Nothing in the app was changed for the recording.
 - The recording used a team device (`?t=internal`), so it is not counted as a tester in [testing.md](testing.md).

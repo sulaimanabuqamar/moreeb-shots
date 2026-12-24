@@ -55,14 +55,14 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 
 ## How the car is picked and the others erased (`worker/`, `.github/workflows/erase.yml`)
 
-A watcher on GitHub Actions checks every few seconds for new photos and starts as soon as the photographer's last photo of a batch is in. On the live site one photo was ready 19 to 27 seconds after upload and four photos 40 to 45 seconds (23 Dec). If a watcher stops halfway, the next one picks the same photos up; nothing is lost. For each photo:
+A watcher on GitHub Actions checks every few seconds for new photos and starts as soon as the photographer's last photo of a batch is in. On the live site one photo was ready 18 to 27 seconds after upload and four photos 38 to 45 seconds (23 Dec). If a watcher stops halfway, the next one picks the same photos up; nothing is lost. For each photo:
 
 1. **Mask R-CNN** (torchvision, BSD-3) finds every vehicle and its outline. A weaker detection still counts when a number plate sits on it, which catches toy cars.
 2. **Plates are read on our own runner** from large, sharpened cut-outs (open-image-models plate detector, fast-plate-ocr, both MIT). A car is kept only if exactly one vehicle carries the driver's plate.
 3. When the plate can't be read, **Claude** (Anthropic API) is asked, first by plate, then by comparing with the driver's other shots. If Claude can't be reached, the photo is held.
 4. Every other vehicle and the shadow it throws is erased with **LaMa** (Apache-2.0). A car park far behind the climb is left as it is.
 
-On 27 of our own photos from Tal Moreeb, run through the live app with made-up plates, it picked 18 cars right, none wrong, and held 9 back: [docs/own-photos-test.md](docs/own-photos-test.md) has every photo, the bad ones included. An earlier test on 16 openly licensed photos it had never seen gave 9 right, none wrong and 7 held; that set is on the `match-test` branch.
+On 27 of our own photos from Tal Moreeb, run through the live app with made-up plates, it picked 18 cars right, none wrong, and held 9 back: [docs/own-photos-test.md](docs/own-photos-test.md) has every photo, the bad ones included. The same night, 16 openly licensed photos it had never seen gave 8 right, none wrong and 8 held (9, none and 7 the day before), and 10 toy car photos 9 right, none wrong and 1 held; both sets are on the `match-test` branch.
 
 **Drone shots** can be uploaded without a code: each one is filed under the driver whose plate is in it, and deleted if no plate matches.
 
@@ -82,7 +82,7 @@ Open any page with `?t=internal` once on a team phone so its activity is left ou
 
 ## Stack
 
-Next.js 16 (App Router, TypeScript, Tailwind CSS 4) on Vercel · Vercel Blob (private) · Neon Postgres · Stripe (test mode) · GitHub Actions for the erase job · Archivo font (OFL, kept in the repo).
+Next.js 16 (App Router, TypeScript, Tailwind CSS 4) on Vercel · Vercel Blob (private) · Neon Postgres · Stripe (test mode) · GitHub Actions for the erase job · Archivo and Alexandria fonts (OFL, kept in the repo).
 
 ## Credits
 
