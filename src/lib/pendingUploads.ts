@@ -1,6 +1,7 @@
 // Photos waiting to upload, kept on the phone (IndexedDB) until each one is sent, so closing the app mid-upload
 // loses nothing: the next time the photographer opens the app, it offers to send what didn't go.
-export type Pending = { id: string; code: string; drone: boolean; name: string; type: string; blob: Blob; at: number };
+// job = the photographer's job the photo is for, car = "White Patrol" (missing on photos kept by the old app: the code still finds the job).
+export type Pending = { id: string; code: string; job?: string; car?: string; drone: boolean; name: string; type: string; blob: Blob; at: number };
 
 const DB = "ms-uploads", STORE = "pending";
 function open(): Promise<IDBDatabase | null> {

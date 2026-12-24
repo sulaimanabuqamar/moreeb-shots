@@ -16,6 +16,9 @@ export const PLACES: [value: string, label: string][] = [
   ["OTHER", "Other"],
 ];
 
+/** Here the plate starts with a small number, not a letter: Abu Dhabi 16 47213. */
+export const startsWithNumber = (place: string) => ["ABU DHABI", "SHARJAH", "KUWAIT"].includes(place);
+
 /** Digits typed on an Arabic or Persian keyboard, as 0-9. */
 const latinDigits = (s: string) => s.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
 

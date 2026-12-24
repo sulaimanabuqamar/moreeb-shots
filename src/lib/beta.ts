@@ -70,7 +70,7 @@ export function screenName(path = typeof window !== "undefined" ? window.locatio
 }
 
 export function roleFor(path = typeof window !== "undefined" ? window.location.pathname : "/"): Role | null {
-  if (path.startsWith("/driver") || path.startsWith("/c/") || path.startsWith("/album") || path.startsWith("/book") || path.startsWith("/settings")) return "driver";
+  if (/^\/(driver|c\/|hotspots|book|booking|bookings|car|photos|settings)/.test(path)) return "driver";
   if (path.startsWith("/photographer") || path.startsWith("/ledger")) return "photographer";
   const r = ls.get("ms_role");
   return r === "driver" || r === "photographer" ? r : null;

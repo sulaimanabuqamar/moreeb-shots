@@ -1,122 +1,55 @@
 "use client";
 import BetaGate from "@/components/BetaGate";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { normalizeCode } from "@/lib/codes";
+import SpotsMap from "@/components/SpotsMap";
 import { track } from "@/lib/beta";
-import { FieldRow, Icons, Page, Row, Section } from "@/components/ios";
-import { requestLabel, type Gal, type Req } from "@/lib/requestLabel";
+import { DEFAULT_SPOT, SPOTS, driveTime, spotOf, type SpotId } from "@/lib/spots";
+import { Chevron, TabBar } from "@/components/ios";
 import { useT } from "@/lib/i18n";
+import { useSpots } from "../hotspots/useSpots";
 
-// The driver's home: their climb first (request and photos), then a code field. Nothing to pay here.
-function Driver() {
+// Where a driver starts: the map of the spots, and a card for the picked one with the button to book a photographer there.
+function MapPage() {
   const t = useT();
-  const router = useRouter();
-  const [value, setValue] = useState("");
-  const [recent, setRecent] = useState<string[] | null>(null);
-  const [req, setReq] = useState<Req | null>(null);
-  const [gal, setGal] = useState<Gal | null>(null);
-  const code = normalizeCode(value);
+  const { done, times } = useSpots();
+  const [picked, setPicked] = useState<SpotId>(DEFAULT_SPOT);
+  useEffect(() => track("map_shown"), []);
 
-  useEffect(() => {
-    let list: string[] = [];
-    try {
-      list = JSON.parse(localStorage.getItem("ms_codes") || "[]");
-    } catch {}
-    setRecent(list);
-    const c = list[0];
-    if (!c) return;
-    fetch(`/api/request?code=${c}`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((j) => setReq(j.request ?? null))
-      .catch(() => {});
-    fetch(`/api/gallery?code=${c}`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then(setGal)
-      .catch(() => {});
-  }, []);
-
-  if (recent === null) return <Page title="Your climb" tabs="driver">{null}</Page>;
-  const latest = recent[0];
-  const shown = gal?.photos?.length ?? 0;
-  // The photos show here once there are any.
-  const photosDetail = !gal ? "" : shown ? `${shown} ${shown === 1 ? "photo" : "photos"}` : gal.waiting ? "Being prepared" : gal.held ? "Car not found" : "";
-
+  const s = spotOf(picked), mine = times?.[SPOTS.indexOf(s)];
   return (
-    <Page title="Your climb" tabs="driver">
-      {latest && (
-        <Section>
-          <Row label={<span className="mono-code text-[20px]">{latest}</span>} sub={req ? "Your code" : "Ask for a photographer"} href={`/driver/code?code=${latest}`} />
-          {req && (
-            <Row
-              icon={Icons.car}
-              label={requestLabel(req, gal)}
-              sub={`${req.colour} ${req.model}`}
-              href={`/driver/request?code=${req.code}`}
-            />
-          )}
-          {photosDetail && <Row icon={Icons.album} label="See my photos" detail={photosDetail} href={`/c/${latest}`} />}
-        </Section>
-      )}
-
-      {!latest && (
-        <div className="mt-2">
-          <p className="t-sub text-stone">{t("You need a code before a photographer can take your photos.")}</p>
-          <Link href="/driver/new" className="ios-btn mt-5">
-            {t("Get a code")}
-          </Link>
-          <p className="t-foot mt-3 text-stone">{t("Testing on your own? Get a code, then tap Take the photos myself in Settings.")}</p>
-        </div>
-      )}
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (code) {
-            track("code_entered", { code });
-            router.push(`/c/${code}`);
-          }
-        }}
-      >
-        <Section prominent header="Have a code?" footer="Your photos are found with your code, and only with it.">
-          <FieldRow
-            label="Code"
-            id="code"
-            code
-            placeholder="MS-7KQ2"
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-          />
-        </Section>
-        <button className="btn-outline mt-4" disabled={!code}>
-          {t("Show my photos")}
-        </button>
-      </form>
-
-      {recent.length > 1 && (
-        <Section header="Other codes on this phone">
-          {recent.slice(1).map((c) => (
-            <Row key={c} label={<span className="mono-code">{c}</span>} href={`/c/${c}`} />
-          ))}
-        </Section>
-      )}
-
-      <Section>
-        <Row icon={Icons.pin} label="Hotspots" href="/hotspots" onClick={() => track("hotspots_opened", { from: "climb" })} />
-        {latest && <Row icon={Icons.card} label="Get a new code" href="/driver/new" />}
-      </Section>
-    </Page>
+    <main className="map-page">
+      <h1 className="sr-only">{t("Map")}</h1>
+      <div className="map-area">
+        <SpotsMap picked={picked} done={done} onPick={(id) => (setPicked(id), track("spot_picked", { spot: id }))} />
+        <a className="map-credit" dir="ltr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+          © OpenStreetMap
+        </a>
+      </div>
+      <section className="map-card">
+        <Link href={`/hotspots/${s.id}`} className="map-spot" onClick={() => track("spot_opened", { spot: s.id })}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/spots/${s.id}-s.jpg`} alt="" width={92} height={92} />
+          <span className="min-w-0 flex-1">
+            <span className="t-title2 block">{t(s.short)}</span>
+            <span className="t-sub mt-0.5 block text-stone">{t(`${driveTime(mine ?? s.townMin)} from ${mine != null ? "you" : s.town}`)}</span>
+            <span className="t-sub block text-stone">{t(s.bestShort)}</span>
+          </span>
+          <Chevron />
+        </Link>
+        <Link href={`/book?spot=${s.id}`} className="ios-btn mt-5" onClick={() => track("book_opened", { from: "map", spot: s.id })}>
+          {t("Book a photographer here")}
+        </Link>
+      </section>
+      <TabBar which="driver" />
+    </main>
   );
 }
 
-export default function GatedDriver() {
+export default function GatedMap() {
   return (
     <BetaGate role="driver">
-      <Driver />
+      <MapPage />
     </BetaGate>
   );
 }

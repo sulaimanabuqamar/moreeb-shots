@@ -36,7 +36,7 @@ export default function ShareSheet({ code, id, onClose }: { code: string; id: st
 
   return (
     <Sheet title="Share this photo" onClose={onClose} locked={busy}>
-      <p className="t-sub mt-1 text-stone">{t("The link shows the photo and a button to book a climb. It never shows your name or code.")}</p>
+      <p className="t-sub mt-1 text-stone">{t("The link shows the photo and a button to book a photographer. It never shows your name.")}</p>
       {found === null && <p className="t-foot mt-6 text-stone">{t("Looking for your number plate…")}</p>}
       {found === true && (
         <Section footer={hide ? "Your plate is blurred in the shared copy. Your own download stays sharp." : "The shared copy shows your plate."}>

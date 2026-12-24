@@ -49,13 +49,13 @@ export function Chevron() {
 type Tab = [href: string, label: string, icon: React.ReactNode, match: (p: string) => boolean];
 const TABS: Record<"driver" | "photographer", Tab[]> = {
   driver: [
-    ["/driver", "Climb", Icons.dune, (p) => p === "/driver" || p.startsWith("/driver/") || p.startsWith("/c/")],
-    ["/album", "Album", Icons.album, (p) => p.startsWith("/album")],
-    ["/book", "Book", Icons.calendar, (p) => p.startsWith("/book") || p.startsWith("/hotspots")],
+    ["/driver", "Map", Icons.pin, (p) => p.startsWith("/driver") || p.startsWith("/hotspots")],
+    ["/bookings", "Bookings", Icons.calendar, (p) => p.startsWith("/booking")],
+    ["/photos", "Photos", Icons.album, (p) => p.startsWith("/photos") || p.startsWith("/c/")],
     ["/settings", "Settings", Icons.gear, (p) => p.startsWith("/settings")],
   ],
   photographer: [
-    ["/photographer", "Shoot", Icons.camera, (p) => p.startsWith("/photographer") && !p.startsWith("/photographer/settings")],
+    ["/photographer", "Jobs", Icons.camera, (p) => p.startsWith("/photographer") && !p.startsWith("/photographer/settings")],
     ["/ledger", "Earnings", Icons.wallet, (p) => p.startsWith("/ledger")],
     ["/photographer/settings", "Settings", Icons.gear, (p) => p.startsWith("/photographer/settings")],
   ],
@@ -112,6 +112,7 @@ export function BackButton({ label = "Back", onClick }: { label?: string; onClic
 
 export function Page({
   title,
+  sub,
   back,
   backLabel,
   onBack,
@@ -121,6 +122,7 @@ export function Page({
   children,
 }: {
   title: string;
+  sub?: React.ReactNode;
   back?: boolean;
   backLabel?: string;
   onBack?: () => void;
@@ -152,6 +154,7 @@ export function Page({
       <main className={`ios-content ${tabs ? "has-tabs" : ""} ${back || onBack || trailing || !large ? "" : "bare"}`}>
         {large && <h1 className="ios-large-title t-large">{title}</h1>}
         {!large && <h1 className="sr-only">{title}</h1>}
+        {sub && <p className="ios-sub t-sub text-stone">{tx(t, sub)}</p>}
         {children}
       </main>
       {tabs && <TabBar which={tabs} />}

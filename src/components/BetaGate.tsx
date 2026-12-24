@@ -47,6 +47,7 @@ export default function BetaGate({ role, children }: { role: Role; children: Rea
       <form onSubmit={submit} data-beta-private>
         <div className="mt-3">
           <FieldRow label="Name" id="beta-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+          {role === "photographer" && <p className="t-foot mt-2 text-stone">{t("Drivers see your first name.")}</p>}
           <FieldRow
             label="Email"
             id="beta-email"

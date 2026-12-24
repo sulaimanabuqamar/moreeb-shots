@@ -50,9 +50,9 @@ export function installNav() {
 
 /** Where a screen belongs, for when there is nothing to go back to. */
 export function parentOf(path: string) {
-  if (path.startsWith("/driver/") || path.startsWith("/c/")) return "/driver";
-  if (path.startsWith("/hotspots/")) return "/hotspots";
-  if (path === "/hotspots") return "/book";
+  if (path.startsWith("/hotspots/") || path === "/book" || path === "/car") return "/driver";
+  if (path === "/booking") return "/bookings";
+  if (path.startsWith("/c/") || path === "/photos") return "/photos";
   if (path.startsWith("/photographer/")) return "/photographer";
   return "/";
 }

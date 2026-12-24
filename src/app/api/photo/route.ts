@@ -26,7 +26,7 @@ export async function GET(req: Request) {
 
   const headers: Record<string, string> = { "content-type": "image/jpeg", "cache-control": "private, no-store" };
   if (sp.get("dl") === "1")
-    headers["content-disposition"] = `attachment; filename="moreeb-shots-${code}-${id}.jpg"`;
+    headers["content-disposition"] = `attachment; filename="moreeb-shots-${id}.jpg"`;
 
   if (kind === "full") {
     const reveal = await readJson<Record<Part, boolean>>(`reveal/${code}/${id}.json`);

@@ -24,7 +24,7 @@ export default function Shared({ token, spot }: { token: string; spot: SpotId })
           <img src={`/api/shared?t=${token}`} alt={home ? t("A car on Tal Moreeb") : place} className="ios-bleed min-h-40" onError={() => setGone(true)} />
         )}
       </Section>
-      <Link href={home ? "/book" : `/book?spot=${spot}`} className="ios-btn mt-8" onClick={() => track("book_opened", { from: "shared" })}>
+      <Link href={`/book?spot=${spot}`} className="ios-btn mt-8" onClick={() => track("book_opened", { from: "shared" })}>
         {t("Book your own climb")}
       </Link>
       <Link href="/" className="btn-outline mt-3">

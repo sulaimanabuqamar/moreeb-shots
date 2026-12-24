@@ -1,37 +1,32 @@
 "use client";
-// Settings, one for drivers (4th tab) and one for photographers (3rd tab): language and appearance as switchers,
-// then the pages that used to be scattered around, and for photographers "Switch code" at the end.
+// Settings, one for drivers and one for photographers: language and appearance, what belongs to that side, the pages about the app,
+// and a button to the other side. One sign-up covers both, so one person can be a driver and a photographer on one phone.
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { track } from "@/lib/beta";
+import { carName, carReady, savedCar } from "@/lib/car";
 import { setLang, useLang, useT, type Lang } from "@/lib/i18n";
+import { photographerId } from "@/lib/phone";
 import { setTheme, useTheme, type Theme } from "@/lib/theme";
 import WorkSpots from "@/components/WorkSpots";
-import { Alert, Page, Row, Section, Switcher } from "@/components/ios";
+import { Page, Row, Section, Switcher } from "@/components/ios";
 
 export default function SettingsPage({ who }: { who: "driver" | "photographer" }) {
   const t = useT();
   const router = useRouter();
   const lang = useLang();
   const theme = useTheme();
-  const [latest, setLatest] = useState("");
   const [pid, setPid] = useState("");
-  const [switching, setSwitching] = useState(false);
+  const [car, setCar] = useState("");
+  const other = who === "driver" ? "photographer" : "driver";
 
   useEffect(() => {
-    try {
-      setLatest((JSON.parse(localStorage.getItem("ms_codes") || "[]") as string[])[0] || "");
-      setPid(localStorage.getItem("ms_pid") || "");
-    } catch {}
-  }, []);
-
-  function switchCode() {
-    try {
-      localStorage.removeItem("ms_pid");
-    } catch {}
-    track("photographer_signed_out");
-    router.push("/photographer");
-  }
+    if (who === "photographer") photographerId().then(setPid);
+    else {
+      const c = savedCar();
+      setCar(carReady(c) ? carName(c) : "");
+    }
+  }, [who]);
 
   return (
     <Page title="Settings" tabs={who}>
@@ -43,30 +38,14 @@ export default function SettingsPage({ who }: { who: "driver" | "photographer" }
       </Section>
       {who === "photographer" && pid && <WorkSpots pid={pid} />}
       <Section className="!mt-4">
-        {who === "driver" ? (
-          <Row label="Take the photos myself" href={latest ? `/photographer/upload?code=${latest}` : "/photographer/upload"} />
-        ) : (
-          <Row label="Switch to driver" href="/driver" />
-        )}
+        {who === "driver" && <Row label="Your car" detail={car || undefined} href="/car" />}
         <Row label="How it works" href="/demo" />
         <Row label="Privacy" href="/privacy" />
         <Row label="Report a problem" href="/problem" />
       </Section>
-      {who === "photographer" && pid && (
-        <button type="button" className="btn-outline danger mt-7" onClick={() => setSwitching(true)}>
-          {t("Switch code")}
-        </button>
-      )}
-      {switching && (
-        <Alert
-          title="Switch photographer code?"
-          message={`You can sign back in with ${pid}. Keep it: your sales are tracked under it.`}
-          actions={[
-            { label: "Cancel", style: "cancel", onPress: () => setSwitching(false) },
-            { label: "Switch", style: "destructive", onPress: () => (setSwitching(false), switchCode()) },
-          ]}
-        />
-      )}
+      <button type="button" className="btn-outline mt-7" onClick={() => (track("side_switched", { to: other }), router.push(`/${other}`))}>
+        {t(`Switch to ${other}`)}
+      </button>
     </Page>
   );
 }
