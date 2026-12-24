@@ -18,10 +18,23 @@ Payments in the video are simulated. No money moves.
 
 | Part | Source | Licence / terms |
 |---|---|---|
-| The photos on slides 1, 2 and 7 (docs/deck/img/moreeb-climb.jpg, patrol.jpg, own-before.jpg, own-after.jpg) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
-| Slide 8 phone screen (docs/deck/img/screen-pay-iphone.png) | Screenshot from the team's own iPhone, 23 Dec 2026, Apple Pay in test mode. The photo dimmed behind the payment sheet is by Haris Khan on Unsplash | Ours; Unsplash License for the photo |
+| The photos on slides 1, 2, 5 and 9 (docs/deck/img/moreeb-climb.jpg, patrol.jpg, own-before.jpg, own-after.jpg, moreeb-next.jpg) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
+| Slide 15 phone screen (docs/deck/img/screen-pay-iphone.png) | Screenshot from the team's own iPhone, 23 Dec 2026, Apple Pay in test mode. The photo dimmed behind the payment sheet is by Haris Khan on Unsplash | Ours; Unsplash License for the photo |
 | Slide 4 video, every photo on the phone screens and the before and after (docs/demo-assets/tal-moreeb) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
 | Slide 4 video, the scenes labelled "AI-generated scene" | Generated with Pavo AI and Canva AI, as in the table above | Generated for this project |
+
+### The facts on the slides (checked 24 Dec 2026)
+
+| Slide | What we say | Source |
+|---|---|---|
+| 1 | 300 m, about the height of a 100-storey building | [Visit Abu Dhabi, Tel Moreeb](https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb); [Emirates 24/7, 20 Sep 2026](https://www.emirates247.com/uae/why-you-should-visit-liwa-and-tal-moreeb-this-winter-even-if-youre-not-an-off-roader/5852) |
+| 1 | More than 700,000 visitors last season, over 23 days | [Abu Dhabi Media Office](https://www.mediaoffice.abudhabi/en/arts-culture/liwa-international-festival-2026-liwa-2026-highlights-al-dhafra-region-as-leading-winter-tourism-destination-in-abu-dhabi/) |
+| 3 | 9pic, Magic Eraser, and no service found at Tal Moreeb | [what-exists.md](what-exists.md) |
+| 5, 12 | 27 photos, 0 wrong cars | [own-photos-test.md](own-photos-test.md) |
+| 6 | 9 testers, 5 of 5 from everyone who rated it | [testing.md](testing.md) |
+| 7 | 4 full-size photos ready in 64 s, down from 123 s | Our own timed runs on the live site: 123 s on 22 Dec, 64 s on 24 Dec (middle of 3 runs) |
+| 6, 8 | 361 photos, 2.3 fils of AI a photo on average | The photo job's own records, 23 Dec 09:30 to 24 Dec 09:44, team tests included |
+| 9 | The festival runs from 11 Dec to 2 Jan | [Khaleej Times, 12 Dec 2026](https://www.khaleejtimes.com/uae/liwa-festival-2027-opens-with-over-10000-drones-fireworks-show-tal-moreeb) |
 
 ## The app's photos
 

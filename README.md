@@ -38,7 +38,7 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 
 | | |
 |---|---|
-| Pitch deck | [docs/deck/deck.html](docs/deck/deck.html) (16 slides, works offline; open `present.html` to present) and [docs/deck.pdf](docs/deck.pdf) |
+| Pitch deck | [docs/deck/deck.html](docs/deck/deck.html) (10 slides for the pitch and 5 for questions, works offline; open `present.html` to present) and [docs/deck.pdf](docs/deck.pdf) |
 | Videos | [docs/demo.mp4](docs/demo.mp4) and [docs/demo-final.mp4](docs/demo-final.mp4). How they were made: [docs/demo-video.md](docs/demo-video.md), credits: [docs/credits.md](docs/credits.md) |
 | Testing proof | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv): one row per tester outside the team, with no names, emails or plates. Rebuilt from the live database with `npm run proof` |
 | Tester guide | [docs/tester-guide-driver.png](docs/tester-guide-driver.png) |
