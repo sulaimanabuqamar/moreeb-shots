@@ -31,17 +31,16 @@
   .rows tr:first-child > * { border-top: 3px solid var(--char); }
   .rows td:first-child { width: 680px; font-weight: 700; padding-right: 48px; }
 
-  /* 1 the hook: the dune's height, with a photo of the dune (public domain, Wikimedia Commons "Moreeb dunes.jpg", 2048x1360) */
-  .dune .photo { position: absolute; top: 0; left: 0; width: 900px; height: 1080px; object-fit: cover; object-position: 42% 50%; }
-  .dune .hook { position: absolute; left: 1010px; top: 330px; width: 820px; }
+  /* 1 the hook: the dune's height, with our own photo of cars climbing it */
+  .dune .photo { position: absolute; top: 0; left: 0; width: 1000px; height: 1080px; object-fit: cover; }
+  .dune .hook { position: absolute; left: 1090px; top: 330px; width: 780px; }
   .dune .hook .big { font-size: 200px; white-space: nowrap; }
   .dune .hook .line { margin-top: 44px; font-size: 42px; line-height: 1.25; max-width: 640px; }
   .dune .hook .cite { margin-top: 30px; }
 
   /* 2 the solution */
-  .solution .photo { position: absolute; top: 0; right: 0; width: 840px; height: 1080px; object-fit: cover; object-position: 38% 50%; }
-  .solution .mark { right: auto; left: 120px; }
-  .solution .text { top: 380px; width: 940px; }
+  .solution .photo { position: absolute; bottom: 0; left: 0; width: 1920px; height: 760px; object-fit: cover; }
+  .solution .text { top: 74px; width: 1300px; }
 
   /* 3 why ours */
   .why .cols { position: absolute; left: 120px; right: 120px; top: 400px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 96px; }
@@ -113,7 +112,7 @@
   .results .rows th { font-weight: 700; color: var(--stone); font-size: 30px; }
   .results .rows td { font-size: 72px; font-weight: 800; font-variation-settings: "wdth" 125; padding: 34px 0; vertical-align: middle; }
   .results .rows td:first-child { width: 900px; font-size: 38px; font-weight: 700; font-variation-settings: "wdth" 100; }
-  .results .cite { position: absolute; left: 120px; top: 830px; line-height: 1.4; }
+  .results .cite { position: absolute; left: 120px; top: 958px; line-height: 1.4; }
   .improved .rows { top: 290px; }
   .improved .rows td { font-size: 28px; padding: 17px 0; }
 </style>
@@ -121,7 +120,7 @@
 <body>
 
 <section class="slide dune">
-  <img class="photo" src="img/moreeb-dune.jpg" alt="Tal Moreeb from the air, with cars parked at its foot">
+  <img class="photo" src="img/moreeb-climb.jpg" alt="Cars climbing Tal Moreeb, December 2026">
   <div class="mark">Moreeb Shots</div>
   <div class="hook">
     <p class="big">300 m</p>
@@ -134,9 +133,9 @@
   <div class="mark">Moreeb Shots</div>
   <div class="text">
     <h1>The solution</h1>
-    <p class="lines" style="font-size:40px">Book a young local photographer from your car.<br>AI keeps your car and erases the others.</p>
+    <p class="lines" style="margin-top:22px;font-size:36px">Book a young local photographer from your car.<br>AI keeps your car and erases the others.</p>
   </div>
-  <img class="photo" src="img/liwa.jpg" alt="Car on the dunes at Liwa">
+  <img class="photo" src="img/patrol.jpg" alt="A white Nissan Patrol on Tal Moreeb, December 2026">
 </section>
 
 <section class="slide why">
@@ -198,13 +197,13 @@
   <div class="mark">Moreeb Shots</div>
   <div class="text">
     <h1>The right car</h1>
-    <p class="lines">26 test photos, 0 wrong</p>
+    <p class="lines">27 photos from Tal Moreeb, 0 wrong</p>
   </div>
   <div class="pair">
-    <div><img src="img/toy-before.jpg" alt="Two toy cars with the plates A 47 and K 90"><p>As shot</p></div>
-    <div><img src="img/toy-after.jpg" alt="Only the toy car with the plate A 47"><p>What the driver of A 47 gets</p></div>
+    <div><img src="img/own-before.jpg" alt="An orange Jeep and a white Lexus on the dune"><p>As shot</p></div>
+    <div><img src="img/own-after.jpg" alt="Only the white Lexus on the dune"><p>What the driver of the white car gets</p></div>
   </div>
-  <p class="cite">Photo by Wesray, CC BY-SA 4.0, Wikimedia Commons, with our test plates added; edited by our app</p>
+  <p class="cite">Our own photo, Tal Moreeb, December 2026, plates covered; edited by our app</p>
 </section>
 
 <section class="slide withphone">
@@ -283,10 +282,11 @@
   </div>
   <table class="rows">
     <tr><th></th><th>Right</th><th>Wrong</th><th>Held</th></tr>
+    <tr><td>27 photos from Tal Moreeb</td><td>18</td><td>0</td><td>9</td></tr>
     <tr><td>16 unseen photos</td><td>9</td><td>0</td><td>7</td></tr>
     <tr><td>10 toy car photos</td><td>9</td><td>0</td><td>1</td></tr>
   </table>
-  <p class="cite">Openly licensed photos with 2 to 6 vehicles and made-up plates, 23 Dec.<br>Held: the app wasn't sure, so the photo is not shown.</p>
+  <p class="cite">Tal Moreeb: our own photos on the live app, 24 Dec. The other 26: openly licensed photos, 23 Dec. All with made-up plates.<br>Held: the app wasn't sure, so the photo is not shown.</p>
 </section>
 
 <section class="slide ">
@@ -309,7 +309,7 @@
   </div>
   <table class="rows">
     <tr><td>Faster photos</td><td>4 full-size photos ready in 76 s, down from 123 s</td></tr>
-    <tr><td>The right car</td><td>0 wrong in 26 test photos</td></tr>
+    <tr><td>The right car</td><td>0 wrong in 27 photos from Tal Moreeb</td></tr>
     <tr><td>Two-car photos no longer dropped</td><td>2 of 2 shown, where the same upload showed 1 of 2</td></tr>
     <tr><td>Full 12 MP drone photos</td><td>4 photos at 4000 × 3000 uploaded in 16 s</td></tr>
     <tr><td>Apple Pay checkout, test mode</td><td>The photographer's screen shows each sale</td></tr>

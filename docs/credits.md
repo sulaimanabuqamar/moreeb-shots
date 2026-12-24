@@ -18,11 +18,18 @@ Payments in the video are simulated. No money moves.
 
 | Part | Source | Licence / terms |
 |---|---|---|
-| Slide 1 photo of Tal Moreeb from the air (docs/deck/img/moreeb-dune.jpg) | "Moreeb dunes.jpg" by Zamir at en.wikipedia, Wikimedia Commons, 8 Apr 2010 | Public domain |
-| Slide 2 photo of a car on the dunes (docs/deck/img/liwa.jpg) | Liwa Desert Safari Abu Dhabi on Unsplash | Unsplash License |
-| Slide 7 toy car photo (docs/deck/img/toy-before.jpg and toy-after.jpg) | "Rc car racing - Cars racing on my Targa style Magracing circuit..JPG" by Wesray, Wikimedia Commons; made-up plates added, the second car erased by our app | CC BY-SA 4.0 |
-| Slide 8 phone screen (docs/deck/img/screen-pay-iphone.png) | Screenshot from the team's own iPhone, 23 Dec 2026, Apple Pay in test mode | Ours |
-| Slide 4 video, drone scene: the 4 photos on the phone screen | Wikimedia Commons: "Dune bashing, Dubai, 2007" (08), (13) and (14) by Bahnfrend; "Dune Bashing Qatar" by Christine und Hagen Graf; made-up plates added (docs/demo-assets/drone-flight) | CC BY-SA 4.0; CC BY 2.0 |
+| The photos on slides 1, 2 and 7 (docs/deck/img/moreeb-climb.jpg, patrol.jpg, own-before.jpg, own-after.jpg) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
+| Slide 8 phone screen (docs/deck/img/screen-pay-iphone.png) | Screenshot from the team's own iPhone, 23 Dec 2026, Apple Pay in test mode. The photo dimmed behind the payment sheet is by Haris Khan on Unsplash | Ours; Unsplash License for the photo |
+| Slide 4 video, every photo on the phone screens and the before and after (docs/demo-assets/tal-moreeb) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
+| Slide 4 video, the scenes labelled "AI-generated scene" | Generated with Pavo AI and Canva AI, as in the table above | Generated for this project |
+
+## The app's photos
+
+| Part | Source | Licence / terms |
+|---|---|---|
+| Home page (public/img/moreeb-home.jpg), sample photos in "How it works" (public/demo) and the Tal Moreeb hotspot (public/spots/moreeb.jpg) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
+
+Covered means: every readable plate, phone number, name, sticker and face, and the wheel cover with a number on it. Where the app needs a plate, a made-up one is painted on. The camera data is removed. The untouched photos are not in this repository.
 
 ## The app's fonts
 
@@ -35,11 +42,11 @@ Payments in the video are simulated. No money moves.
 
 ### The photos (public/spots)
 
-All from Wikimedia Commons, cropped to 3:2 and resized. The cropped CC BY-SA photos stay under the same licence.
+Tal Moreeb is our own photo (December 2026, plates and other details covered). The others are from Wikimedia Commons, cropped to 3:2 and resized; the cropped CC BY-SA photos stay under the same licence.
 
 | Spot | Photo | Licence |
 |---|---|---|
-| Tal Moreeb | ["Moreeb001.jpg"](https://commons.wikimedia.org/wiki/File:Moreeb001.jpg) by Nepenthes, 23 Jul 2010 | CC BY-SA 3.0 |
+| Tal Moreeb | Our own photo, December 2026 | Ours |
 | The Dune desert road | ["Liwa طريق تل المرعب - panoramio.jpg"](https://commons.wikimedia.org/wiki/File:Liwa_%D8%B7%D8%B1%D9%8A%D9%82_%D8%AA%D9%84_%D8%A7%D9%84%D9%85%D8%B1%D8%B9%D8%A8_-_panoramio.jpg) (the Tal Moreeb road) by greeeen2008 | CC BY 3.0 |
 | Dhafeer Fort | ["Dhafeer Fort, Liwa 03.jpg"](https://commons.wikimedia.org/wiki/File:Dhafeer_Fort,_Liwa_03.jpg) by Nasser Ali Alkhlaifi, 17 Nov 2016 | CC BY-SA 4.0 |
 | Tropic of Cancer sign | ["Tropic of Cancer hameem Road UAE.jpg"](https://commons.wikimedia.org/wiki/File:Tropic_of_Cancer_hameem_Road_UAE.jpg) by Manojvarkala, 21 Sep 2022 | CC BY-SA 4.0 |

@@ -21,7 +21,7 @@ async function signup(p, path, name, email) {
 }
 const marks = []; const mark = (beat) => { marks.push({ who: "N", beat, epoch: Date.now() / 1000 }); console.log(beat); };
 const drivers = [];
-for (const plate of ["DUBAI G 47213", "DUBAI K 71942", "DUBAI L 58204", "DUBAI M 63178"]) {
+for (const plate of ["DUBAI H 30586", "DUBAI K 71942", "DUBAI L 58204", "DUBAI M 63178"]) {
   const D = await page(); await signup(D, "/driver/new", "Demo Driver", "demo.driver@example.com");
   await typePlate(D, plate); await D.locator("input[type=checkbox]:visible").last().check();
   await btn(D, "Get my code").click(); await D.locator("#colour").waitFor();

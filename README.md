@@ -22,7 +22,7 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 
 | As shot | What the driver gets |
 |---|---|
-| <img src="docs/deck/img/before.jpg" width="400" alt="Two cars on the dune, as shot"> | <img src="docs/deck/img/after.jpg" width="400" alt="Only the driver's car, the other car erased"> |
+| <img src="docs/deck/img/own-before.jpg" width="400" alt="An orange Jeep and a white Lexus on Tal Moreeb, as shot"> | <img src="docs/deck/img/own-after.jpg" width="400" alt="Only the white Lexus, the Jeep and its shadow erased"> |
 
 ## Try it
 
@@ -38,7 +38,7 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 
 | | |
 |---|---|
-| Pitch deck | [docs/deck/deck.html](docs/deck/deck.html) (8 slides, works offline; open `present.html` to present) and [docs/deck.pdf](docs/deck.pdf) |
+| Pitch deck | [docs/deck/deck.html](docs/deck/deck.html) (16 slides, works offline; open `present.html` to present) and [docs/deck.pdf](docs/deck.pdf) |
 | Videos | [docs/demo.mp4](docs/demo.mp4) and [docs/demo-final.mp4](docs/demo-final.mp4). How they were made: [docs/demo-video.md](docs/demo-video.md), credits: [docs/credits.md](docs/credits.md) |
 | Testing proof | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv): one row per tester outside the team, with no names, emails or plates. Rebuilt from the live database with `npm run proof` |
 | Tester guide | [docs/tester-guide-driver.png](docs/tester-guide-driver.png) |
@@ -60,9 +60,9 @@ A watcher on GitHub Actions checks every few seconds for new photos and starts a
 1. **Mask R-CNN** (torchvision, BSD-3) finds every vehicle and its outline. A weaker detection still counts when a number plate sits on it, which catches toy cars.
 2. **Plates are read on our own runner** from large, sharpened cut-outs (open-image-models plate detector, fast-plate-ocr, both MIT). A car is kept only if exactly one vehicle carries the driver's plate.
 3. When the plate can't be read, **Claude** (Anthropic API) is asked, first by plate, then by comparing with the driver's other shots. If Claude can't be reached, the photo is held.
-4. Every other vehicle and its shadow is erased with **LaMa** (Apache-2.0).
+4. Every other vehicle and the shadow it throws is erased with **LaMa** (Apache-2.0). A car park far behind the climb is left as it is.
 
-On 16 test photos the system had never seen (2 to 6 cars, openly licensed, made-up plates) it picked 5 cars right, none wrong, and held 11 back. The test set and runner are on the `match-test` branch.
+On 27 of our own photos from Tal Moreeb, run through the live app with made-up plates, it picked 18 cars right, none wrong, and held 9 back: [docs/own-photos-test.md](docs/own-photos-test.md) has every photo, the bad ones included. An earlier test on 16 openly licensed photos it had never seen gave 9 right, none wrong and 7 held; that set is on the `match-test` branch.
 
 **Drone shots** can be uploaded without a code: each one is filed under the driver whose plate is in it, and deleted if no plate matches.
 
@@ -86,6 +86,6 @@ Next.js 16 (App Router, TypeScript, Tailwind CSS 4) on Vercel · Vercel Blob (pr
 
 ## Credits
 
-Home page photo: "A car kicks up sand in the desert" by Liwa Desert Safari Abu Dhabi ([@liwadesertsafari](https://unsplash.com/@liwadesertsafari)) on [Unsplash](https://unsplash.com/photos/JyXDZIaXVes), [Unsplash License](https://unsplash.com/license). Demo photos: "white suv on brown sand" by Haris Khan ([Unsplash](https://unsplash.com/photos/o9w0oygbXEc)) and "A car kicks up sand in a desert" by Abdul Haseeb M M ([Unsplash](https://unsplash.com/photos/oxrg3b981Q8)), Unsplash License.
+The photos of Tal Moreeb in the app, the deck and the demo video are our own, taken in December 2026, with plates and other details covered. Everything else is listed in [docs/credits.md](docs/credits.md).
 
 All code in this repository was written during the hackathon, from 9 December 2026. Claude (Anthropic) wrote and ran the code with the team; see [docs/ai-tools.md](docs/ai-tools.md).

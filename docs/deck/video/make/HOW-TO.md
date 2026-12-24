@@ -5,7 +5,7 @@
 - **App screens**: one real run on the live site, filmed in WebKit on a Mac at iPhone 15 size (393 pt wide, 3x) by
   `node scripts/record-demo-webkit.mjs <out-folder>`: full-size frames, their times, and `marks.json` with every step.
   The big panel zooms in on the part the voice is talking about (`focus` in `compose.py`); the small phone shows the whole screen.
-- **Drone scene**: one upload of 4 different photos, filmed by `node scripts/record-drone-webkit.mjs <out-folder>`. Put its
+- **Drone scene**: one upload of 4 of our own photos taken from up the dune, filmed by `node scripts/record-drone-webkit.mjs <out-folder>`. Put its
   video, `marks.json` (as `drone-marks.json`) and first frame time (`first.json`) next to the other recordings.
 - **Last screen**: a driver books his next climb, filmed by `node scripts/record-book-webkit.mjs <out-folder>`. Put its video
   (as `book.mp4`) and its marks with the first frame's time (as `book-marks.json`) next to the other recordings.

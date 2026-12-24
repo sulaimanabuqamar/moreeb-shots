@@ -96,13 +96,14 @@ SHOTS = [
     (0, S[1], "one", [STORY(0.0, 4.0, 0.95)]),
     (S[1], S[3], "one", [STORY(4.05, 11.45)]),
     # he asks: car colour and model, the button, then "waiting for a photographer"
-    (S[3], S[3] + 4.3, "pair", [STORY(9.0, 11.45, 0.42), app("D", "D:tap request", 3.9, 1.0, "screen-request.png", ((0, 0.337, 1.0, 0.5),))]),
+    (S[3], S[3] + 4.3, "pair", [STORY(9.0, 11.45, 0.42), app("D", "D:tap request", 3.9, 1.0, "screen-request.png", ((0, 0.337, 1.0, 0.5), (2.0, 0.44, 1.0, 0.5)))]),
     (S[3] + 4.3, S[5], "pair", [STORY(9.0 + 4.3 * 0.42, 11.45, 0.42), app("D", "D:waiting", -0.1, 1.0, "screen-request.png", ((0, 0.38, 1.0, 0.5),))]),
     # the request comes in, accept, the plate
-    (S[5], S[6], "pair", [STORY(18.15, 20.85, 0.5), app("P", "P:request in", 0.5, 1.4, "screen-duty.png", ((0, 0.421, 1.0, 0.5), (2.6, 0.47, 1.0, 0.5)))]),
+    (S[5], S[5] + 3.3, "pair", [STORY(18.15, 20.85, 0.5), app("P", "P:request in", 0.3, 1.8, "screen-duty.png", ((0, 0.421, 1.0, 0.5), (2.2, 0.47, 1.0, 0.5)))]),
+    (S[5] + 3.3, S[6], "pair", [STORY(18.15 + 3.3 * 0.5, 20.85, 0.5), app("P", "P:accepted", -0.6, 0.7, "screen-duty.png", ((0, 0.47, 1.0, 0.5),))]),
     (S[6], S[8], "pair", [STORY(25.85, 29.9), app("P", "P:photos picked", 0.2, 1.7, "screen-plate.png", ((0, 0.48, 1.0, 0.5),))]),
     (S[8], S[9], "one", [app("D", "D:removing other", -2.6, 1.0, "screen-ready.png", ((0, 0.65, 1.0, 0.5),))]),
-    (S[9], S[10], "ba", [("ba", os.environ.get("BEFORE", "../../../demo-assets/two-cars-madeup.jpg"), f"{REC}/after.jpg" if REC else DECK + "after.jpg")]),
+    (S[9], S[10], "ba", [("ba", os.environ.get("BEFORE", "../../../demo-assets/tal-moreeb/two-cars.jpg"), f"{REC}/after.jpg" if REC else DECK + "own-after.jpg")]),
     (S[10], S[11], "one", [app("D", "D:ready", 0.0, 1.0, "screen-ready.png", ((0, 0.70, 1.05, 0.5),))]),
     # he buys it: the price, the photographer's share and the test payment line, then the card form
     (S[11], S[11] + 1.5, "one", [app("D", "D:tap buy", 0.5, 1.0, "screen-ready.png", ((0, 0.50, 1.0, 0.5), (0.5, 0.605, 1.0, 0.5)))]),
