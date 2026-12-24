@@ -141,6 +141,8 @@ export const AR: Record<string, string> = {
 
   // ---- the QR sign
   "Photos of your climb?": "صور لصعودك؟",
+  "Print this sign": "اطبع هذه اللافتة",
+  "QR code: book a photographer": "رمز QR لحجز مصوّر",
   "Scan to book a photographer.": "امسح الرمز واحجز مصوّرًا.",
 
   // ---- how it works
@@ -527,11 +529,12 @@ export const AR_PATTERNS: [RegExp, (...m: string[]) => string][] = [
   [/^(\d+) hours$/, (n) => hours(+n)],
   [/^Send (\d+) photos?$/, (n) => `أرسل ${photos(+n, true)}`],
   [/^(\d+) photos? sent$/, (n) => `أُرسلت ${photos(+n)}`],
+  [/^You sent (\d+) photos?\. You can still add more\.$/, (n) => `أرسلت ${photos(+n, true)}. وما زال بإمكانك إضافة المزيد.`],
   [/^Couldn't read (.+)\.$/, (f) => `تعذّرت قراءة ${f}.`],
   [/^These are demo figures\. You keep (\d+)% of AED (\d+) for every photo sold\.$/, (p, a) => `هذه أرقام تجريبية. لك ${p}% من ${a} درهمًا عن كل صورة تُباع.`],
   [/^AED ([\d.]+) goes to your photographer$/, (a) => `يذهب ${a} درهمًا إلى مصوّرك`],
   [/^AED ([\d.]+) to you$/, (a) => `${dirhams(+a)} لك`],
   [/^AED ([\d.]+)$/, (a) => dirhams(+a)],
   [/^You already have (\d+) bookings\. Cancel one to book another\.$/, (n) => `لديك ${n} حجوزات. ألغِ واحدًا لتحجز غيره.`],
-  [/^Step (\d+) of (\d+), (driver|photographer)$/, (i, n, s) => `الخطوة ${i} من ${n}، ${s === "driver" ? "السائق" : "المصوّر"}`],
+  [/^(\d+) of (\d+)$/, (i, n) => `${i} من ${n}`],
 ];

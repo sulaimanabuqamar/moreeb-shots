@@ -243,8 +243,7 @@ export default function Demo() {
       </div>
 
       <div key={`${view}-${i}`} className="mt-6">
-        <p className="t-foot text-stone">{t(`Step ${at + 1} of ${steps.length}, ${step.side}`)}</p>
-        <h2 className="t-title2 mt-1">{t(step.title)}</h2>
+        <h2 className="t-title2">{t(step.title)}</h2>
         <p className="t-sub mt-2 text-stone">{t(step.body)}</p>
         <div className="mt-6">{step.screen}</div>
       </div>
@@ -252,12 +251,13 @@ export default function Demo() {
       {/* A toolbar pinned to the bottom, so every step can be clicked through without scrolling. */}
       <div className="h-28" aria-hidden="true" />
       <div className="ios-toolbar">
-        <div className="mx-auto grid max-w-[640px] grid-cols-2 items-center gap-3 px-[22px] pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-          <button className="btn-outline" disabled={at === 0} onClick={() => go(at - 1)}>
+        <div className="mx-auto grid max-w-[640px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-[22px] pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <button className="btn-outline half" disabled={at === 0} onClick={() => go(at - 1)}>
             {t("Previous step")}
           </button>
+          <p className="t-foot whitespace-nowrap text-stone" aria-live="polite">{t(`${at + 1} of ${steps.length}`)}</p>
           {at < steps.length - 1 ? (
-            <button className="ios-btn" onClick={() => go(at + 1)}>
+            <button className="ios-btn !px-2.5" onClick={() => go(at + 1)}>
               {t("Next step")}
             </button>
           ) : (

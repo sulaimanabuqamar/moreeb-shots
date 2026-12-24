@@ -17,6 +17,7 @@ function YourCar() {
   const router = useRouter();
   const [c, setC] = useState(savedCar);
   const [agree, setAgree] = useState(!!c.agreedAt);
+  const [first] = useState(!c.agreedAt);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const digits = startsWithNumber(c.place);
@@ -40,7 +41,7 @@ function YourCar() {
   }
 
   return (
-    <Page title="Your car" sub="You only do this once." back>
+    <Page title="Your car" sub={first ? "You only do this once." : undefined} back>
       <form onSubmit={save} className="mt-4">
         <div className="grid grid-cols-2 gap-5">
           <FieldRow label="Colour" id="car-colour" autoComplete="off" value={c.colour} onChange={(e) => setC({ ...c, colour: e.target.value })} />

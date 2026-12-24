@@ -2,7 +2,7 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { PRICE_AED } from "@/lib/codes";
-import { tr } from "@/lib/i18n";
+import { tr, useT } from "@/lib/i18n";
 
 // A printable sign: drivers scan it to book a photographer. Both languages are on it, whatever the phone's language.
 // Always points at the public address, wherever the sign is printed from.
@@ -16,6 +16,7 @@ const Words = ({ lang }: { lang: "en" | "ar" }) => (
 );
 
 export default function QrSign() {
+  const t = useT();
   const [src, setSrc] = useState("");
   useEffect(() => {
     QRCode.toDataURL(`${SITE}/driver`, { width: 720, margin: 1, color: { dark: "#262320", light: "#ffffff" } }).then(setSrc);
@@ -24,11 +25,11 @@ export default function QrSign() {
     <div className="mx-auto min-h-svh max-w-md bg-cell px-6 pt-14 pb-10 text-center">
       <Words lang="en" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={src} alt="QR code: book a photographer" className="mx-auto mt-7 w-full max-w-72" />}
+      {src && <img src={src} alt={t("QR code: book a photographer")} className="mx-auto mt-7 w-full max-w-72" />}
       <p className="wide mt-3 mb-7 text-[15px] font-bold">moreeb-shots.abuqamar.dev</p>
       <Words lang="ar" />
       <button className="ios-plain block mt-8 print:hidden" onClick={() => window.print()}>
-        Print this sign
+        {t("Print this sign")}
       </button>
     </div>
   );

@@ -16,7 +16,7 @@ import { goBack } from "@/lib/nav";
 import { photographerId } from "@/lib/phone";
 import { spotOf } from "@/lib/spots";
 import { useUpload } from "@/lib/useUpload";
-import { and, whenWords } from "@/lib/when";
+import { and, dayWord, whenWords } from "@/lib/when";
 
 // One accepted job: the car and its plate, the way there, and the photos.
 function OneJobPage() {
@@ -74,7 +74,7 @@ function OneJobPage() {
     </a>
   );
   return (
-    <Page title={carName(j)} sub={and(t, j.part === "Now" ? t("Now") : whenWords(t, j.day, j.part), t(spot.where))} back={!up.sending} tabs="photographer">
+    <Page title={carName(j)} sub={and(t, j.part !== "Now" ? whenWords(t, j.day, j.part) : j.status === "done" ? dayWord(t, j.day) : t("Now"), t(spot.where))} back={!up.sending} tabs="photographer">
       {j.plate && up.sent === null && (
         <>
           <p className="t-sub mt-6 text-stone">{t("Look for this plate")}</p>
@@ -88,7 +88,11 @@ function OneJobPage() {
           <Upload up={up} main add="Add photos" sentNote="The driver gets them in about a minute. Photos nobody buys are deleted after 24 hours." onDone={() => goBack(router, "/photographer")}>
             {up.items.length === 0 && directions}
           </Upload>
-          {up.items.length === 0 && <p className="t-foot mt-4 text-stone">{t("Take the photos with your camera, then add them here. The driver gets them in about a minute.")}</p>}
+          {up.items.length === 0 && (
+            <p className="t-foot mt-4 text-stone">
+              {t(j.photos ? `You sent ${j.photos} ${j.photos === 1 ? "photo" : "photos"}. You can still add more.` : "Take the photos with your camera, then add them here. The driver gets them in about a minute.")}
+            </p>
+          )}
         </>
       ) : (
         <>

@@ -200,11 +200,11 @@ export default function PhotoList({ code }: { code?: string }) {
                     {t("Download photo")}
                   </a>
                   <div className={`mt-3 grid items-center gap-3 ${p.inAlbum ? "grid-cols-[1fr_1fr_44px]" : "grid-cols-2"}`}>
-                    <button type="button" className="btn-outline half" onClick={() => (setSharing(p), track("share_opened", { code: p.code, photo: p.id }))}>
+                    <button type="button" className={`btn-outline half ${p.inAlbum ? "tight" : ""}`} onClick={() => (setSharing(p), track("share_opened", { code: p.code, photo: p.id }))}>
                       {Icons.share}
                       {t("Share")}
                     </button>
-                    <button type="button" className="btn-outline half" disabled={!!cardBusy} onClick={() => climbCard(p, g.spot)}>
+                    <button type="button" className={`btn-outline half ${p.inAlbum ? "tight" : ""}`} disabled={!!cardBusy} onClick={() => climbCard(p, g.spot)}>
                       {Icons.card}
                       {t(cardBusy === p.id ? "Making it…" : "Climb card")}
                     </button>
