@@ -514,6 +514,11 @@ button.ios-row:disabled { color: var(--ms-label3); }
   animation: dim-in 220ms ease-out both;
 }
 [data-theme="dark"] .ios-dim { background: rgb(0 0 0 / 0.55); }
+/* The strip around the notch goes dark with the page. Safari colours it from the background of <body>, so that takes the dimmed
+   colour while a sheet is open, and a layer in the page's own colour lies under the page. Older iPhones: useDimBar() in ios.tsx. */
+body:has(.ios-dim) { position: relative; isolation: isolate; background: #9d9c9b; }
+[data-theme="dark"] body:has(.ios-dim) { background: #0d0b09; }
+body:has(.ios-dim)::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ms-bg); }
 .ios-sheet {
   --ms-field: var(--ms-sheet);
   position: relative;

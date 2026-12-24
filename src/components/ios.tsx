@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
 import { useT, type T } from "@/lib/i18n";
 import { goBack } from "@/lib/nav";
+import { isDark } from "@/lib/theme";
 
 // Strings passed to these components are translated here, so screens pass plain English.
 const tx = (t: T, v: React.ReactNode) => (typeof v === "string" ? t(v) : v);
@@ -357,6 +358,24 @@ export function Segmented<V extends string | number | boolean>({ options, value,
 }
 
 // ---------- sheets ----------
+/** While something lies over a dimmed page, the bar at the top of the phone is dimmed too (iPhones before iOS 26, and Android,
+    read it from theme-color; newer ones from the page itself, see .ios-dim in globals.css). */
+function useDimBar() {
+  useEffect(() => {
+    const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (bar) bar.content = isDark() ? "#0d0b09" : "#9d9c9b";
+    return () => {
+      window.__msTheme?.();
+      // Safari keeps a trace of the dimmed colour in the bar until the page's colour changes once more.
+      setTimeout(() => {
+        if (document.querySelector(".ios-dim")) return;
+        document.body.style.backgroundColor = isDark() ? "#1c1815" : "#fffffe";
+        setTimeout(() => (document.body.style.backgroundColor = ""), 120);
+      }, 350);
+    };
+  }, []);
+}
+
 export function Sheet({
   title,
   onClose,
@@ -377,6 +396,7 @@ export function Sheet({
   const t = useT();
   title = title && t(title);
   closeLabel = t(closeLabel);
+  useDimBar();
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -412,6 +432,7 @@ export function Alert({ title, message, actions }: { title: string; message?: st
   const t = useT();
   title = t(title);
   message = message && t(message);
+  useDimBar();
   return (
     <div className="ios-dim ios-alert-dim" role="alertdialog" aria-modal="true" aria-label={title}>
       <div className="ios-alert">
@@ -434,6 +455,7 @@ export function Alert({ title, message, actions }: { title: string; message?: st
 export function ActionSheet({ title, actions, onCancel }: { title?: string; actions: AlertAction[]; onCancel: () => void }) {
   const t = useT();
   title = title && t(title);
+  useDimBar();
   return (
     <div className="ios-dim" onClick={onCancel}>
       <div className="ios-actions" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
