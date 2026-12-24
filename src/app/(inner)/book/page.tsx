@@ -90,7 +90,7 @@ function Book() {
         </div>
 
         <h2 className="ios-section-header prominent">{t("What time?")}</h2>
-        <div className={`grid gap-2.5 ${times.length === 3 ? "grid-cols-3" : times.length > 1 ? "grid-cols-2" : ""}`} role="group" aria-label={t("What time?")}>
+        <div className={`grid gap-2.5 ${times[0] !== "Now" ? "grid-cols-3" : times.length > 1 ? "grid-cols-2" : ""}`} role="group" aria-label={t("What time?")}>
           {times.map((p) => (
             <button key={p} type="button" className="ios-choice" aria-pressed={time === p} disabled={busy} onClick={() => (setPart(p), track("tap", { label: `Time: ${p}`, el: "button" }))}>
               {t(TIMES[p])}

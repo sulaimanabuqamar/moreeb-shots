@@ -361,12 +361,11 @@ button.ios-row:disabled { color: var(--ms-label3); }
 /* The same on a page without the floating bar. */
 .ios-cta.low { bottom: max(14px, env(safe-area-inset-bottom)); margin-top: 32px; }
 
-.ios-sub { margin-top: -2px; }
+.ios-sub { margin-top: 4px; }
 .book-form > h2 { margin: 28px 0 8px; }
-.ios-large-title + .book-form > h2:first-child { margin-top: 16px; }
 
 /* On or off duty: the one filled box on Jobs. */
-.duty { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 4px; padding: 16px 20px; border-radius: 18px; background: var(--ms-fill); }
+.duty { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; padding: 16px 20px; border-radius: 18px; background: var(--ms-fill); }
 .duty .ios-switch[aria-checked="false"] { background: var(--ms-label3); }
 
 /* Three plate fields side by side: their names stay on one line. */
@@ -376,7 +375,7 @@ button.ios-row:disabled { color: var(--ms-label3); }
 @media (max-height: 760px) {
   .steps .ios-row { min-height: 48px; padding-block: 9px; }
   .book-form > h2 { margin: 18px 0 4px; }
-  .ios-large-title + .book-form > h2:first-child { margin-top: 4px; }
+  .book-form > h2:first-child { margin-top: 4px; }
   .book-form .ios-choice { min-height: 44px; }
   .ios-cta.low { margin-top: 18px; }
 }
@@ -605,7 +604,7 @@ button.ios-row:disabled { color: var(--ms-label3); }
 /* The live map: the drawn one lies under its tiles, for when there is no signal. */
 .live-map { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
 .live-map.leaflet-container { background: var(--ms-fill); font: inherit; }
-.live-map .map-tiles { filter: saturate(0.72) sepia(0.2); }
+.live-map .map-tiles { filter: saturate(0.5) sepia(0.1); }
 [data-theme="dark"] .live-map .map-tiles { filter: invert(1) hue-rotate(180deg) saturate(0.5) sepia(0.35) brightness(0.85) contrast(0.88); }
 .drawn-map .sea { fill: var(--ms-sea); }
 .drawn-map .road { fill: none; stroke: var(--ms-road); stroke-width: 0.9; stroke-linejoin: round; }

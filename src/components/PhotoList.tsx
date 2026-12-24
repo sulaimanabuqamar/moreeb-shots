@@ -191,7 +191,7 @@ export default function PhotoList({ code }: { code?: string }) {
               <img
                 src={p.sold ? src(p, "full", "&w=1200") : src(p, "preview")}
                 alt={t("Your car on the dune")}
-                className="ios-bleed min-h-40"
+                className="ios-bleed [aspect-ratio:auto_3/2]"
                 onLoad={() => p.sold && justBought.current === p.id && ((justBought.current = null), askSoon(12000))}
               />
               {p.sold ? (

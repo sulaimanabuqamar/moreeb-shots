@@ -70,9 +70,9 @@ function Bookings() {
           </Link>
         </>
       )}
-      {open.length > 0 && <Section className="!mt-1">{open.map(row)}</Section>}
+      {open.length > 0 && <Section className="!mt-3">{open.map(row)}</Section>}
       {done.length > 0 && (
-        <Section prominent header="Done" className={open.length ? "" : "!mt-1"}>
+        <Section prominent header="Done" className={open.length ? "" : "!mt-3"}>
           {done.map(row)}
         </Section>
       )}

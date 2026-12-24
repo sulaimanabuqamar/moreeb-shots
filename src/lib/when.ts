@@ -19,6 +19,8 @@ export function whenInside(t: T, day: string, part: string) {
   const d = day === today ? t("today") : day === addDays(today, 1) ? t("tomorrow") : t(dayLabel(day, false));
   return part ? and(t, d, t(inside(part))) : d;
 }
-/** On a job: "now", "sunset today", "Sat 26 Dec, sunset". */
-export const jobTime = (t: T, day: string, part: string) =>
-  part === "Now" ? t("now") : day === dubaiToday() ? t("{time} today", { time: t(inside(part)) }) : whenInside(t, day, part);
+/** On a job: "now", "sunset today", "sunset tomorrow", "Sat 26 Dec, sunset". */
+export function jobTime(t: T, day: string, part: string) {
+  const today = dubaiToday(), time = t(inside(part));
+  return part === "Now" ? t("now") : day === today ? t("{time} today", { time }) : day === addDays(today, 1) ? t("{time} tomorrow", { time }) : and(t, t(dayLabel(day, false)), time);
+}
