@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { existsSync, openSync, readSync, closeSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { noted } from "./phones.mjs";
 import { typePlate } from "./plate-fields.mjs";
 
 const require = createRequire(import.meta.url);
@@ -52,6 +53,8 @@ async function signup(p, path, name, email) {
   await p.locator("form[data-beta-private] input[type=checkbox]").check();
   await btn(p, "Continue").click();
 }
+/** Noted in out/team-accounts.jsonl, so clean-team-tests.mjs can remove what this check leaves behind. */
+const note = async (p) => noted(await p.evaluate(() => ({ uid: localStorage.getItem("ms_uid"), pid: localStorage.getItem("ms_pid") })));
 const CAR = "White Stage Check"; // a name no driver types, so the check never takes a job that isn't its own
 let booking = ""; // the address of the driver's booking
 let sentAt = 0;
@@ -65,6 +68,7 @@ await line("Home page opens", async () => {
 await line("Driver signs up, the map opens", async () => {
   await signup(D, "/driver", "Stage Check Driver", "stage.driver@example.com");
   await btn(D, "Book a photographer here").waitFor({ timeout: 20000 });
+  await note(D);
   await D.locator(".spot-pin .name:visible, .spot-label:visible").nth(4).waitFor({ timeout: 15000 });
   const live = await D.locator(".live-map:visible").count();
   if (live) await D.waitForFunction(() => [...document.querySelectorAll(".leaflet-tile")].some((i) => i.complete && i.naturalWidth), null, { timeout: 15000 }).catch(() => {});
@@ -75,6 +79,7 @@ await line("Photographer signs up, on duty", async () => {
   await signup(P, "/photographer", "Saeed Stage Check", "stage.photographer@example.com");
   await P.locator("[role=switch]:visible").first().click({ timeout: 20000 });
   await P.getByText("Drivers can book you, Saeed.").filter({ visible: true }).waitFor({ timeout: 15000 });
+  await note(P);
 });
 await line("Driver books for now", async () => {
   await btn(D, "Book a photographer here").click();
