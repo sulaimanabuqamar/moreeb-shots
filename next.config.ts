@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
       ["/photographer/new", "/photographer"],
       ["/photographer/upload", "/photographer/job"],
       ["/photographer/drone", "/photographer"],
+      ["/presentation", "/presentation/deck.html#present"], // the pitch deck (scripts/presentation.mjs)
     ];
     return moved.map(([source, destination]) => ({ source, destination, permanent: false }));
   },
