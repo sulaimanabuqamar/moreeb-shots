@@ -20,8 +20,10 @@ Payments in the video are simulated. No money moves.
 |---|---|---|
 | The photos on slides 1, 2, 5 and 9 (docs/deck/img/moreeb-climb.jpg, patrol.jpg, own-before.jpg, own-after.jpg, moreeb-next.jpg) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
 | Slide 15 phone screen (docs/deck/img/screen-pay-iphone.png) | Screenshot from the team's own iPhone, 23 Dec 2026, Apple Pay in test mode. The photo dimmed behind the payment sheet is by Haris Khan on Unsplash | Ours; Unsplash License for the photo |
-| Slide 4 video, every photo on the phone screens and the before and after (docs/demo-assets/tal-moreeb) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
-| Slide 4 video, the scenes labelled "AI-generated scene" | Generated with Pavo AI and Canva AI, as in the table above | Generated for this project |
+| Slide 4 video, the footage | Acted and filmed by us in the desert, 24 December 2026 (not at Tal Moreeb). The car's plate is covered | Ours |
+| Slide 4 video, the photos in the app | Our own photos of the same car, the same night, with a made-up plate | Ours |
+| Slide 4 video, the test card and the face check | Drawn for the video; Apple Pay is in test mode, so no money moves | Ours |
+| Slide 4 video, the music and sounds | Made for the video by a script (docs/deck/video/make/sound.py) | Ours |
 
 ### The facts on the slides (checked 24 Dec 2026)
 

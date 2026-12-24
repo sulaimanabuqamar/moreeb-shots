@@ -1,24 +1,30 @@
-# Slide 4 video: how it is made, and how to swap in filmed footage
+# Slide 4 video: how it is made
 
-`moreeb-shots-demo.mp4` (1920x1080, 30 fps, 54.5 s) is built from:
+`moreeb-shots-demo.mp4` (1920x1080, 25 fps, 44 s) is filmed footage with the app on one phone at the right. No voice-over and no
+AI-made scenes: you hear only what the actors say. It starts and ends on white, so slides 3 and 5 join without a flash.
 
-- **App screens**: one real run on the live site, filmed in WebKit on a Mac at iPhone 15 size (393 pt wide, 3x) by
-  `node scripts/record-demo-webkit.mjs <out-folder>`: full-size frames, their times, and `marks.json` with every step.
-  The big panel zooms in on the part the voice is talking about (`focus` in `compose.py`); the small phone shows the whole screen.
-- **Drone scene**: one upload of 4 of our own photos taken from up the dune, filmed by `node scripts/record-drone-webkit.mjs <out-folder>`. Put its
-  video, `marks.json` (as `drone-marks.json`) and first frame time (`first.json`) next to the other recordings.
-- **Last screen**: a driver books his next climb, filmed by `node scripts/record-book-webkit.mjs <out-folder>`. Put its video
-  (as `book.mp4`) and its marks with the first frame's time (as `book-marks.json`) next to the other recordings.
-- **Story scenes**: the AI-made clips from the earlier video (`STORY_VIDEO`), each labelled "AI-generated scene".
-- **Voice**: our recorded voice-over (`VOICE`), cut into its sentences; captions in Archivo, timed to it.
-- **Sound**: a quiet chord pad and tap and shutter sounds made by `audio.py`; loudness evened, peaks under -3 dB.
+- **Footage**: 8 clips we acted and filmed ourselves on 24 December 2026, `MVI_0851.MP4` to `MVI_0869.MP4`. They are not in the repo.
+  The front plate of the car is blurred (`plate` in `render.py`).
+- **App screens**: one run of the app, two phones in WebKit (Safari's engine) at iPhone 15 size, filmed by `record-app.mjs`:
+  book, accept, send 3 photos, buy in Stripe test mode, "AED 20 to you". Our own photos of the car, with a made-up plate
+  (Dubai G 47213), which is also the plate in the app.
+- **The card, double-click and face check**: drawn in `wallet.py`, because a test browser has no wallet. The card says "Test card"
+  and "No money moves". Apple Pay itself was tested start to finish on an iPhone on 23 December, in test mode.
+- **Sound**: the actors' voices with the wind taken down (`gate.py`), and a soft chord pad, shutter clicks and the car's engine (`sound.py`).
+
+## Make it again
+
+`cut.py` holds everything that can change: the shots, the spoken lines with their captions, what the phone shows and when it is tapped.
+Work in a folder outside the repo, with these files, `archivo.ttf` (Archivo, variable) and a folder `clips` with the 8 clips.
 
 ```bash
-python3 compose.py <out-folder> x          # writes build/video_only.mp4 and build/timeline.json
-python3 audio.py build/timeline.json "$(python3 -c 'import json;print(",".join(map(str,json.load(open("build/timeline.json"))["TAPS"])))')" "22.5,23.0" build/audio.m4a
-ffmpeg -i build/video_only.mp4 -i build/audio.m4a -map 0:v -map 1:a -c copy -movflags +faststart ../moreeb-shots-demo.mp4
+mkdir -p a48 lines rec
+for c in 0851 0854 0857 0859 0861 0863 0868 0869; do ffmpeg -i clips/MVI_$c.MP4 -ac 1 -ar 48000 a48/$c.wav; done
+python3 gate.py                         # cleaned voices, into lines/
+node record-app.mjs rec a.jpg b.jpg c.jpg   # from the repo's folder; films the app into rec/ (D.json, P.json, marks.json, frames)
+python3 sound.py                        # mix.m4a
+python3 render.py video.mp4             # about 2 minutes
+ffmpeg -i video.mp4 -i mix.m4a -map 0:v -map 1:a -c copy -movflags +faststart moreeb-shots-demo.mp4
 ```
 
-**To use filmed footage instead:** the deck plays `docs/deck/video/moreeb-shots-demo.mp4`. Replace that one file
-(same name, 1920x1080, starting and ending on white so slides 3 and 5 join without a flash). Nothing else changes.
-If the new video is a different length, the script's slide 5 time moves by the same amount.
+If the length changes, the times from slide 5 on in the script move by the same amount.
