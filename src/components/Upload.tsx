@@ -1,5 +1,5 @@
 "use client";
-// The photos on their way: a picker, small pictures with their state, and Send. Used by a job and by Drone photos.
+// The photos on their way: a picker, small pictures with their state, and Send. Used by a job, and (inline) by Drone photos on Jobs.
 import { useEffect, useState } from "react";
 import FeedbackSheet, { canAsk } from "@/components/FeedbackSheet";
 import { DoneMark, Row, Section } from "@/components/ios";
@@ -8,17 +8,17 @@ import type { useUpload } from "@/lib/useUpload";
 
 const count = (n: number) => `${n} ${n === 1 ? "photo" : "photos"}`;
 
-export default function Upload({ up, main, add, sentNote, onDone, children }: { up: ReturnType<typeof useUpload>; main?: boolean; add: string; sentNote: string; onDone: () => void; children?: React.ReactNode }) {
+export default function Upload({ up, main, inline, add, sentNote, onDone, children }: { up: ReturnType<typeof useUpload>; main?: boolean; inline?: boolean; add: string; sentNote: string; onDone: () => void; children?: React.ReactNode }) {
   const t = useT();
   const { items, adding, sending, sent, left } = up;
   const done = sent !== null && left === 0;
   const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (!done) return;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!inline) window.scrollTo({ top: 0, behavior: "smooth" });
     const id = setTimeout(() => canAsk() && setAsking(true), 2500);
     return () => clearTimeout(id);
-  }, [done]);
+  }, [done, inline]);
 
   // One button to pick photos: the main one until some are picked, then Send takes over.
   const picker = (
@@ -66,7 +66,7 @@ export default function Upload({ up, main, add, sentNote, onDone, children }: { 
         </div>
       )}
       {up.message && <p className="t-foot mt-3 font-semibold text-alert">{t(up.message)}</p>}
-      <div className={`grid gap-3 ${items.length ? "mt-6" : "mt-8"}`}>
+      <div className={`grid gap-3 ${items.length ? "mt-6" : inline ? "mt-4" : "mt-8"}`}>
         {left > 0 && (
           <div className="ios-cta">
             <button type="button" className="ios-btn" disabled={sending || adding} onClick={up.send}>

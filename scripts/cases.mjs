@@ -1,5 +1,6 @@
-// Every case a booking can run into, on two phones in Safari's engine, as team tests (?t=internal): other days, cancelling, two photographers
-// at once, both sides on one phone, codes from the old app, no signal, drone photos, the test card, sharing with the plate hidden.
+// Every case a booking can run into, on phones in Safari's engine, as team tests (?t=internal): half hours on other days, cancelling, four
+// photographers for three places, live location, both sides on one phone, codes from the old app, no signal, drone photos, the test card,
+// sharing with the plate hidden.
 // The photo job is the real one. Usage: node --env-file=.env.local scripts/cases.mjs [part of a case's name]
 // The keys in .env.local are only used to move a test booking to another day and to leave a code the way the old app did; without them
 // those steps are skipped. Afterwards: node --env-file=.env.local scripts/clean-team-tests.mjs
@@ -18,28 +19,32 @@ const CASES = {
     const D = await driver(SE), P = await photographer(MAX);
     await D.open("/book?spot=moreeb");
     await D.vis("text=What time?").waitFor();
-    const time = (await D.vis(".book-form .ios-choice").allInnerTexts()).slice(4).find((x) => !/Now/.test(x));
-    if (!time) return log("     no time is left today, so there is nothing to book for later");
-    await book(D, { time, car: { model: "Safari Later", plate: plate() } });
+    const left = await D.locator("main:visible .ios-date select option:not([disabled])").evaluateAll((l) => l.map((o) => ({ time: o.value, says: o.textContent })));
+    log(`     offered: ${(await D.vis(".book-form [aria-label='What time?'] button").allInnerTexts()).join(", ")}, and ${left.length} half hours in the list`);
+    if (!left.length) return log("     no half hour is left today, so there is nothing to book for later");
+    await book(D, { time: left[0].time, car: { model: "Safari Later", plate: plate() } });
     await accept(P, "White Safari Later");
+    check((await P.job("White Safari Later").innerText()).includes(left[0].says), `the photographer's card says ${left[0].says}`);
     await D.title("Hamdan is coming").waitFor();
-    check(true, `booked today for ${time.toLowerCase()}: coming, with no second request`);
+    check(true, `booked today for ${left[0].says}: coming, with no second request`);
   },
   async "another day, and that day arriving"() {
     const D = await driver(), P = await photographer(), n = plate();
-    const id = await book(D, { day: dubaiDay(3), time: "Sunset", car: { model: "Tahoe Friday", plate: n } });
+    const id = await book(D, { day: dubaiDay(3), time: "16:30", car: { model: "Tahoe Friday", plate: n } });
     await accept(P, "White Tahoe Friday");
     await D.title("Hamdan is booked").waitFor();
     check(/You don't need to book again on the day/.test(await D.words()), "booked for another day");
+    const card = await P.job("White Tahoe Friday").innerText();
+    check(card.includes(n) && /4:30 to 5 PM/.test(card) && /Tal Moreeb/.test(card), `the card has the plate, the half hour and the place: ${card.replace(/\n+/g, " / ")}`);
     await openJob(P, "White Tahoe Friday");
-    await P.vis("text=show here on the day").waitFor();
-    check(!(await P.words()).includes(n), "no plate before that day");
+    await P.vis("text=shows here on the day").waitFor();
+    check(!(await P.locator("main:visible input[type=file]").count()), "no photos can be added before that day");
     if (!sql) return;
     await sql.query("update ms_bookings set climb_on = $2::date where id = $1 and internal", [id, dubaiDay()]);
     await D.title("Hamdan is coming").waitFor();
     check(true, "that day it moves to coming by itself");
-    await P.vis(".mono-code").waitFor();
-    check((await P.words()).includes(n), "and the photographer sees the plate");
+    await P.btn(/^Add photos$/).waitFor();
+    check(true, "and the photographer can add photos");
   },
   async "cancel before and after a photographer accepts"() {
     const D = await driver(SE), P = await photographer(), car = { model: "Bronco Cancel", plate: plate() };
@@ -59,16 +64,68 @@ const CASES = {
     await P.title("This job is gone").waitFor();
     check(true, "cancelled after: the photographer's page says so");
   },
-  async "two photographers accept at once"() {
-    const D = await driver(), P = await photographer(), Q = await photographer({}, "Noura Sample");
-    await book(D, { car: { model: "Defender Twice", plate: plate() } });
-    const b = [P, Q].map((x) => x.row("White Defender Twice").locator("button"));
+  async "four photographers for three places, at once"() {
+    const D = await driver(), four = [];
+    for (const name of ["Hamdan Sample", "Noura Sample", "Khalid Sample", "Mariam Sample"]) four.push(await photographer({}, name));
+    const id = await book(D, { car: { model: "Defender Four", plate: PLATE } });
+    const b = four.map((x) => x.row("White Defender Four").locator("button"));
     await Promise.all(b.map((x) => x.waitFor()));
     await Promise.all(b.map((x) => x.click()));
-    await sleep(4000);
-    const t = await Promise.all([P, Q].map((x) => x.words()));
-    check(t.filter((x) => /Your jobs \/ White Defender Twice/.test(x)).length === 1 && t.filter((x) => /Another photographer took this job first/.test(x)).length === 1, "one got it, the other was told");
-    await D.title(/(Hamdan|Noura) is coming/).waitFor();
+    await D.title("3 photographers are coming").waitFor();
+    await sleep(3000);
+    const has = await Promise.all(four.map((x) => x.job("White Defender Four").count())), late = four[has.indexOf(0)], in3 = four.filter((x, i) => has[i]);
+    check(in3.length === 3 && /3 photographers already have this job/.test(await late.words()), "three got it, the fourth was told");
+    check(/2 other photographers are going too/.test(await in3[0].job("White Defender Four").innerText()), "each sees how many others go");
+    await D.shot("three-coming");
+    // two of them send one photo each: the driver sees whose is whose, and buys from one
+    for (const [i, x] of in3.slice(0, 2).entries()) {
+      await openJob(x, "White Defender Four");
+      await send(x, PHOTOS[i]);
+    }
+    const r = await processed(D, id, 2);
+    check(r.ready === 2, `${r.ready} photos ready, ${r.held} held`);
+    await D.title("Your photos are ready").waitFor();
+    await D.btn(/^See my photos$/).click();
+    await D.vis("text=/^Photo by /").nth(1).waitFor();
+    const by = (await D.vis("text=/^Photo by /").allInnerTexts()).map((x) => x.match(/^Photo by (\w+), who gets AED 20$/)?.[1]);
+    check(by.length === 2 && by[0] && by[1] && by[0] !== by[1], `each photo says who took it and what they get: ${by.join(", ")}`);
+    await D.shot("photos-by");
+    await toLivePayments(D);
+    await D.reload();
+    await D.btn(/^Buy this photo$/).click();
+    await pay(D);
+    for (const x of in3.slice(0, 2)) {
+      await x.btn(/^Done$/).click();
+      await x.tab("Earnings");
+      await x.title("Earnings").waitFor();
+    }
+    await sleep(3000);
+    const paid = (await Promise.all(in3.slice(0, 2).map((x) => x.words()))).map((x) => /AED 20/.test(x));
+    check(paid.filter(Boolean).length === 1, "AED 20 went to the one who took that photo, and nothing to the other");
+  },
+  async "live location"() {
+    const D = await driver({ at: { latitude: 22.9806, longitude: 53.7892, accuracy: 8 } }), P = await photographer({ at: { latitude: 22.9784, longitude: 53.7865 } }, "Hamdan Sample");
+    await book(D, { car: { model: "Raptor Live", plate: plate() } });
+    check(!(await D.btn(/^Share my live location$/).count()), "nothing to share before a photographer accepts");
+    await accept(P, "White Raptor Live");
+    await D.btn(/^Share my live location$/).click();
+    await D.btn(/^15 minutes$/).click();
+    await D.vis("text=Sharing your live location").waitFor();
+    check(/Only Hamdan can see it/.test(await D.words()), "the driver sees until when, and who can see it");
+    await P.job("Live location until").waitFor();
+    await openJob(P, "White Raptor Live");
+    await P.vis(".car-map .t-headline").waitFor();
+    const before = await P.vis(".car-map .t-headline").innerText();
+    await P.waitForFunction(() => [...document.querySelectorAll(".car-map .leaflet-tile")].some((i) => i.complete && i.naturalWidth), null, { timeout: 15000 }).catch(() => log("     no map pictures"));
+    await P.shot("live-map");
+    check(/^\d+ m .* of you$/.test(before), `the photographer sees the car: ${before}`);
+    await D.context().setGeolocation({ latitude: 22.9846, longitude: 53.7935, accuracy: 8 });
+    await P.waitForFunction((was) => { const e = [...document.querySelectorAll(".car-map .t-headline")].find((x) => x.offsetParent); return e && e.innerText !== was; }, before, { timeout: 40000 });
+    check(true, `the car moved: ${await P.vis(".car-map .t-headline").innerText()}`);
+    await D.vis(".duty button", { hasText: "Stop" }).click();
+    await P.vis(".car-map").waitFor({ state: "detached", timeout: 20000 });
+    check(true, "Stop takes the car off the photographer's map");
+    if (sql) check(!(await sql.query("select 1 from ms_live l join ms_bookings b on b.code = l.code where b.user_id = $1", [await D.evaluate(() => localStorage.getItem("ms_uid"))])).length, "and the point is deleted");
   },
   async "both sides on one phone, then sharing with the plate hidden"() {
     const X = await driver({}, "Omar Sample"), id = await book(X, { car: { model: "Patrol Both", plate: PLATE } });
@@ -145,9 +202,8 @@ const CASES = {
   },
   async "drone photos with a later booking on the same plate"() {
     const D = await driver(), P = await photographer(), car = { model: "Drone Twice", plate: DRONE.plate };
-    const later = await book(D, { day: "Tomorrow", time: "Sunset", car }), now = await book(D);
-    await P.open("/photographer/drone");
-    await P.btn(/^Choose photos$/).waitFor();
+    const later = await book(D, { day: "Tomorrow", time: "17:00", car }), now = await book(D);
+    await P.btn(/^Add drone photos$/).waitFor(); // on the Jobs page, with no job accepted
     const at = await send(P, DRONE.photo), b = await processed(D, now);
     log(`     sorted ${((Date.now() - at) / 1000).toFixed(0)} s after sending`);
     check(b.ready === 1, "today's drone photo went to today's booking");

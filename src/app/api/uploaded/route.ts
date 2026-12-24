@@ -25,8 +25,8 @@ export async function POST(req: Request) {
   ]);
   if (!p || !f) return json({ error: "Photo files not found." }, 404);
   const first = await putOnce(`uploads/${code}/${id}__${pid}.json`, {});
-  if (first) await photoArrived(code); // counts it on the driver's booking (once, even if the phone confirms it again)
-  if (last === true) await closeJob(code, pid); // the whole batch is in: the job is done
+  if (first) await photoArrived(code, pid); // counts it on the driver's booking (once, even if the phone confirms it again)
+  if (last === true) await closeJob(code, pid); // the whole batch is in: this photographer is done
   await markPending(last === true); // the erase job picks it up within a few minutes
   return json({ ok: true });
 }

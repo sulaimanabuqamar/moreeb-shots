@@ -113,6 +113,19 @@ const SCHEMA = [
   `alter table ms_bookings add column if not exists waiting int not null default 0`,
   `alter table ms_bookings add column if not exists ready_at timestamptz`,
   `alter table ms_bookings add column if not exists counted_at timestamptz`,
+  // Half-hour slots, 25 Dec: "16:30" is 4:30 to 5 PM. Empty for "now", and for the times of day of the old app (part).
+  `alter table ms_bookings add column if not exists slot text`,
+  // Up to three photographers can accept one job (src/lib/jobs.ts). place 1 to 3 is unique for a job, so there is never a fourth.
+  // The first one is also in accepted_pid and accepted_name, as before.
+  `create table if not exists ms_takers (
+    code text not null, place int not null, pid text not null, name text not null,
+    accepted_at timestamptz not null default now(), opened_at timestamptz, done_at timestamptz, photos int not null default 0,
+    primary key (code, place), unique (code, pid))`,
+  `create index if not exists ms_takers_pid on ms_takers (pid)`,
+  // A driver's live location, only while they share it: the latest point and nothing before it (src/lib/live.ts).
+  `create table if not exists ms_live (
+    code text primary key, until timestamptz not null, lat double precision not null, lon double precision not null,
+    acc real, at timestamptz not null default now())`,
 ];
 
 let ready: Promise<void> | null = null;

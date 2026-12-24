@@ -84,6 +84,7 @@
   --color-stone: var(--ms-label2);
   --color-line: var(--ms-sep);
   --color-alert: var(--ms-red);
+  --color-amber: var(--ms-amber);
   --color-tint: var(--ms-tint);
   --color-bg: var(--ms-bg);
   --color-cell: var(--ms-cell);
@@ -373,6 +374,25 @@ button.ios-row:disabled { color: var(--ms-label3); }
 .duty { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; padding: 16px 20px; border-radius: 18px; background: var(--ms-fill); }
 .duty .ios-switch[aria-checked="false"] { background: var(--ms-label3); }
 
+/* An accepted job: a card with the car, its plate, the time and the place. The plate looks like one, in light and dark. */
+.job-card { display: block; min-width: 0; padding: 15px 18px 16px; border: 1px solid var(--ms-edge); border-radius: 18px; background: var(--ms-bg); }
+.job-card:active { background: var(--ms-fill); }
+.plate {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 9px;
+  padding: 4px 13px;
+  border: 2px solid #262320;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #262320;
+  font-size: clamp(17px, 5.2vw, 21px);
+  line-height: 30px;
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Three plate fields side by side: their names stay on one line. */
 .plate-fields .ios-field-label { white-space: nowrap; }
 
@@ -569,9 +589,10 @@ button.ios-row:disabled { color: var(--ms-label3); }
   .ios-sheet, .ios-actions, .ios-alert, .ios-dim { animation: none; }
 }
 
-/* "Another day": the whole choice opens the phone's date picker. */
+/* "Pick a day" and "Pick a time": the whole choice opens the phone's own picker. */
 .ios-date { position: relative; }
-.ios-date > input { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 17px; cursor: pointer; }
+.ios-date > :is(input, select) { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 17px; cursor: pointer; }
+.ios-date option, .ios-date optgroup { color: #262320; background: #ffffff; }
 .ios-date > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .ios-date:not(.picked):focus-within { border-color: var(--ms-label); }
 
@@ -629,6 +650,14 @@ button.ios-row:disabled { color: var(--ms-label3); }
 .spot-pin.left > .name { right: 11px; }
 .spot-pin > .name > span, .spot-label > span { padding: 3px 9px; border-radius: 9px; background: var(--ms-bg); color: var(--ms-label); font-size: 13.5px; line-height: 20px; font-weight: 700; white-space: nowrap; box-shadow: 0 1px 4px rgb(38 35 32 / 0.14); }
 .spot-pin.picked > .name > span, .spot-label.picked > span { background: var(--ms-btn); color: var(--ms-on-tint); }
+
+/* The car on an accepted job, while its driver shares their live location. */
+.car-map .frame { position: relative; height: clamp(190px, 27svh, 260px); overflow: hidden; border-radius: 18px; background: var(--ms-fill); }
+.car-map .map-credit { bottom: 10px; }
+.car-map .spot-pin > .name { pointer-events: none; }
+.car-map .spot-pin > .name > span { max-width: 138px; overflow: hidden; text-overflow: ellipsis; }
+.spot-pin.you > .dot { background: var(--ms-sea); border-color: var(--ms-btn); }
+.car-map path.near { fill: var(--ms-amber); fill-opacity: 0.12; stroke: var(--ms-amber); stroke-opacity: 0.5; stroke-width: 1; }
 
 /* The drawn map alone, when the live one can't load. */
 .spot-map { position: absolute; inset: 0; display: grid; align-content: center; background: var(--ms-fill); }

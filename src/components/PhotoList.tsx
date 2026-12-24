@@ -18,7 +18,7 @@ import { heldNote } from "@/lib/readiness";
 import { DEFAULT_SPOT, spotOf } from "@/lib/spots";
 import { and, dayWord } from "@/lib/when";
 
-type P = { id: string; code: string; sold: boolean; deletesAt: string | null; inAlbum: boolean };
+type P = { id: string; code: string; sold: boolean; deletesAt: string | null; inAlbum: boolean; by: string };
 type Group = { code: string; day: string; part: string; spot: string; waiting: number; held: number; photos: P[] };
 
 function hoursLeft(iso: string) {
@@ -218,7 +218,7 @@ export default function PhotoList({ code }: { code?: string }) {
               ) : (
                 <>
                   <p className="t-price mt-5">{t(`AED ${PRICE_AED}`)}</p>
-                  <p className="text-[15px] leading-5 text-stone">{t(`AED ${PRICE_AED * PHOTOGRAPHER_SHARE} goes to your photographer`)}</p>
+                  <p className="text-[15px] leading-5 text-stone">{p.by ? t("Photo by {name}, who gets AED {share}", { name: p.by, share: PRICE_AED * PHOTOGRAPHER_SHARE }) : t(`AED ${PRICE_AED * PHOTOGRAPHER_SHARE} goes to your photographer`)}</p>
                   <button className="ios-btn mt-4" disabled={!pay} onClick={() => (setBuying(p), track("buy_opened", { code: p.code, photo: p.id, test: !!pay?.enabled }))}>
                     {t("Buy this photo")}
                   </button>

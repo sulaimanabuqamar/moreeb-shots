@@ -4,11 +4,14 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { canCancel, isOpen, stateOf, type Facts } from "../src/lib/bookingState";
 import { carName } from "../src/lib/car";
-import { PARTS, dubaiToday, hoursOf, nextWeekendDay, partsLeft, timeHasCome } from "../src/lib/days";
+import { SLOTS, bestSlots, bySoonest, dubaiToday, minutesUntil, nextWeekendDay, partOfDay, slotOver, slotsLeft, sunset, timeHasCome } from "../src/lib/days";
 import { tr } from "../src/lib/i18n";
 import { firstName } from "../src/lib/names";
 import { joinPlate, startsWithNumber } from "../src/lib/plate";
+import { SPOTS } from "../src/lib/spots";
 import { spread } from "../src/lib/spread";
+import { people, timeText } from "../src/lib/when";
+import { fromYou } from "../src/lib/where";
 
 const at = (t: string) => Date.parse(`2026-12-26T${t}:00+04:00`), SAT = "2026-12-26";
 
@@ -23,25 +26,49 @@ test("the next weekend day is never today or tomorrow", () => {
   assert.equal(nextWeekendDay(SAT), "2027-01-02");
 });
 
-test("times that have passed today are not offered", () => {
-  assert.deepEqual(partsLeft(SAT, at("09:00")), ["Morning", "Afternoon", "Sunset"]);
-  assert.deepEqual(partsLeft(SAT, at("13:00")), ["Afternoon", "Sunset"]);
-  assert.deepEqual(partsLeft(SAT, at("16:45")), ["Sunset"]);
-  assert.deepEqual(partsLeft(SAT, at("18:30")), []);
-  assert.deepEqual(partsLeft("2026-12-27", at("23:00")), [...PARTS]);
-  assert.deepEqual(partsLeft("2026-12-25", at("09:00")), []);
+test("half-hour slots from 5 AM to midnight; today only the ones that haven't started", () => {
+  assert.equal(SLOTS.length, 38);
+  assert.deepEqual([SLOTS[0], SLOTS.at(-1)], ["05:00", "23:30"]);
+  assert.deepEqual(slotsLeft(SAT, at("22:47")), ["23:00", "23:30"]); // late in the evening there is still a choice
+  assert.equal(slotsLeft(SAT, at("16:30"))[0], "17:00");
+  assert.deepEqual(slotsLeft(SAT, at("23:30")), []);
+  assert.deepEqual(slotsLeft("2026-12-27", at("23:50")), SLOTS);
+  assert.deepEqual(slotsLeft("2026-12-25", at("09:00")), []);
+  assert.deepEqual(["11:30", "12:00", "16:30", "17:00"].map(partOfDay), ["Morning", "Afternoon", "Afternoon", "Evening"]);
 });
 
-test("sunset follows the season", () => {
-  const [, dec] = hoursOf("2026-12-26", "Sunset"), [, jun] = hoursOf("2026-06-21", "Sunset");
-  assert.ok(Math.abs(dec - 30 - (17 * 60 + 40)) < 6 && Math.abs(jun - 30 - (19 * 60 + 16)) < 6);
+test("slots are said the way people say them, in both languages", () => {
+  const said = ["05:00", "11:30", "12:00", "12:30", "16:30", "23:30"].map(timeText);
+  assert.deepEqual(said, ["5 to 5:30 AM", "11:30 AM to 12 PM", "12 to 12:30 PM", "12:30 to 1 PM", "4:30 to 5 PM", "11:30 PM to 12 AM"]);
+  assert.deepEqual(said.map((x) => tr("ar", x)), ["5 إلى 5:30 صباحًا", "11:30 صباحًا إلى 12 ظهرًا", "12 إلى 12:30 ظهرًا", "12:30 إلى 1 ظهرًا", "4:30 إلى 5 مساءً", "11:30 إلى 12 ليلًا"]);
+  for (const x of SLOTS) assert.ok(!/[A-Za-z]/.test(tr("ar", timeText(x))), x);
+  assert.equal(timeText("Sunset"), "sunset"); // booked in the old app
 });
 
-test("a booking's moment comes on its day, at its time", () => {
+test("the first times offered are the ones with the best light, and they exist all year", () => {
+  assert.ok(Math.abs(sunset("2026-12-26") - (17 * 60 + 40)) < 6 && Math.abs(sunset("2026-06-21") - (19 * 60 + 16)) < 6);
+  assert.deepEqual(bestSlots(SAT, SPOTS[0].light), ["16:00", "16:30", "17:00"]); // Tal Moreeb, late afternoon
+  for (const s of SPOTS) for (let m = 1; m <= 12; m++) {
+    const three = bestSlots(`2026-${String(m).padStart(2, "0")}-15`, s.light);
+    assert.ok(three.every((x) => SLOTS.includes(x)) && new Set(three).size === 3, `${s.id}, month ${m}: ${three}`);
+  }
+});
+
+test("a booking's moment comes on its day, at its time, and a slot ends after half an hour", () => {
   assert.equal(timeHasCome(SAT, "Now", at("09:00")), true);
-  assert.equal(timeHasCome(SAT, "Sunset", at("09:00")), false);
-  assert.equal(timeHasCome(SAT, "Sunset", at("16:30")), true);
-  assert.equal(timeHasCome("2026-12-27", "Morning", at("23:00")), false);
+  assert.equal(timeHasCome(SAT, "16:30", at("16:29")), false);
+  assert.equal(timeHasCome(SAT, "16:30", at("16:30")), true);
+  assert.equal(timeHasCome(SAT, "Sunset", at("09:00")), false); // booked in the old app
+  assert.equal(timeHasCome("2026-12-27", "05:00", at("23:00")), false);
+  assert.equal(minutesUntil(SAT, "16:30", at("15:30")), 60);
+  assert.equal(minutesUntil("2026-12-27", "05:00", at("23:00")), 360);
+  assert.deepEqual(["16:59", "17:00"].map((t) => slotOver(SAT, "16:30", at(t))), [false, true]);
+  assert.equal(slotOver(SAT, "Now", at("23:59")), false);
+});
+
+test("the soonest booking comes first", () => {
+  const list = [["2026-12-27", "05:00"], [SAT, "16:30"], [SAT, "Sunset"], [SAT, "Now"], [SAT, "09:00"]].map(([day, part]) => ({ day, part }));
+  assert.deepEqual(list.sort(bySoonest).map((x) => x.part), ["Now", "09:00", "Sunset", "16:30", "05:00"]);
 });
 
 const F: Facts = {
@@ -62,7 +89,7 @@ test("a booking for now goes from finding to ready", () => {
 });
 
 test("a booking for another day waits, and moves by itself", () => {
-  const later = { status: "waiting", job: null, day: "2026-12-27", part: "Sunset" };
+  const later = { status: "waiting", job: null, day: "2026-12-27", part: "16:30" };
   assert.equal(says(later), "finding");
   assert.equal(says({ ...later, status: "accepted", accepted: true }), "booked");
   assert.equal(says({ ...later, status: "accepted", accepted: true, day: SAT }), "coming"); // the day has come
@@ -71,8 +98,25 @@ test("a booking for another day waits, and moves by itself", () => {
 
 test("a time that went by without photos is over", () => {
   assert.equal(says({ bookedAt: at("10:00") - 864e5 - 1 }, "10:00"), "passed");
-  assert.equal(says({ day: "2026-12-25", part: "Sunset" }), "passed");
+  assert.equal(says({ day: "2026-12-25", part: "16:30" }), "passed");
+  assert.equal(says({ part: "10:30" }, "10:59"), "finding");
+  assert.equal(says({ part: "10:30" }, "11:00"), "passed"); // nobody accepted in time
+  assert.equal(says({ part: "10:30", job: "accepted", accepted: true }, "11:20"), "coming"); // a photographer who is late still counts
   assert.equal(says({ job: null }), "passed"); // a code from the old app that nobody was asked about
+});
+
+test("one, two or three photographers, said in a few words", () => {
+  const says = (l: "en" | "ar", n: string[]) => people((s, v) => tr(l, s, v), n);
+  assert.deepEqual([["Hamdan"], ["Hamdan", "Noura"], ["Hamdan", "Noura", "Saeed"]].map((n) => says("en", n)), ["Hamdan", "Hamdan and Noura", "3 photographers"]);
+  assert.equal(says("ar", ["حمدان", "نورة"]), "حمدان ونورة");
+});
+
+test("how far the car is, and which way", () => {
+  const t = (s: string) => s, here = { lat: 22.97761, lon: 53.78686 };
+  assert.equal(fromYou(t, here, { lat: 22.97985, lon: 53.78929 }), "350 m north-east of you");
+  assert.equal(fromYou(t, here, { lat: 22.97761, lon: 53.77516 }), "1.2 km west of you");
+  assert.equal(fromYou(t, here, { lat: 22.97765, lon: 53.7869 }), "Right next to you");
+  assert.equal(tr("ar", "350 m north-east of you"), "على بُعد 350 م شمال شرق موقعك");
 });
 
 test("cancelling is offered until the first photo, and only open bookings come first", () => {

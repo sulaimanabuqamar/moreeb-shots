@@ -1,12 +1,12 @@
 // What is happening with a booking, worked out from its row. Shared by the server and the tests; the words are in the screens.
 import { UNSOLD_TTL_MS } from "./codes";
-import { dubaiToday } from "./days";
+import { dubaiToday, slotOver } from "./days";
 
 export type State =
   | "finding" // no photographer yet
   | "booked" // accepted, for a later day
   | "coming" // accepted, and its day has come
-  | "taking" // the photographer opened the job at its time
+  | "taking" // a photographer opened the job at its time
   | "preparing" // photos are in, other cars are being erased
   | "ready"
   | "not-found" // the driver's car couldn't be found in any photo
@@ -19,7 +19,7 @@ export type Facts = {
   status: string; // ms_bookings: waiting, accepted, live, cancelled
   job: string | null; // ms_requests: waiting, accepted, shooting, uploading, done
   day: string;
-  part: string;
+  part: string; // "Now", a slot ("16:30"), or a time of day from the old app
   accepted: boolean;
   hasCode: boolean;
   bookedAt: number;
@@ -34,8 +34,9 @@ export type Facts = {
 
 export const DAY_MS = 864e5;
 
-/** Its moment is over: a day after "Now", or once its day has ended. */
-export const isPast = (b: Pick<Facts, "day" | "part" | "bookedAt">, at = Date.now()) => (b.part === "Now" ? at - b.bookedAt > DAY_MS : b.day < dubaiToday(at));
+/** Its moment is over: a day after "Now", when its half hour ended and nobody had accepted, or once its day has ended. */
+export const isPast = (b: Pick<Facts, "day" | "part" | "bookedAt" | "accepted">, at = Date.now()) =>
+  b.part === "Now" ? at - b.bookedAt > DAY_MS : b.day < dubaiToday(at) || (!b.accepted && slotOver(b.day, b.part, at));
 
 export function stateOf(b: Facts, at = Date.now()): State {
   if (b.status === "cancelled") return "cancelled";

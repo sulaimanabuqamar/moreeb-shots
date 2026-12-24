@@ -3,7 +3,7 @@ import { shownNow } from "./expiry";
 import { UNSOLD_TTL_MS } from "./codes";
 import { photosFor, soldFor } from "./store";
 
-export type GalleryPhoto = { id: string; sold: boolean; uploadedAt: string; deletesAt: string | null };
+export type GalleryPhoto = { id: string; pid: string; sold: boolean; uploadedAt: string; deletesAt: string | null }; // pid = who took it, never sent to the phone
 export type Gallery = { photos: GalleryPhoto[]; waiting: number; held: number };
 
 export async function galleryOf(code: string): Promise<Gallery> {
@@ -15,6 +15,7 @@ export async function galleryOf(code: string): Promise<Gallery> {
       .filter((p) => shownNow(p, sold.has(p.id), now))
       .map((p) => ({
         id: p.id,
+        pid: p.pid,
         sold: sold.has(p.id),
         uploadedAt: p.uploadedAt.toISOString(),
         deletesAt: sold.has(p.id) ? null : new Date(p.uploadedAt.getTime() + UNSOLD_TTL_MS).toISOString(),

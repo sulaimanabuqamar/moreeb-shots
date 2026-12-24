@@ -4,9 +4,9 @@ import { exists, json } from "@/lib/store";
 
 // A photographer's jobs.
 // GET  ?pid&uid              on duty or not, new jobs, theirs, and the ones finished today
-// GET  ?pid&uid&job=12       one job they accepted, with the plate to look for
+// GET  ?pid&uid&job=12       one job they accepted, with the plate to look for and the car's live location while it is shared
 // POST { action: "duty", pid, uid, on }
-// POST { action: "accept", pid, uid, job }          first tap wins
+// POST { action: "accept", pid, uid, job }          up to three photographers; 409 when all places are taken, 404 when the job is gone
 // POST { action: "open" | "uploading", pid, job }   the job page was opened, or photos are being sent
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   }
   if (action === "accept") {
     const r = await acceptJob(pid, uid, ref);
-    return json(r, "error" in r ? 400 : "taken" in r ? 409 : 200);
+    return "full" in r ? json({ error: "3 photographers already have this job." }, 409) : "gone" in r ? json({ error: "This job is no longer open." }, 404) : json(r, "error" in r ? 400 : 200);
   }
   if (action === "open" || action === "uploading") {
     const r = await startJob(pid, ref, action === "open" ? "shooting" : "uploading");

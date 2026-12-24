@@ -7,7 +7,6 @@ import { carName } from "@/lib/car";
 import { PHOTOGRAPHER_SHARE, PRICE_AED } from "@/lib/codes";
 import { Icons, Page } from "@/components/ios";
 import { useT } from "@/lib/i18n";
-import { and } from "@/lib/when";
 
 type Side = "driver" | "photographer";
 type Step = { side: Side; title: string; body: string; screen: React.ReactNode };
@@ -18,11 +17,18 @@ function Phone({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto flex min-h-[460px] w-full max-w-[300px] flex-col rounded-[36px] border-[6px] border-[var(--ms-edge)] bg-[var(--ms-bg)] p-5 pt-7">{children}</div>;
 }
 const L = ({ s, vars }: { s: string; vars?: Record<string, string | number> }) => <>{useT()(s, vars)}</>;
-/** A made-up car: "White Patrol, now". */
-function Car({ colour, model, when }: { colour: string; model: string; when?: string }) {
-  const t = useT(), car = carName({ colour: t(colour), model: t(model) });
-  return <>{when ? and(t, car, t(when)) : car}</>;
+/** A made-up car: "White Patrol". */
+function Car({ colour, model }: { colour: string; model: string }) {
+  const t = useT();
+  return <>{carName({ colour: t(colour), model: t(model) })}</>;
 }
+/** The car on the photographer's map, drawn. */
+const Tag = ({ x, y, on, children }: { x: string; y: string; on?: boolean; children: React.ReactNode }) => (
+  <span className="absolute flex items-center gap-1.5" style={{ left: x, top: y }}>
+    <span className={`size-3.5 rounded-full border-2 ${on ? "border-[var(--ms-bg)] bg-[var(--ms-amber)]" : "border-[var(--ms-btn)] bg-[var(--ms-sea)]"}`} />
+    <span className={`rounded-lg px-2 py-0.5 text-[12px] font-bold ${on ? "bg-[var(--ms-btn)] text-[var(--ms-on-tint)]" : "bg-[var(--ms-bg)]"}`}>{children}</span>
+  </span>
+);
 const H = ({ s }: { s: string }) => <p className="t-title2"><L s={s} /></p>;
 const Small = ({ s, vars }: { s: string; vars?: Record<string, string | number> }) => <p className="text-[12.5px] leading-snug text-stone"><L s={s} vars={vars} /></p>;
 const Btn = ({ s, vars, outline }: { s: string; vars?: Record<string, string | number>; outline?: boolean }) => (
@@ -89,14 +95,14 @@ const STEPS: Step[] = [
   },
   {
     side: "driver",
-    title: "Book for now or for later",
-    body: "At the dune already, or coming on Saturday: it is the same button. Booking is free.",
+    title: "Book for now, or pick a half hour",
+    body: "Today, or any day in the next 180. Booking is free.",
     screen: (
       <Phone>
         <H s="Which day?" />
         <div className="mt-2 grid grid-cols-2 gap-2"><Pick on s="Today" /><Pick s="Tomorrow" /></div>
         <div className="mt-5"><H s="What time?" /></div>
-        <div className="mt-2 grid grid-cols-2 gap-2"><Pick on s="Now, I'm here" /><Pick s="Morning" /><Pick s="Afternoon" /><Pick s="Sunset" /></div>
+        <div className="mt-2 grid grid-cols-2 gap-2"><Pick on s="Now, I'm here" /><Pick s="4:30 to 5 PM" /><Pick s="5 to 5:30 PM" /><Pick s="Another time" /></div>
         <div className="mt-auto pt-4"><Btn s="Book for now" /></div>
       </Phone>
     ),
@@ -120,14 +126,18 @@ const STEPS: Step[] = [
   },
   {
     side: "photographer",
-    title: "A photographer accepts",
-    body: "Photographers on duty see the car, the time and the place. Never the driver's name.",
+    title: "Up to three photographers accept",
+    body: "They see the car, the time and the place, never the driver's name. More photographers, more photos to pick from.",
     screen: (
       <Phone>
         <H s="Jobs" />
-        {[["White", "Patrol", "now"], ["Black", "Wrangler", "sunset"]].map(([colour, model, when]) => (
+        {[["White", "Patrol", "Now", "1 photographer already going"], ["Black", "Wrangler", "5 to 5:30 PM", ""]].map(([colour, model, when, going]) => (
           <div key={model} className="flex items-center justify-between gap-3 border-b border-line py-3">
-            <div><p className="text-[14px] font-bold"><Car colour={colour} model={model} when={when} /></p><Small s="Tal Moreeb" /></div>
+            <div>
+              <p className="text-[14px] font-bold"><Car colour={colour} model={model} /></p>
+              <Small s={when} /><Small s="Tal Moreeb" />
+              {going && <p className="text-[12.5px] font-semibold leading-snug text-amber"><L s={going} /></p>}
+            </div>
             <span className="shrink-0 rounded-lg bg-[var(--ms-btn)] px-3 py-2 text-[13px] font-semibold text-[var(--ms-on-tint)]"><L s="Accept" /></span>
           </div>
         ))}
@@ -135,14 +145,34 @@ const STEPS: Step[] = [
     ),
   },
   {
+    side: "driver",
+    title: "Share your live location",
+    body: "Only if you want to: for 15 minutes, 30 minutes or an hour. Only the photographers who accepted see the car on their map.",
+    screen: (
+      <Phone>
+        <p className="t-title2"><Car colour="White" model="Patrol" /></p>
+        <div className="relative mt-4 h-[210px] overflow-hidden rounded-2xl bg-[var(--ms-fill)]" dir="ltr">
+          <svg viewBox="0 0 240 210" className="absolute inset-0 h-full w-full" aria-hidden="true">
+            <path d="M-10 176C40 168 62 130 104 124s70-26 150-88" fill="none" stroke="var(--ms-road)" strokeWidth="7" />
+            <path d="M104 124c10 28 34 48 92 96" fill="none" stroke="var(--ms-road)" strokeWidth="4" />
+          </svg>
+          <Tag x="46%" y="20%" on><Car colour="White" model="Patrol" /></Tag>
+          <Tag x="16%" y="69%"><L s="You" /></Tag>
+        </div>
+        <p className="mt-3 text-[15px] font-bold"><L s="350 m north-east of you" /></p>
+        <div className="mt-auto pt-4"><Btn outline s="Directions to the car" /></div>
+      </Phone>
+    ),
+  },
+  {
     side: "photographer",
     title: "Find the car, then add the photos",
-    body: "Only the photographer who accepted sees the plate. The photos go straight to that driver.",
+    body: "Only the photographers who accepted see the plate. The photos go straight to that driver.",
     screen: (
       <Phone>
         <p className="t-title2"><Car colour="White" model="Patrol" /></p>
         <div className="mt-4"><Small s="Look for this plate" /></div>
-        <p className="mono-code text-[21px]"><bdi dir="ltr">DUBAI G 47213</bdi></p>
+        <p><bdi dir="ltr" className="plate !text-[17px]">DUBAI G 47213</bdi></p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Photo src="/demo/car-1.jpg" alt="Sample photo of the car on the dune" />
           <Photo src="/demo/car-2.jpg" alt="Second sample photo" />

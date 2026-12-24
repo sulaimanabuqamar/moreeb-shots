@@ -6,11 +6,11 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 
 ## In one minute
 
-1. **The driver books on a map.** They scan the QR code, pick a place, and book for now, for later today or for another day. The first time they type their car and plate and agree to be photographed (for everyone in the car); after that a booking is two taps. No app to download.
-2. **A photographer accepts.** They see the car's colour and model, the time and the place, and the plate once they accept, so they find the right car.
-3. **They shoot the climb and send the photos from their phone.** Location data is stripped on the phone.
+1. **The driver books on a map.** They scan the QR code, pick a place, and book for now or for a half hour, today or on another day. The first time they type their car and plate and agree to be photographed (for everyone in the car); after that a booking is two taps. No app to download.
+2. **Up to three photographers accept.** They see the car's colour and model, the time and the place, and the plate once they accept. The driver can share their live location for 15 minutes, 30 minutes or an hour, so they find the car on a map.
+3. **They shoot the climb and send the photos from their phone.** The driver picks from all of them. Location data is stripped on the phone.
 4. **The app keeps only the driver's car.** It finds the car by its plate and erases every other car. If it can't prove which car is theirs, the photo is held back and the driver is told. It never guesses.
-5. **The driver buys the photo.** AED 25 a photo, AED 20 to the photographer. Payments run in Stripe **test mode**: no money moves.
+5. **The driver buys the photo.** AED 25 a photo, AED 20 to the photographer who took it. Payments run in Stripe **test mode**: no money moves.
 6. **They come back.** Photos stay in an album, and the next booking is ready in two taps. Besides Tal Moreeb the map has four places in Al Dhafra and Abu Dhabi: the Dune desert road, Dhafeer Fort, the Tropic of Cancer sign and the Emirates National Auto Museum. Photographers choose where they can work.
 
 <p>
@@ -48,8 +48,9 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 
 ## Privacy (UAE Decree-Law 34/2021 Art. 44; PDPL 45/2021)
 
-- **Consent before any photo.** Every booking records the driver's agreement with its time. Photos are refused without it, and from anyone but the photographer who accepted.
-- **Plates** are used only to recognise the driver's car. The plate is shown to the one photographer who accepted, from the day of the booking until the photos are sent, kept in its own record and deleted 3 days after that day. Photos are found by booking, never by plate.
+- **Consent before any photo.** Every booking records the driver's agreement with its time. Photos are refused without it, and from anyone but the photographers who accepted.
+- **Plates** are used only to recognise the driver's car. The plate is shown only to the photographers who accepted, three at most, until they have sent their photos. It is kept in its own record and deleted 3 days after the day of the booking. Photos are found by booking, never by plate.
+- **Live location** is on only while the driver shares it, for an hour at most, and only the photographers who accepted see it. Only the latest point is kept, and it is deleted when sharing ends.
 - **Location data removed** from every photo. Shared photos carry no name, location or plate (the driver can hide their plate).
 - **Private storage.** Full photos open only after a confirmed payment. Unbought photos are deleted after 24 hours.
 - **Sign-ups** (name, email, consent) are kept in the test database for the beta and never committed to this repository.
@@ -65,7 +66,7 @@ A watcher on GitHub Actions checks every few seconds for new photos and starts a
 
 On 27 of our own photos from Tal Moreeb, run through the live app with made-up plates, it picked 19 cars right, none wrong, and held 8 back: [docs/own-photos-test.md](docs/own-photos-test.md) has every photo, the bad ones included. In the same run, 16 openly licensed photos it had never seen gave 9 right, none wrong and 7 held, and 10 toy car photos 9 right, none wrong and 1 held; both sets are on the `match-test` branch.
 
-**Drone shots** of many cars can be uploaded at once: each one is filed under the driver whose plate is in it, and deleted if no plate matches. A booking for a later day never takes today's shots.
+**Drone shots** of many cars can be uploaded at once, on the Jobs page: each one is filed under the driver whose plate is in it, and deleted if no plate matches. A booking for a later day never takes today's shots.
 
 ## Run it
 
@@ -76,7 +77,7 @@ npm install
 npm run dev          # http://localhost:3000
 npm test             # automatic tests: bookings and their times, test-mode payments, plate hiding, 24-hour expiry, Arabic on every screen
 npm run stage-check  # demo-day check of the live site, PASS or FAIL per step with times
-node --env-file=.env.local scripts/cases.mjs  # cancelling, two photographers at once, other days, drone photos, the test card
+node --env-file=.env.local scripts/cases.mjs  # cancelling, four photographers for three places, live location, other days, drone photos, the test card
 npm run proof        # rewrites docs/testing.md and docs/testing-anonymous.csv from the database
 ```
 

@@ -11,6 +11,7 @@ export type Spot = {
   note?: string;
   best: string;
   bestShort: string; // on the map's card
+  light: number[]; // the three times offered first: minutes after midnight, or below zero: minutes before sunset
   town: string; // the nearest town, and the drive from it in minutes
   townMin: number;
   at: [lat: number, lon: number];
@@ -26,6 +27,7 @@ export const SPOTS: Spot[] = [
     line: "One of the tallest dunes in the UAE.",
     best: "Late afternoon, with the sun on the dune.",
     bestShort: "Best in the late afternoon",
+    light: [-90, -60, -30],
     town: "Mezaira'a",
     townMin: 35,
     at: [22.97761, 53.78686],
@@ -40,6 +42,7 @@ export const SPOTS: Spot[] = [
     note: "The exact film spots aren't public.",
     best: "Early morning or sunset, when the shadows are long.",
     bestShort: "Best early or at sunset",
+    light: [7 * 60, -60, -30],
     town: "Mezaira'a",
     townMin: 25,
     at: [23.0102, 53.76133],
@@ -53,6 +56,7 @@ export const SPOTS: Spot[] = [
     line: "Your car in front of an old desert fort.",
     best: "Morning, with the sun on the gate.",
     bestShort: "Best in the morning",
+    light: [8 * 60, 8 * 60 + 30, 9 * 60],
     town: "Mezaira'a",
     townMin: 10,
     at: [23.1267, 53.7547],
@@ -66,6 +70,7 @@ export const SPOTS: Spot[] = [
     line: "Park on the Tropic of Cancer.",
     best: "Sunset, with the sky behind the sign.",
     bestShort: "Best at sunset",
+    light: [-60, -30, -1],
     town: "Hameem",
     townMin: 50,
     at: [23.4364, 54.39115],
@@ -79,6 +84,7 @@ export const SPOTS: Spot[] = [
     line: "Your car next to a giant globe on wheels.",
     best: "9 AM to 5 PM, when the museum is open.",
     bestShort: "Best from 9 AM to 5 PM",
+    light: [10 * 60, 12 * 60, 15 * 60],
     town: "Abu Dhabi city",
     townMin: 45,
     at: [24.09873, 54.41911],

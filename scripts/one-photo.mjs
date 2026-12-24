@@ -8,7 +8,7 @@ const files = process.argv.slice(2), [colour, ...model] = (process.env.CAR || "W
 if (!files.length) throw new Error("Give at least one photo.");
 const D = await driver(), P = await photographer(), car = { colour, model: model.join(" "), plate };
 const id = await book(D, { car });
-if (process.env.DRONE) await P.open("/photographer/drone");
+if (process.env.DRONE) await P.btn(/^Add drone photos$/).waitFor(); // on the Jobs page, which is open
 else {
   await accept(P, `${colour} ${car.model}`);
   await openJob(P, `${colour} ${car.model}`);

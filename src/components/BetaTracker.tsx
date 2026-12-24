@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { flush, network, reportError, screenName, track, watchFetch } from "@/lib/beta";
+import { resumeSharing } from "@/lib/liveShare";
 import { installNav } from "@/lib/nav";
 
 // Mounted once in the root layout. Records screens (and time on each), taps, API calls, page errors and a 30 s heartbeat.
@@ -9,6 +10,7 @@ export default function BetaTracker() {
   useEffect(() => {
     installNav();
     if (window.location.pathname.startsWith("/admin")) return;
+    resumeSharing(); // a live location the driver is sharing carries on after a reload
     const params = new URLSearchParams(window.location.search);
     if (params.get("t") === "internal") {
       try {

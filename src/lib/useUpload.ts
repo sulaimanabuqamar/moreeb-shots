@@ -119,6 +119,7 @@ export function useUpload(pid: string, to: For | null) {
   return {
     items, adding: adding > 0, sending, sent, message, add, resume, send,
     remove: (id: string) => setItems((xs) => xs.filter((x) => x.id !== id)),
+    clear: () => (setItems([]), setSent(null), setMessage("")),
     left: items.filter((i) => i.state !== "sent").length,
     full: items.length >= (drone ? MAX.drone : MAX.job),
   };

@@ -62,12 +62,21 @@ export async function showPlateToJob(code: string) {
   await del(later(code)).catch(() => {});
 }
 
+// Kept in memory for five minutes, so a photographer's list can refresh without asking the photo store each time.
+const seen = new Map<string, { plate: string; at: number }>();
 export async function plateOf(code: string): Promise<string | null> {
-  return (await readJson<{ plate?: string }>(today(code)))?.plate ?? (await readJson<{ plate?: string }>(later(code)))?.plate ?? null;
+  const known = seen.get(code);
+  if (known && Date.now() - known.at < 5 * 60e3) return known.plate;
+  const plate = (await readJson<{ plate?: string }>(today(code)))?.plate ?? (await readJson<{ plate?: string }>(later(code)))?.plate ?? null;
+  if (plate) seen.set(code, { plate, at: Date.now() });
+  else seen.delete(code);
+  if (seen.size > 500) seen.clear();
+  return plate;
 }
 
 /** The driver cancelled: the agreement and the plate go, so nothing more can be uploaded for them. */
 export async function withdraw(code: string) {
+  seen.delete(code);
   const files = [`codes/${code}.json`, today(code), later(code)];
   const there = (await Promise.all(files.map((f) => exists(f).catch(() => true)))).map((e, i) => (e ? files[i] : "")).filter(Boolean);
   if (there.length) await del(there);

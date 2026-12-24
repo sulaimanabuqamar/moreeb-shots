@@ -6,15 +6,14 @@ import { call } from "@/lib/api";
 import { track } from "@/lib/beta";
 import { isOpen } from "@/lib/bookingState";
 import { inList, type Booking } from "@/lib/bookingWords";
-import { PARTS } from "@/lib/days";
+import { bySoonest } from "@/lib/days";
 import { mine } from "@/lib/phone";
 import { Page, Row, Section } from "@/components/ios";
 import { useT } from "@/lib/i18n";
 import { spotOf } from "@/lib/spots";
-import { and, dayWord, whenWords } from "@/lib/when";
+import { and, clockText, dayWord, whenWords } from "@/lib/when";
 
-const TIMES = ["Now", ...PARTS] as string[];
-const soonest = (a: Booking, b: Booking) => a.day.localeCompare(b.day) || TIMES.indexOf(a.part) - TIMES.indexOf(b.part) || b.id - a.id;
+const soonest = (a: Booking, b: Booking) => bySoonest(a, b) || b.id - a.id;
 
 // Every booking of this driver: the open ones first, then the ones that are done. A tap opens one.
 function Bookings() {
@@ -42,7 +41,7 @@ function Bookings() {
   }, []);
 
   const row = (b: Booking) => {
-    // "Today, Tal Moreeb" for one asked for on the spot, "Sat 26 Dec, sunset" and the place below it for one at a time of day.
+    // "Today, Tal Moreeb" for one asked for on the spot, "Sat 26 Dec, 4:30 to 5 PM" and the place below it for one at a set time.
     const place = t(spotOf(b.spot).name), timed = isOpen(b.state) && b.part !== "Now";
     return (
       <Row
@@ -53,6 +52,7 @@ function Bookings() {
           <>
             {timed && <span className="block">{place}</span>}
             {inList(t, b)}
+            {b.sharing && <span className="block font-semibold text-amber">{t("Live location until {time}", { time: t(clockText(b.sharing)) })}</span>}
           </>
         }
       />

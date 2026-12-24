@@ -6,34 +6,37 @@ import { call } from "@/lib/api";
 import { isInternal, track, uid } from "@/lib/beta";
 import { carForServer, carName, carReady, plateText, savedCar, type Car } from "@/lib/car";
 import { PRICE_AED } from "@/lib/codes";
-import { addDays, dayLabel, dubaiToday, nextWeekendDay, partsLeft, type When } from "@/lib/days";
+import { addDays, bestSlots, dayLabel, dubaiToday, nextWeekendDay, partOfDay, slotsLeft, type PartOfDay } from "@/lib/days";
 import { keepDraft, takeDraft, type Draft } from "@/lib/draft";
 import { Fresh, Page } from "@/components/ios";
 import { useT } from "@/lib/i18n";
 import { DEFAULT_SPOT, isSpot, spotOf } from "@/lib/spots";
-import { whenInside } from "@/lib/when";
+import { timeText, whenInside } from "@/lib/when";
 
-const TIMES: Record<When, string> = { Now: "Now, I'm here", Morning: "Morning", Afternoon: "Afternoon", Sunset: "Sunset" };
+const PARTS: PartOfDay[] = ["Morning", "Afternoon", "Evening"];
 const spotHere = () => {
   const q = new URLSearchParams(window.location.search).get("spot");
   return isSpot(q) ? q : DEFAULT_SPOT;
 };
 
-// Book a photographer at one spot: now, later today or another day. The car is asked for once, on its own page.
+// Book a photographer at one spot: now, or in a half-hour slot today or on another day. The car is asked for once, on its own page.
 function Book() {
   const t = useT();
   const router = useRouter();
   const [spot] = useState(spotHere);
   const [car, setCar] = useState<Car>(savedCar);
   const [day, setDay] = useState(() => dubaiToday());
-  const [part, setPart] = useState<When | null>("Now");
+  const [part, setPart] = useState<string | null>("Now"); // "Now" or a slot: "16:30"
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [, tick] = useState(0); // times that pass while the page is open disappear
 
   const today = dubaiToday(), days = [today, addDays(today, 1), nextWeekendDay(today)];
-  const times = (day === today ? ["Now", ...partsLeft(day)] : partsLeft(day)) as When[];
-  const time = times.length === 1 ? times[0] : part && times.includes(part) ? part : null;
+  // Four buttons, like the days: today Now and the next slots, another day the ones with the best light here. The last one opens all of them.
+  const slots = slotsLeft(day), first = day === today ? ["Now"] : [], room = 4 - first.length;
+  const shown = [...first, ...(slots.length <= room ? slots : day === today ? slots.slice(0, 2) : bestSlots(day, spotOf(spot).light))];
+  const more = first.length + slots.length > shown.length;
+  const time = shown.length === 1 && !more ? shown[0] : part && (first.includes(part) || slots.includes(part)) ? part : null;
 
   async function send(d: Draft, c: Car) {
     setBusy(true);
@@ -54,7 +57,7 @@ function Book() {
     const d = takeDraft(), c = savedCar();
     if (d?.spot === spot) {
       setDay(d.day);
-      setPart(d.part as When | null);
+      setPart(d.part);
       if (d.finish && carReady(c)) send(d, c); // back from Your car: the booking they already asked for
     }
     setCar(c);
@@ -90,12 +93,31 @@ function Book() {
         </div>
 
         <h2 className="ios-section-header prominent">{t("What time?")}</h2>
-        <div className={`grid gap-2.5 ${times[0] !== "Now" ? "grid-cols-3" : times.length > 1 ? "grid-cols-2" : ""}`} role="group" aria-label={t("What time?")}>
-          {times.map((p) => (
+        <div className={`grid gap-2.5 ${shown.length > 1 ? "grid-cols-2" : ""}`} role="group" aria-label={t("What time?")}>
+          {shown.map((p) => (
             <button key={p} type="button" className="ios-choice" aria-pressed={time === p} disabled={busy} onClick={() => (setPart(p), track("tap", { label: `Time: ${p}`, el: "button" }))}>
-              {t(TIMES[p])}
+              {t(p === "Now" ? "Now, I'm here" : timeText(p))}
             </button>
           ))}
+          {more && (
+            <label className={`ios-choice ios-date ${time && !shown.includes(time) ? "picked" : ""}`}>
+              <span>{t(time && !shown.includes(time) ? timeText(time) : "Another time")}</span>
+              <select aria-label={t("Another time")} value={time && !shown.includes(time) ? time : ""} disabled={busy} onChange={(e) => (setPart(e.target.value), track("tap", { label: `Time: ${e.target.value}`, el: "list" }))}>
+                <option value="" disabled>
+                  {t("Pick a time")}
+                </option>
+                {PARTS.filter((o) => slots.some((x) => partOfDay(x) === o)).map((o) => (
+                  <optgroup key={o} label={t(o)}>
+                    {slots.filter((x) => partOfDay(x) === o).map((x) => (
+                      <option key={x} value={x}>
+                        {t(timeText(x))}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
 
         {carReady(car) && (

@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       ["/shoot", "/photographer"],
       ["/photographer/new", "/photographer"],
       ["/photographer/upload", "/photographer/job"],
+      ["/photographer/drone", "/photographer"],
     ];
     return moved.map(([source, destination]) => ({ source, destination, permanent: false }));
   },

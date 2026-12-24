@@ -97,11 +97,14 @@ await line("Driver books for now", async () => {
 });
 await line("Photographer accepts", async () => {
   if (!booking) throw new Error("no booking");
-  await row(P, `${CAR}, now`).locator("button").filter({ hasText: "Accept" }).click({ timeout: 30000 });
-  await P.locator("a.ios-row:visible").filter({ hasText: CAR }).first().click({ timeout: 20000 });
+  await row(P, CAR).locator("button").filter({ hasText: "Accept" }).click({ timeout: 30000 });
+  const card = P.locator("a.job-card:visible").filter({ hasText: CAR }).first();
+  await card.getByText(PLATE).waitFor({ timeout: 20000 });
+  await card.click();
+  await title(P, CAR).waitFor({ timeout: 20000 });
   await P.getByText(PLATE).filter({ visible: true }).first().waitFor({ timeout: 20000 });
   await title(D, /Saeed is (coming|taking your photos)/).waitFor({ timeout: 20000 });
-  return "plate shown to the photographer, name to the driver";
+  return "plate on the job's card, name shown to the driver";
 });
 await line("Photographer sends 2 photos", async () => {
   await P.locator("main:visible input[type=file]").setInputFiles([IMG + "suv-madeup.jpg", IMG + "two-cars-madeup.jpg"]);
@@ -152,9 +155,9 @@ await line("Every later booking is 2 taps", async () => {
   await D.goto(BASE + "/book?spot=moreeb", { waitUntil: "networkidle" });
   await D.getByText("Dubai G 47213").filter({ visible: true }).first().waitFor({ timeout: 10000 }); // the car is remembered
   await D.locator(".book-form button[aria-pressed]:visible").nth(2).click();
-  await btn(D, /^Sunset$/).click(); await sleep(300);
+  await D.locator(".ios-date select:visible").selectOption("16:30"); await sleep(300); // a half hour from the whole list
   const why = await D.evaluate(() => { // the button is on screen without scrolling
-    const el = [...document.querySelectorAll("button")].find((e) => e.getClientRects().length && /^Book (Sat|Sun) .*sunset$/.test(e.textContent.trim())); if (!el) return "no button naming the day and time";
+    const el = [...document.querySelectorAll("button")].find((e) => e.getClientRects().length && /^Book (Sat|Sun) .*, 4:30 to 5 PM$/.test(e.textContent.trim())); if (!el) return "no button naming the day and time";
     const r = el.getBoundingClientRect(); return scrollY === 0 && r.top >= 0 && r.bottom <= innerHeight ? "" : `scroll ${scrollY}, bottom ${Math.round(r.bottom)} of ${innerHeight}`; });
   if (why) throw new Error(why);
   return "not booked, only checked";

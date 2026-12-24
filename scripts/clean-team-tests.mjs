@@ -23,6 +23,8 @@ for (const c of codes) {
 for (const p of pids) { const u = (await list({ prefix: `unsorted/${p}/` })).blobs.map((b) => b.pathname); await del([`photographers/${p}.json`, ...u]); blobs += 1 + u.length; }
 const n = {};
 for (const [t, q, v] of [
+  ["photographers on jobs", `delete from ms_takers where code = any($1::text[]) or pid = any($2::text[]) returning 1`, [codes, pids]],
+  ["live locations", `delete from ms_live where code = any($1::text[]) returning 1`, [codes]],
   ["requests", `delete from ms_requests where code = any($1::text[]) or accepted_pid = any($2::text[]) returning 1`, [codes, pids]],
   ["bookings", `delete from ms_bookings where user_id = any($1::text[]) returning 1`, [uids]],
   ["sales", `delete from ms_sales where code = any($1::text[]) and internal returning 1`, [codes]],

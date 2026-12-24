@@ -23,7 +23,7 @@ const sections: [string, string[]][] = [
   [
     "Your number plate",
     [
-      "Your car and your plate are saved on your phone, so you type them once. Each booking also sends us the plate, for two things: the photographer who accepts can find your car, and we can recognise it in the photos.",
+      "Your car and your plate are saved on your phone, so you type them once. Each booking also sends us the plate, for two things: the photographers who accept can find your car, and we can recognise it in the photos.",
       "We delete the plate automatically 3 days after the day of the booking. If you cancel, we delete it at once.",
       "If you book for a later day, your plate waits until then. No photo is matched to it before that day.",
     ],
@@ -32,11 +32,19 @@ const sections: [string, string[]][] = [
     "Booking a photographer",
     [
       "You can book for now, for later today, or for any day in the next 180 days, festival or not. We keep the place, the day, the time and your car's colour and model.",
-      "Photographers on duty see those. Only the one who accepts your booking also sees your plate, from the day of the booking until the photos are sent. No photographer ever sees your name or email.",
+      "Photographers on duty see those. Up to three can accept the same booking, so you have more photos to pick from. Only they also see your plate, until they have sent their photos. No photographer ever sees your name or email.",
       "If you are a photographer, drivers whose bookings you accept see your first name, from your sign-up.",
-      "We record when you booked, when a photographer accepted, when they started and when they finished. Those times are deleted after 3 days. The booking itself stays in your list.",
+      "We record when you booked, when photographers accepted, when they started and when they finished. Those times are deleted after 3 days. The booking itself stays in your list.",
       "You can cancel until the first photo is in. Your agreement and your plate for that booking are deleted with it.",
-      "The map's pictures come straight from OpenStreetMap, so OpenStreetMap sees your phone's internet address, as any website does. Drive times from you are worked out on your phone. Your location is never sent to us.",
+      "The map's pictures come straight from OpenStreetMap, so OpenStreetMap sees your phone's internet address, as any website does.",
+    ],
+  ],
+  [
+    "Your location",
+    [
+      "Your location stays on your phone, unless you share it. Drive times, and how far a car is, are worked out on the phone.",
+      "On the day of a booking, a driver can share their live location for 15 minutes, 30 minutes or an hour. Only the photographers who accepted that booking see it, on a map.",
+      "We keep only the latest point, never where you were before. It is deleted when you tap Stop, when the time is up, when you cancel, or when every photographer has sent their photos.",
     ],
   ],
   [
@@ -46,7 +54,7 @@ const sections: [string, string[]][] = [
       "If your car can't be recognised in a photo, that photo is never shown.",
       "If you'd rather keep other cars in your photos, for example your friends', switch off \"Remove other cars from my photos\" under Your car.",
       "Your photos usually appear under a minute after the photographer uploads them.",
-      "Some photographers use a drone and upload all their shots at once. Within minutes, each shot is sent to the driver whose plate is in it. Shots with no customer's plate are deleted.",
+      "Some photographers use a drone and upload all their shots at once. Within minutes, each shot goes to every driver with a booking that day whose plate is in it. Shots with no customer's plate are deleted.",
     ],
   ],
   [

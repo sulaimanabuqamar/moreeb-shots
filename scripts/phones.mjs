@@ -28,9 +28,9 @@ export const browser = async () => (br ??= await (process.env.ENGINE === "chromi
 export const close = () => br?.close();
 export const noted = (o) => appendFileSync(join(OUT, "team-accounts.jsonl"), JSON.stringify(o) + "\n");
 
-/** A new phone. w, h: 375 x 667 is an iPhone SE, 430 x 932 an iPhone 15 Pro Max. shot(name) saves the screen. */
-export async function phone({ w = 402, h = 874, lang = "en", dark = false, name = "", scale = 3, storage } = {}) {
-  const c = await (await browser()).newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, locale: lang === "ar" ? "ar-AE" : "en-US", timezoneId: "Asia/Dubai", storageState: storage });
+/** A new phone. w, h: 375 x 667 is an iPhone SE, 430 x 932 an iPhone 15 Pro Max. at: where it is, for live location. shot(name) saves the screen. */
+export async function phone({ w = 402, h = 874, lang = "en", dark = false, name = "", scale = 3, storage, at } = {}) {
+  const c = await (await browser()).newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, locale: lang === "ar" ? "ar-AE" : "en-US", timezoneId: "Asia/Dubai", storageState: storage, ...(at ? { geolocation: at, permissions: ["geolocation"] } : {}) });
   await c.addInitScript(([l, d]) => {
     try {
       if (!localStorage.getItem("ms_lang")) localStorage.setItem("ms_lang", l);
@@ -46,6 +46,7 @@ export async function phone({ w = 402, h = 874, lang = "en", dark = false, name 
   p.btn = (re) => p.vis("button, a, label", { hasText: re }).first();
   p.title = (re) => p.vis("h1", { hasText: re }).first();
   p.row = (re) => p.vis(".ios-row", { hasText: re }).first();
+  p.job = (re) => p.vis("a.job-card", { hasText: re }).first();
   p.tab = (re) => p.vis("a.ios-tab", { hasText: re }).click();
   p.open = (path) => p.goto(SITE + path + (path.includes("?") ? "&" : "?") + "t=internal");
   p.shot = (n) => p.screenshot({ path: join(OUT, `${name}${n}.png`) });
@@ -87,13 +88,14 @@ export async function fillCar(p, { colour = "White", model = "Patrol", plate = P
   await p.vis("form input[type=checkbox]").check();
 }
 
-/** Books through the screens. day = "Tomorrow", a button's text or YYYY-MM-DD; without it, today. Returns the booking's number. */
+/** Books through the screens. day = "Tomorrow", a button's text or YYYY-MM-DD; without it, today. time = the start of a half hour, "16:30", taken
+ *  from the list under "Another time"; without it, now. Returns the booking's number. */
 export async function book(D, { spot = "moreeb", day, time, car } = {}) {
   await D.open(`/book?spot=${spot}`);
   await D.vis(".book-form .ios-choice").first().waitFor();
   if (/^\d{4}-/.test(day ?? "")) await D.vis("input[type=date]").fill(day);
   else if (day) await D.vis("button.ios-choice", { hasText: day }).click();
-  if (time) await D.vis("button.ios-choice", { hasText: time }).click();
+  if (time) await D.vis(".ios-date select").selectOption(time);
   await D.vis(".ios-cta .ios-btn").click();
   const booked = D.vis(".steps");
   await Promise.race([D.vis("#car-colour").waitFor(), booked.waitFor()]);
@@ -105,15 +107,20 @@ export async function book(D, { spot = "moreeb", day, time, car } = {}) {
   return new URL(D.url()).searchParams.get("b");
 }
 
-/** Accepts the job of this car and opens it. */
+/** Accepts the job of this car: it moves to Your jobs, as a card. */
 export async function accept(P, car) {
   await P.row(car).locator("button").first().click();
-  await P.vis("a.ios-row", { hasText: car }).first().waitFor();
+  await P.job(car).waitFor();
 }
-export const openJob = (P, car) => P.vis("a.ios-row", { hasText: car }).first().click();
+/** Opens the card. The Jobs page has a file box of its own, for drone photos, so this waits until the job's page is really there. */
+export async function openJob(P, car) {
+  await P.job(car).click();
+  await P.title(car).waitFor();
+}
 
+/** Sends photos from the page that is open: a job, or the drone photos on Jobs. */
 export async function send(P, files) {
-  await P.locator("input[type=file]").setInputFiles(files);
+  await P.locator("main:visible input[type=file]").setInputFiles(files);
   await P.btn(/^Send \d|^أرسل/).click();
   await P.vis("text=/photos? sent|أُرسلت/").first().waitFor({ timeout: 180000 });
   return Date.now();

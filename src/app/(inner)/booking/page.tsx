@@ -8,13 +8,14 @@ import { track, uid } from "@/lib/beta";
 import { isOpen } from "@/lib/bookingState";
 import { asTitle, type Booking } from "@/lib/bookingWords";
 import { carName } from "@/lib/car";
-import { dubaiToday, timeHasCome } from "@/lib/days";
+import { dubaiToday, minutesUntil } from "@/lib/days";
 import { Alert, DoneMark, Fresh, Page, Row, Section } from "@/components/ios";
+import ShareLocation from "@/components/ShareLocation";
 import { useT } from "@/lib/i18n";
 import { mine } from "@/lib/phone";
 import { heldNote } from "@/lib/readiness";
 import { spotOf } from "@/lib/spots";
-import { and, whenWords } from "@/lib/when";
+import { and, people, whenWords } from "@/lib/when";
 
 const NO_ANSWER_MS = 5 * 60 * 1000;
 // The step each state has reached: Booked, coming, taking the photos, ready. The other states have no steps, only a sentence.
@@ -73,21 +74,22 @@ function OneBooking() {
       </Page>
     );
 
-  const spot = spotOf(b.spot), name = b.photographer ?? "", at = REACHED[b.state];
-  const later = b.day > dubaiToday(), soon = !later && !timeHasCome(b.day, b.part);
-  const knows = t("Stay in your car. {name} knows your car and your plate.", { name });
+  const spot = spotOf(b.spot), name = people(t, b.photographers), many = b.photographers.length > 1, at = REACHED[b.state];
+  const later = b.day > dubaiToday(), ahead = minutesUntil(b.day, b.part); // minutes until its time
+  const more = people(t, b.toCome); // photographers who haven't sent their photos yet
   const note =
-    b.state === "finding" ? (later ? t("Photographers can see it now. Look here again before you drive out.") : Date.now() - Date.parse(b.askedAt) > NO_ANSWER_MS ? t("No photographer yet. Your booking stays open.") : t("The photographer's name shows here as soon as one accepts."))
+    b.state === "finding" ? (later || ahead > 0 ? t("Photographers can see it now. Look here again before you drive out.") : Date.now() - Date.parse(b.askedAt) > NO_ANSWER_MS ? t("No photographer yet. Your booking stays open.") : t("The photographer's name shows here as soon as one accepts."))
     : b.state === "booked" ? t("You don't need to book again on the day.")
-    : b.state === "coming" ? (soon ? `${t("{name} will meet you {where}.", { name, where: t(spot.where) })} ${knows}` : knows)
-    : b.state === "taking" ? t("Your photos show here under a minute after {name} adds them.", { name })
+    : b.state === "coming" ? (ahead > 0 ? t("{name} will meet you {where}. Stay in your car.", { name, where: t(spot.where) }) : t("Stay in your car. {name} will look for your car and your plate.", { name }))
+    : b.state === "taking" ? t("Your photos show here under a minute after they are sent.")
     : b.state === "preparing" ? t(b.photos === 1 ? "Your photo is being prepared. This usually takes under a minute, and this page updates by itself." : `Your ${b.photos} photos are being prepared. This usually takes under a minute, and this page updates by itself.`)
-    : b.state === "ready" ? t(heldNote(b.ready, b.held))
+    : b.state === "ready" ? [t(heldNote(b.ready, b.held)), more && t("{name} can still add photos.", { name: more })].filter(Boolean).join(" ")
     : b.state === "not-found" ? t(heldNote(0, b.held))
     : b.state === "gone" ? t("Photos nobody buys are deleted after 24 hours.")
     : b.state === "needs-car" ? t("The photographer needs your plate to find you.")
+    : b.state === "passed" && b.unanswered ? t("Nobody was free at that time. Try another one.")
     : "";
-  const steps = ["Booked", name ? t("{name} is coming to you", { name }) : "A photographer is coming to you", "Taking your photos", "Your photos are ready"];
+  const steps = ["Booked", !name ? "A photographer is coming to you" : many ? t("{name} are coming to you", { name }) : t("{name} is coming to you", { name }), "Taking your photos", "Your photos are ready"];
 
   return (
     <Page title={asTitle(t, b)} sub={`${and(t, whenWords(t, b.day, b.part), t(spot.name))}. ${carName(b) ? `${carName(b)}.` : ""}`} back tabs="driver">
@@ -105,6 +107,7 @@ function OneBooking() {
         </Section>
       )}
       {note && <p className={at === undefined ? "t-body mt-3" : "t-foot mt-3 text-stone"}>{note}</p>}
+      <ShareLocation id={b.id} until={b.sharing} name={name} main={ahead <= 60} offer={b.state === "coming" || b.state === "taking"} />
       {b.state === "ready" && (
         <div className="ios-cta mt-7">
           <Link href={`/photos?b=${b.id}`} className="ios-btn">

@@ -62,7 +62,7 @@ function YourCar() {
           />
           <FieldRow label="Number" id="plate-number" inputMode="numeric" autoComplete="off" value={c.number} onChange={(e) => setC({ ...c, number: cleanNumber(e.target.value) })} />
         </div>
-        <p className="t-foot mt-3 text-stone">{t("Only the photographer who takes your booking sees your plate.")}</p>
+        <p className="t-foot mt-3 text-stone">{t("Only photographers who accept your booking see your plate.")}</p>
         <Section className="!mt-2">
           <Row label="Remove other cars from my photos">
             <Switch label="Remove other cars from my photos" on={c.removeOthers} onChange={(v) => (setC({ ...c, removeOthers: v }), track("consent_changed", { box: "remove other cars", checked: v }))} />
