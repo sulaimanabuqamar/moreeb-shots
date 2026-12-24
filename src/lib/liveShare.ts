@@ -8,13 +8,14 @@ import { track, uid } from "./beta";
 export type Sharing = { id: number; until: number; state: "asking" | "on" | "blocked" | "failed" };
 const KEY = "ms_live";
 const EVERY = 4000, STILL = 15000; // while moving, and while standing still (so photographers know the phone is still there)
+const SILENT = 20000; // the phone hasn't said where it is for this long: ask it again
 
 let now: Sharing | null = null;
 let watch: number | null = null;
 let beat: ReturnType<typeof setInterval> | null = null;
 type At = { lat: number; lon: number; acc: number };
 let last: At | null = null, sent: At | null = null;
-let sentAt = 0, sending = false;
+let sentAt = 0, heardAt = 0, sending = false;
 let awake: WakeLockSentinel | null = null;
 const listeners = new Set<() => void>();
 
@@ -47,10 +48,13 @@ async function send(force = false) {
   if (r.ok) (sentAt = Date.now()), (sent = at);
 }
 
+// No maximumAge: given a saved position first, Safari never sends a new one after it.
 function look(first?: (ok: boolean) => void) {
   if (watch !== null) navigator.geolocation.clearWatch(watch);
+  heardAt = Date.now();
   watch = navigator.geolocation.watchPosition(
     (p) => {
+      heardAt = Date.now();
       last = { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
       first?.(true);
       first = undefined;
@@ -64,13 +68,16 @@ function look(first?: (ok: boolean) => void) {
       } else first?.(false); // no fix yet; while sharing it simply keeps looking
       first = undefined;
     },
-    { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 },
+    { enableHighAccuracy: true, timeout: 20000 },
   );
 }
 
 function begin() {
   if (beat) clearInterval(beat);
-  beat = setInterval(send, 2000);
+  beat = setInterval(() => {
+    if (Date.now() - heardAt > SILENT && document.visibilityState === "visible") look();
+    send();
+  }, 2000);
   keepAwake();
   document.addEventListener("visibilitychange", back);
 }

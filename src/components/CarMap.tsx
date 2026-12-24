@@ -35,7 +35,7 @@ export default function CarMap({ where, car }: { where: Where; car: string }) {
     watch.current = navigator.geolocation.watchPosition(
       (p) => (setAsking(false), setYou({ lat: p.coords.latitude, lon: p.coords.longitude })),
       () => (setAsking(false), setOff(true)),
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
+      { enableHighAccuracy: true, timeout: 20000 }, // no maximumAge: after a saved position Safari sends no new ones
     );
   }, []);
   useEffect(() => {
