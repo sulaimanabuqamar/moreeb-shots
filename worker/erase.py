@@ -208,7 +208,7 @@ def jpeg_block(im, max_side=1568):
 CLIENT_LOCK = threading.Lock()
 
 
-def ask(content, key, room=400):
+def ask(content, key, room=1500):  # at 400 tokens an answer could be cut off before it named the car, and the photo was held
     global CLIENT
     with CLIENT_LOCK:
         if CLIENT is None:
