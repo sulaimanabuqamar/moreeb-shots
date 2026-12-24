@@ -6,7 +6,7 @@ import { call } from "./api";
 import { track, uid } from "./beta";
 
 export type Sharing = { id: number; until: number; state: "asking" | "on" | "blocked" | "failed" };
-const KEY = "ms_live";
+const KEY = "ms_live", AGAIN = "ms_live_again";
 const EVERY = 4000, STILL = 15000; // while moving, and while standing still (so photographers know the phone is still there)
 const SILENT = 20000; // the phone hasn't said where it is for this long: ask it again
 
@@ -16,6 +16,7 @@ let beat: ReturnType<typeof setInterval> | null = null;
 type At = { lat: number; lon: number; acc: number };
 let last: At | null = null, sent: At | null = null;
 let sentAt = 0, heardAt = 0, sending = false;
+let refused = false; // "Don't Allow" was tapped since this page was opened
 let awake: WakeLockSentinel | null = null;
 const listeners = new Set<() => void>();
 
@@ -63,6 +64,7 @@ function look(first?: (ok: boolean) => void) {
     (e) => {
       const id = now?.id;
       if (e.code === e.PERMISSION_DENIED && id) {
+        refused = true;
         end();
         set({ id, until: 0, state: "blocked" });
       } else first?.(false); // no fix yet; while sharing it simply keeps looking
@@ -103,6 +105,13 @@ function end() {
 export function startSharing(id: number, minutes: number) {
   if (now?.state === "on" && now.id !== id) stopSharing(now.id); // one booking at a time
   if (!navigator.geolocation) return set({ id, until: 0, state: "blocked" });
+  if (refused) {
+    // Safari remembers a refusal until the page is opened again. So open it again, and ask then (resumeSharing).
+    try {
+      sessionStorage.setItem(AGAIN, JSON.stringify({ id, minutes }));
+      return window.location.reload();
+    } catch {}
+  }
   set({ id, until: 0, state: "asking" });
   look(async (ok) => {
     const r = ok && last ? await call<{ until: string }>("/api/live", { action: "start", uid: uid(), id, minutes, ...last }) : null;
@@ -129,6 +138,11 @@ export function stopSharing(id: number) {
 export function resumeSharing() {
   if (now) return;
   try {
+    const again = JSON.parse(sessionStorage.getItem(AGAIN) || "null") as { id: number; minutes: number } | null;
+    if (again) {
+      sessionStorage.removeItem(AGAIN);
+      return startSharing(again.id, again.minutes);
+    }
     const s = JSON.parse(localStorage.getItem(KEY) || "null") as { id: number; until: number } | null;
     if (!s) return;
     if (!(s.until > Date.now())) return localStorage.removeItem(KEY);
