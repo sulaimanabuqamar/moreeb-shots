@@ -169,29 +169,40 @@ await line("Settings pages", async () => {
   for (const t of ["Where can you work?", "Switch to driver"]) await P.getByText(t, { exact: true }).filter({ visible: true }).first().waitFor({ timeout: 8000 });
   return "driver and photographer";
 });
-await line("QR codes open the map", async () => {
+await line("QR codes open the app", async () => {
   const Q = await mk();
-  await Q.goto(BASE + "/qr", { waitUntil: "networkidle" });
-  await Q.locator('img[alt="QR code: book a photographer"]').waitFor({ timeout: 15000 });
-  // Read the QR code the way a phone camera would: decode the image on the page.
-  await Q.addScriptTag({ path: require.resolve("jsqr/dist/jsQR.js") });
-  const text = await Q.evaluate(() => {
-    const img = document.querySelector('img[alt="QR code: book a photographer"]');
+  // Read a QR code the way a phone camera would: decode the image on the page.
+  const read = (alt) => Q.evaluate((alt) => {
+    const img = document.querySelector(`img[alt="${alt}"]`);
     const c = document.createElement("canvas");
-    c.width = img.naturalWidth;
-    c.height = img.naturalHeight;
+    c.width = c.height = 640;
     const x = c.getContext("2d");
-    x.drawImage(img, 0, 0);
+    x.fillStyle = "#fff";
+    x.fillRect(0, 0, 640, 640);
+    x.drawImage(img, 40, 40, 560, 560);
     const d = x.getImageData(0, 0, c.width, c.height);
     return window.jsQR(d.data, c.width, c.height)?.data ?? null;
-  });
-  if (text !== "https://moreeb-shots.abuqamar.dev/driver") throw new Error(`QR reads ${text}`);
-  // /driver is on the slides and the sign, /driver/new on the signs printed before 25 December.
+  }, alt);
+  // Slide 10 and the printed code: the home page.
+  await Q.goto(BASE + "/presentation/deck.html", { waitUntil: "load" });
+  await Q.addScriptTag({ path: require.resolve("jsqr/dist/jsQR.js") });
+  const slide = await read("QR code for moreeb-shots.abuqamar.dev");
+  if (slide !== "https://moreeb-shots.abuqamar.dev") throw new Error(`slide 10 reads ${slide}`);
+  const home = await Q.goto(slide.replace("https://moreeb-shots.abuqamar.dev", BASE), { waitUntil: "networkidle" });
+  if (home?.status() !== 200) throw new Error(`the home page answers ${home?.status()}`);
+  await btn(Q, "I'm a driver").waitFor({ timeout: 8000 });
+  // The app's own sign at /qr opens the map.
+  await Q.goto(BASE + "/qr", { waitUntil: "networkidle" });
+  await Q.locator('img[alt="QR code: book a photographer"]').waitFor({ timeout: 15000 });
+  await Q.addScriptTag({ path: require.resolve("jsqr/dist/jsQR.js") });
+  const sign = await read("QR code: book a photographer");
+  if (sign !== "https://moreeb-shots.abuqamar.dev/driver") throw new Error(`the sign reads ${sign}`);
+  // Codes printed earlier: /driver (25 December) and /driver/new (before that).
   for (const path of ["/driver", "/driver/new"]) {
     const r = await Q.goto(BASE + path, { waitUntil: "domcontentloaded" });
     if (r?.status() !== 200 || new URL(Q.url()).pathname !== "/driver") throw new Error(`${path} opens ${Q.url()}, status ${r?.status()}`);
   }
-  return "the sign, the slides and the older signs";
+  return "slide 10 opens the home page; the sign and the older codes open the map";
 });
 await line("Deck video file", async () => {
   if (!existsSync(VIDEO)) throw new Error("docs/deck/video/moreeb-shots-demo.mp4 missing");
