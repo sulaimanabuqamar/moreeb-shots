@@ -130,7 +130,10 @@ async function count(r: Row) {
     [r.id, g.photos.length, g.held, g.waiting],
   );
   Object.assign(r, { ready: g.photos.length, held: Math.max(Number(r.held), g.held), waiting: g.waiting });
-  if (g.photos.length && !r.ready_at) r.ready_at = new Date().toISOString();
+  if (!g.photos.length) return;
+  if (!r.ready_at) r.ready_at = new Date().toISOString();
+  // Drone photos can arrive before anybody accepts. The driver has their photos then, so nobody needs to drive out any more.
+  await sql.query(`update ms_requests set status = 'done', done_at = now() where code = $1 and status = 'waiting'`, [r.code]);
 }
 
 async function views(rows: Row[]): Promise<BookingView[]> {

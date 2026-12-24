@@ -52,7 +52,7 @@ async function signup(p, path, name, email) {
   await p.locator("form[data-beta-private] input[type=checkbox]").check();
   await btn(p, "Continue").click();
 }
-const CAR = "White Land Cruiser";
+const CAR = "White Stage Check"; // a name no driver types, so the check never takes a job that isn't its own
 let booking = ""; // the address of the driver's booking
 let sentAt = 0;
 
@@ -81,7 +81,7 @@ await line("Driver books for now", async () => {
   await btn(D, /^Book for now$/).click();
   await D.locator("#car-colour:visible").waitFor({ timeout: 15000 });
   await D.fill("#car-colour", "White");
-  await D.fill("#car-model", "Land Cruiser");
+  await D.fill("#car-model", "Stage Check");
   await typePlate(D, PLATE);
   await D.locator("form input[type=checkbox]:visible").last().check();
   await btn(D, "Save my car").click();

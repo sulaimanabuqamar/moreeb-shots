@@ -346,7 +346,10 @@ button.ios-row:disabled { color: var(--ms-label3); }
 /* Two smaller buttons side by side, each with its icon. */
 .btn-outline.half { min-height: 56px; gap: 10px; padding-inline: 10px; }
 [dir="rtl"] .btn-outline.half { gap: 7px; padding-inline: 6px; }
-@media (max-width: 389px) { .btn-outline.half.tight { gap: 5px; padding-inline: 4px; font-size: 15px; } }
+@media (max-width: 389px) {
+  .btn-outline.half.tight { gap: 5px; padding-inline: 4px; font-size: 15px; }
+  [dir="rtl"] .btn-outline.half.tight { font-size: 13.5px; }
+}
 .btn-outline.danger { color: var(--ms-red); }
 
 /* A page's main button. When the page is longer than the screen it waits just above the floating bar, never behind it. */
