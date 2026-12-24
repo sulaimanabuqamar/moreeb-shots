@@ -86,7 +86,7 @@ const CASES = {
     check(r.ready === 2, `${r.ready} photos ready, ${r.held} held`);
     await D.title("Your photos are ready").waitFor();
     await D.btn(/^See my photos$/).click();
-    await D.vis("text=/^Photo by /").nth(1).waitFor();
+    await D.vis("text=/^Photo by /").nth(1).waitFor({ timeout: 60000 }); // the page looks for new photos every 15 seconds
     const by = (await D.vis("text=/^Photo by /").allInnerTexts()).map((x) => x.match(/^Photo by (\w+), who gets AED 20$/)?.[1]);
     check(by.length === 2 && by[0] && by[1] && by[0] !== by[1], `each photo says who took it and what they get: ${by.join(", ")}`);
     await D.shot("photos-by");
@@ -148,6 +148,7 @@ const CASES = {
     log(`     ready ${((Date.now() - at) / 1000).toFixed(1)} s after sending`);
     await X.row("1 photo is ready").click();
     await X.btn(/^See my photos$/).click();
+    await X.btn(/^Buy this photo$/).waitFor();
     await toLivePayments(X);
     await X.reload();
     await X.btn(/^Buy this photo$/).click();
