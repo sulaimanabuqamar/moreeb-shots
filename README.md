@@ -62,7 +62,7 @@ A watcher on GitHub Actions checks every few seconds for new photos and starts a
 3. When the plate can't be read, **Claude** (Anthropic API) is asked, first by plate, then by comparing with the driver's other shots. If Claude can't be reached, the photo is held.
 4. Every other vehicle and the shadow it throws is erased with **LaMa** (Apache-2.0). A car park far behind the climb is left as it is.
 
-On 27 of our own photos from Tal Moreeb, run through the live app with made-up plates, it picked 18 cars right, none wrong, and held 9 back: [docs/own-photos-test.md](docs/own-photos-test.md) has every photo, the bad ones included. The same night, 16 openly licensed photos it had never seen gave 8 right, none wrong and 8 held (9, none and 7 the day before), and 10 toy car photos 9 right, none wrong and 1 held; both sets are on the `match-test` branch.
+On 27 of our own photos from Tal Moreeb, run through the live app with made-up plates, it picked 19 cars right, none wrong, and held 8 back: [docs/own-photos-test.md](docs/own-photos-test.md) has every photo, the bad ones included. In the same run, 16 openly licensed photos it had never seen gave 9 right, none wrong and 7 held, and 10 toy car photos 9 right, none wrong and 1 held; both sets are on the `match-test` branch.
 
 **Drone shots** can be uploaded without a code: each one is filed under the driver whose plate is in it, and deleted if no plate matches.
 
