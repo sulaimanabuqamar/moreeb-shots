@@ -36,8 +36,8 @@ for (const n of SIZES.flatMap((k) => Array(RUNS).fill(k))) {  // each run is a n
     await P.goto(BASE + "/photographer", { waitUntil: "networkidle" }); await P.getByText(r.code).filter({ visible: true }).first().waitFor({ timeout: 30000 });
     await P.locator("div:visible, li:visible").filter({ hasText: r.code }).filter({ has: P.locator("button", { hasText: "Accept" }) }).last().locator("button").filter({ hasText: "Accept" }).first().click();
     await P.getByText("DUBAI G 47213").filter({ visible: true }).first().waitFor();
-    await P.locator("div:visible, li:visible").filter({ hasText: r.code }).filter({ hasText: "Upload photos" }).last().locator("a, button").filter({ hasText: "Upload photos" }).first().click();
-    if (!(await P.evaluate((c) => document.body.innerText.includes("The driver of " + c), r.code))) throw new Error("upload screen is not for " + r.code);
+    await P.goto(`${BASE}/photographer/upload?code=${r.code}`, { waitUntil: "networkidle" });  // uploading has its own page since 23 Dec
+    if (!(await P.locator("main:visible").innerText()).includes(r.code)) throw new Error("upload screen is not for " + r.code);
     // IMGS="drone-size/neo1.jpg,..." (files under docs/demo-assets) uploads those photos instead of the two default ones
     const own = (process.env.IMGS || "").split(",").filter(Boolean).map((f) => readFileSync(IMG + f));
     const files = Array.from({ length: n }, (_, i) => ({ name: `shot-${i + 1}.jpg`, mimeType: "image/jpeg", buffer: own.length ? own[i % own.length] : i % 2 ? one : two }));
