@@ -22,7 +22,7 @@
   .cite { margin-top: 14px; font-size: 22px; color: var(--stone); }
   .phone { position: relative; flex: none; width: 300px; height: 660px; padding: 44px 10px 10px; background: #1b1918; border-radius: 52px; }
   /* the strip around the notch has the colour Safari gives it on an iPhone: the colour of the page under it */
-  .phone::before { content: ""; position: absolute; inset: 10px; border-radius: 42px; background: linear-gradient(var(--notch, #ffffff) 80px, #ffffff 80px); }
+  .phone::before { content: "3:43"; position: absolute; inset: 10px; padding: 10px 0 0 32px; border-radius: 42px; font-size: 14px; line-height: 18px; font-weight: 700; background: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2258%22%20height%3D%2214%22%20viewBox%3D%220%200%2058%2014%22%3E%3Cg%20fill%3D%22%23262320%22%3E%3Crect%20x%3D%220%22%20y%3D%228.5%22%20width%3D%223%22%20height%3D%224%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%224.6%22%20y%3D%226.3%22%20width%3D%223%22%20height%3D%226.2%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%229.2%22%20y%3D%224%22%20width%3D%223%22%20height%3D%228.5%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2213.8%22%20y%3D%221.5%22%20width%3D%223%22%20height%3D%2211%22%20rx%3D%221%22%2F%3E%3Crect%20x%3D%2233%22%20y%3D%223.4%22%20width%3D%2215%22%20height%3D%227.2%22%20rx%3D%221.8%22%2F%3E%3Crect%20x%3D%2254.2%22%20y%3D%225%22%20width%3D%221.8%22%20height%3D%224%22%20rx%3D%22.9%22%20opacity%3D%22.5%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2231%22%20y%3D%221.4%22%20width%3D%2222%22%20height%3D%2211.2%22%20rx%3D%223.6%22%20fill%3D%22none%22%20stroke%3D%22%23262320%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fsvg%3E') no-repeat right 24px top 12px / 50px auto, linear-gradient(var(--notch, #ffffff) 80px, #ffffff 80px); }
   .phone img { position: relative; display: block; width: 280px; height: 606px; border-radius: 0 0 42px 42px; }
   .phone::after { content: ""; position: absolute; top: 20px; left: 50%; width: 76px; height: 22px; margin-left: -38px; border-radius: 11px; background: #000; }
   .side-phone { position: absolute; right: 120px; top: 210px; }
@@ -78,11 +78,15 @@
   .right .pair p { margin-top: 18px; font-size: 28px; font-weight: 700; }
   .right .cite { position: absolute; left: 120px; bottom: 34px; margin: 0; font-size: 20px; }
 
-  /* 7 new since 19 December, 8 who pays, 15 Apple Pay: words on the left, a phone on the right */
+  /* 8 who pays, 15 Apple Pay: words on the left, a phone on the right */
   .withphone .mark { right: auto; left: 120px; }
   .withphone .text { top: 330px; width: 1100px; }
   .withphone .phone { position: absolute; right: 200px; top: 90px; width: 408px; height: 900px; padding: 60px 14px 14px; border-radius: 70px; }
-  .withphone .phone::before { inset: 14px; border-radius: 56px; }
+  .withphone .phone::before { inset: 14px; padding: 14px 0 0 44px; border-radius: 56px; font-size: 18px; line-height: 22px; background-size: 66px auto, auto; background-position: right 34px top 17px, 0 0; }
+  /* 15: a screenshot from our own iPhone, with its own time and battery */
+  .withphone .phone.own { top: 113px; height: 854px; padding: 14px; }
+  .withphone .phone.own::before, .withphone .phone.own::after { display: none; }
+  .withphone .phone.own img { height: 826px; border-radius: 56px; }
   .withphone .phone::after { top: 28px; width: 104px; height: 30px; margin-left: -52px; border-radius: 15px; }
   .withphone .phone img { width: 380px; height: 824px; border-radius: 0 0 56px 56px; }
   .split { display: flex; height: 110px; margin-top: 70px; border-radius: 18px; overflow: hidden; width: 1000px; }
@@ -90,12 +94,20 @@
   .split .p { flex: 20; background: var(--char); color: var(--white); }
   .split .a { flex: 5; background: var(--sand-soft); color: var(--char); }
 
-  .fresh .text, .pays .text { top: 170px; }
-  .fresh ul { position: absolute; left: 120px; top: 400px; width: 1080px; list-style: none; }
-  .fresh li { font-size: 40px; font-weight: 600; line-height: 1.25; padding: 30px 0; border-bottom: 1px solid var(--line); }
-  .fresh li:first-child { border-top: 3px solid var(--char); }
-  .fresh .cite, .pays .cite { position: absolute; left: 120px; margin: 0; }
-  .fresh .cite { top: 880px; }
+  /* 7 new since 19 December: one screen for each new thing */
+  .fresh .text { top: 64px; }
+  .fresh h1 { font-size: 64px; white-space: nowrap; }
+  .fresh .feats { position: absolute; left: 120px; right: 120px; top: 158px; display: flex; justify-content: space-between; }
+  .fresh .feat { width: 390px; }
+  .fresh .phone { margin: 0 auto; }
+  .fresh .feat p { text-align: center; white-space: nowrap; }
+  .fresh .fname { margin-top: 18px; font-size: 32px; line-height: 1.2; font-weight: 700; }
+  .fresh .fsub { margin-top: 4px; font-size: 25px; line-height: 1.25; color: var(--stone); }
+  .fresh .speed { position: absolute; left: 0; right: 0; top: 944px; text-align: center; font-size: 38px; line-height: 1.2; font-weight: 700; }
+  .fresh .cite { position: absolute; left: 0; right: 0; top: 1000px; margin: 0; text-align: center; font-size: 22px; }
+
+  .pays .text { top: 170px; }
+  .pays .cite { position: absolute; left: 120px; margin: 0; }
   .pays .split { position: absolute; left: 120px; top: 490px; margin: 0; }
   .pays .ai { position: absolute; left: 120px; top: 710px; margin: 0; }
   .pays .cite { top: 794px; }
@@ -193,19 +205,21 @@
   </div>
 </section>
 
-<section class="slide withphone fresh">
+<!-- 7. The app's own screens, 26 Dec, sample booking and made-up plate. In git: hotspots c576869 (24 Dec), any day 97ef680 (22 Dec) and
+     half hours d7ad611 (24 Dec), live location d7ad611 (24 Dec), Apple Pay e8a271b (22 Dec). -->
+<section class="slide fresh">
   <div class="mark">Moreeb Shots</div>
   <div class="text">
-    <h1>New since<br>19 December</h1>
+    <h1>New since 19 December</h1>
   </div>
-  <ul>
-    <li>4 full-size photos ready in 64 s, down from 123 s</li>
-    <li>Five hotspots to book</li>
-    <li>Apple Pay, in test mode</li>
-    <li>The shadow goes with the erased car</li>
-  </ul>
+  <div class="feats">
+    <div class="feat"><div class="phone" style="--notch: #f0e6d8"><img src="img/screen-hotspots.png" alt="The map: five places to book a photographer, with the drive time"></div><p class="fname">Five hotspots</p><p class="fsub">Four more places to book</p></div>
+    <div class="feat"><div class="phone"><img src="img/screen-book.png" alt="Booking a photographer at Tal Moreeb for tomorrow, 4:30 to 5 PM"></div><p class="fname">Book any day</p><p class="fsub">Now, or a half hour you pick</p></div>
+    <div class="feat"><div class="phone"><img src="img/screen-live.png" alt="The driver's booking: the photographer is coming, and the live location is shared with him"></div><p class="fname">Live location</p><p class="fsub">So the photographer finds you</p></div>
+    <div class="feat"><div class="phone" style="--notch: #9d9c9b"><img src="img/screen-pay.png" alt="The payment sheet in the app, with the Apple Pay button, in test mode"></div><p class="fname">Apple Pay</p><p class="fsub">In test mode</p></div>
+  </div>
+  <p class="speed">4 full-size photos ready in 64 s, down from 123 s</p>
   <p class="cite">Upload to ready on the live site: 123 s on 22 Dec, 64 s on 24 Dec (middle of 3 runs)</p>
-  <div class="phone" style="--notch: #f0e6d8"><img src="img/screen-hotspots.png" alt="The map: five places to book a photographer, with the drive time"></div>
 </section>
 
 <section class="slide withphone pays">
@@ -310,7 +324,7 @@
     <h1>Apple Pay,<br>in test mode</h1>
     <p class="lines">Pay on your phone, right from the car.<br>No money moves yet.</p>
   </div>
-  <div class="phone" style="--notch: #9d9c9b"><img src="img/screen-pay.png" alt="The payment sheet in the app, with the Apple Pay button, in test mode"></div>
+  <div class="phone own"><img src="img/screen-pay-iphone.png" alt="The payment sheet on our own iPhone, with the Apple Pay button, in test mode"></div>
 </section>
 
 <script>
