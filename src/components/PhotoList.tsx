@@ -18,7 +18,7 @@ import { heldNote } from "@/lib/readiness";
 import { DEFAULT_SPOT, spotOf } from "@/lib/spots";
 import { and, dayWord } from "@/lib/when";
 
-type P = { id: string; code: string; sold: boolean; deletesAt: string | null; inAlbum: boolean; by: string };
+type P = { id: string; code: string; sold: boolean; deletesAt: string | null; inAlbum: boolean; by: string; asShot?: boolean };
 type Group = { code: string; day: string; part: string; spot: string; waiting: number; held: number; photos: P[] };
 
 function hoursLeft(iso: string) {
@@ -199,11 +199,14 @@ export default function PhotoList({ code }: { code?: string }) {
                   <a href={src(p, "full", "&dl=1")} className="ios-btn mt-5" onClick={() => (track("photo_downloaded", { code: p.code, photo: p.id }), askSoon(3000))}>
                     {t("Download photo")}
                   </a>
-                  <div className={`mt-3 grid items-center gap-3 ${p.inAlbum ? "grid-cols-[1fr_1fr_44px]" : "grid-cols-2"}`}>
-                    <button type="button" className={`btn-outline half ${p.inAlbum ? "tight" : ""}`} onClick={() => (setSharing(p), track("share_opened", { code: p.code, photo: p.id }))}>
-                      {Icons.share}
-                      {t("Share")}
-                    </button>
+                  <div className={`mt-3 grid items-center gap-3 ${p.asShot ? (p.inAlbum ? "grid-cols-[1fr_44px]" : "") : p.inAlbum ? "grid-cols-[1fr_1fr_44px]" : "grid-cols-2"}`}>
+                    {/* A photo as taken still has the other cars and their plates, so it gets no public link. */}
+                    {!p.asShot && (
+                      <button type="button" className={`btn-outline half ${p.inAlbum ? "tight" : ""}`} onClick={() => (setSharing(p), track("share_opened", { code: p.code, photo: p.id }))}>
+                        {Icons.share}
+                        {t("Share")}
+                      </button>
+                    )}
                     <button type="button" className={`btn-outline half ${p.inAlbum ? "tight" : ""}`} disabled={!!cardBusy} onClick={() => climbCard(p, g.spot)}>
                       {Icons.card}
                       {t(cardBusy === p.id ? "Making it…" : "Climb card")}

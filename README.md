@@ -9,7 +9,7 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 1. **The driver books on a map.** They scan the QR code, pick a place, and book for now or for a half hour, today or on another day. The first time they type their car and plate and agree to be photographed (for everyone in the car); after that a booking is two taps. No app to download.
 2. **Up to three photographers accept.** They see the car's colour and model, the time and the place, and the plate once they accept. The driver can share their live location for 15 minutes, 30 minutes or an hour, so they find the car on a map.
 3. **They shoot the climb and send the photos from their phone.** The driver picks from all of them. Location data is stripped on the phone.
-4. **The app keeps only the driver's car.** It finds the car by its plate and erases every other car. If it can't prove which car is theirs, the photo is held back and the driver is told. It never guesses.
+4. **The app keeps only the driver's car.** It finds the car by its plate and erases every other car. If it can't tell which car is theirs, it erases nothing: the driver gets the photo as it was taken and is told why. It never guesses.
 5. **The driver buys the photo.** AED 25 a photo, AED 20 to the photographer who took it. Payments run in Stripe **test mode**: no money moves.
 6. **They come back.** Photos stay in an album, and the next booking is ready in two taps. Besides Tal Moreeb the map has four places in Al Dhafra and Abu Dhabi: the Dune desert road, Dhafeer Fort, the Tropic of Cancer sign and the Emirates National Auto Museum. Photographers choose where they can work.
 
@@ -61,10 +61,10 @@ A watcher on GitHub Actions checks every few seconds for new photos and starts a
 
 1. **Mask R-CNN** (torchvision, BSD-3) finds every vehicle and its outline. A weaker detection still counts when a number plate sits on it, which catches toy cars.
 2. **Plates are read on our own runner** from large, sharpened cut-outs (open-image-models plate detector, fast-plate-ocr, both MIT). A car is kept only if exactly one vehicle carries the driver's plate.
-3. When the plate can't be read, **Claude** (Anthropic API) is asked, first by plate, then by comparing with the driver's other shots. If Claude can't be reached, the photo is held.
+3. When the plate can't be read, **Claude** (Anthropic API) is asked, first by plate, then by comparing with the driver's other shots. If Claude can't be reached, nothing is erased and the driver gets the photo as taken.
 4. Every other vehicle and the shadow it throws is erased with **LaMa** (Apache-2.0). A car park far behind the climb is left as it is.
 
-On 27 of our own photos from Tal Moreeb, run through the live app with made-up plates, it picked 19 cars right, none wrong, and held 8 back: [docs/own-photos-test.md](docs/own-photos-test.md) has every photo, the bad ones included. In the same run, 16 openly licensed photos it had never seen gave 9 right, none wrong and 7 held, and 10 toy car photos 9 right, none wrong and 1 held; both sets are on the `match-test` branch.
+On 27 of our own photos from Tal Moreeb, run through the live app with made-up plates, it picked 19 cars right, none wrong, and wasn't sure in 8 (since 26 Dec the driver gets those as taken): [docs/own-photos-test.md](docs/own-photos-test.md) has every photo, the bad ones included. In the same run, 16 openly licensed photos it had never seen gave 9 right, none wrong and 7 held, and 10 toy car photos 9 right, none wrong and 1 held; both sets are on the `match-test` branch.
 
 **Drone shots** of many cars can be uploaded at once, on the Jobs page: each one is filed under the driver whose plate is in it, and deleted if no plate matches. A booking for a later day never takes today's shots.
 

@@ -13,7 +13,12 @@ test("a ready photo shows for 24 hours, then hides", () => {
   assert.equal(shownNow({ ready: true, uploadedAt: at(24.1) }, false, now), false);
 });
 
-test("a photo that isn't ready (or was held) is never shown unless bought", () => {
+test("a photo where the driver's car couldn't be picked is shown as taken, for 24 hours", () => {
+  assert.equal(shownNow({ held: true, uploadedAt: at(1) }, false, now), true);
+  assert.equal(shownNow({ held: true, uploadedAt: at(24.1) }, false, now), false);
+});
+
+test("a photo the job hasn't looked at yet is never shown unless bought", () => {
   assert.equal(shownNow({ ready: false, uploadedAt: at(1) }, false, now), false);
   assert.equal(shownNow({ uploadedAt: at(1) }, false, now), false);
 });

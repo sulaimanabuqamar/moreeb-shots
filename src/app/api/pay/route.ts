@@ -17,7 +17,7 @@ export async function GET() {
 
 async function photoFor(code: string, id: string) {
   const photo = (await photosFor(code)).find((p) => p.id === id);
-  if (!photo || !photo.ready || photo.held) return { error: "Photo not found.", status: 404 } as const;
+  if (!photo || !(photo.ready || photo.held)) return { error: "Photo not found.", status: 404 } as const;
   if (Date.now() - photo.uploadedAt.getTime() > UNSOLD_TTL_MS) return { error: "This photo was deleted after 24 h.", status: 410 } as const;
   return { photo };
 }

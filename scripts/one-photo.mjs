@@ -22,7 +22,7 @@ try {
   log(e.message);
 }
 const b = await bookingNow(D, id);
-log(`${((Date.now() - sent) / 1000).toFixed(0)} s after sending: ${b.ready} shown, ${b.held} held because the car wasn't found, ${b.waiting} still waiting`);
+log(`${((Date.now() - sent) / 1000).toFixed(0)} s after sending: ${b.ready} shown, ${b.held} of them as taken (car not found), ${b.waiting} still waiting`);
 await sleep(5000);
 await D.shot("booking");
 if (b.ready) {

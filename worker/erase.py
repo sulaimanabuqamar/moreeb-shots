@@ -8,7 +8,7 @@ For every photo waiting for a claim code:
      The plates are first read on the runner itself from enlarged, sharp cut-outs (fast-plate-ocr, free); Claude is
      asked only when that read can't decide. Then by look; then (switch MATCH_BY_DESCRIPTION) by the colour and
      model the driver typed, but only when exactly one car could fit. If Claude can't be reached, that step is "couldn't tell".
-A photo where the customer's car can't be picked with confidence is held back, never shown.
+A photo where the customer's car can't be picked with confidence is marked held: nothing is erased, and the app shows it as taken.
 
 Reads  WORK/manifest.json (from pull.mjs)
 Writes WORK/out/<code>/<id>__<pid>.jpg and WORK/results.json (for push.mjs)

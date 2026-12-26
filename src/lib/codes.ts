@@ -15,7 +15,7 @@ export const PHOTO_ID_RE = /^[a-z0-9]{10}$/;
 //   img/MS-XXXX/<photoId>/P-XXXXXX/preview.jpg watermarked (TTL 3 days, then 2 days once ready)
 //   img/MS-XXXX/<photoId>/P-XXXXXX/full.jpg    no watermark, other cars erased by the erase job
 //   img/MS-XXXX/<photoId>/P-XXXXXX/ready.json  erase job done: shown to the driver for 24 h
-//   img/MS-XXXX/<photoId>/P-XXXXXX/held.json   customer's car not recognised: never shown
+//   img/MS-XXXX/<photoId>/P-XXXXXX/held.json   customer's car not recognised: shown as it was taken
 //   img/MS-XXXX/<photoId>/P-XXXXXX/own-face.jpg   ONLY if the driver opted in: the driver's own face, unblurred
 //   img/MS-XXXX/<photoId>/P-XXXXXX/own-plate.jpg  ONLY if the driver opted in: this car's plate, unblurred
 //   img/MS-XXXX/<photoId>/P-XXXXXX/boxes.json     where those two crops sit in full.jpg

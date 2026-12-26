@@ -42,7 +42,7 @@ export type Photo = {
   preview?: string;
   full?: string;
   ready?: boolean; // the erase job erased the other cars (ready.json)
-  held?: boolean; // the job couldn't recognise the customer's car (held.json): never shown
+  held?: boolean; // the job couldn't recognise the customer's car (held.json): nothing was erased, and the driver gets the photo as it was taken
 };
 
 export async function photosFor(code: string): Promise<Photo[]> {

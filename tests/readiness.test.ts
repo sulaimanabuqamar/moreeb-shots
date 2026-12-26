@@ -9,9 +9,8 @@ test("ready photos are counted", () => {
 });
 
 test("held photos are never hidden from the driver", () => {
-  assert.equal(heldNote(1, 1), "We couldn't find your car in 1 photo, so it isn't shown.");
-  assert.equal(heldNote(2, 2), "We couldn't find your car in 2 photos, so they aren't shown.");
+  assert.equal(heldNote(1, 1), "We couldn't tell which car is yours in 1 photo, so you get it as taken, with every car still there.");
+  assert.equal(heldNote(2, 2), "We couldn't tell which car is yours in 2 photos, so you get them as taken, with every car still there.");
   assert.equal(readyTitle(0, 1), "We couldn't find your car");
-  assert.match(heldNote(0, 1), /none are shown/);
   assert.equal(heldNote(2, 0), "");
 });

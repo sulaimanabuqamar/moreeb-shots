@@ -51,7 +51,7 @@ const sections: [string, string[]][] = [
     "Other cars are removed",
     [
       "Our server reads the plate. If it can't, Claude looks at the photo (Claude is an AI model by Anthropic). Every other car is erased by LaMa, an open-source image tool, and the sand is filled in.",
-      "If your car can't be recognised in a photo, that photo is never shown.",
+      "If we can't tell which car is yours, nothing is erased and you get the photo as it was taken. That photo can't be shared with a link.",
       "If you'd rather keep other cars in your photos, for example your friends', switch off \"Remove other cars from my photos\" under Your car.",
       "Your photos usually appear under a minute after the photographer uploads them.",
       "Some photographers use a drone and upload all their shots at once. Within minutes, each shot goes to every driver with a booking that day whose plate is in it. Shots with no customer's plate are deleted.",

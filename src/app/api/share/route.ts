@@ -1,7 +1,7 @@
 import { CODE_RE, PHOTO_ID_RE, newPhotoId } from "@/lib/codes";
 import { UID_RE, ensureSchema, sql } from "@/lib/db";
 import { platesFor } from "@/lib/plates";
-import { json, soldFor } from "@/lib/store";
+import { json, photosFor, soldFor } from "@/lib/store";
 import { spotOfCode } from "@/lib/workSpots";
 
 // A share link for one bought photo: /s/<token>. The link and the page carry no code, plate or name.
@@ -10,6 +10,9 @@ import { spotOfCode } from "@/lib/workSpots";
 async function check(code: string, id: string) {
   if (!CODE_RE.test(code) || !PHOTO_ID_RE.test(id)) return json({ error: "Bad request." }, 400);
   if (!(await soldFor(code)).has(id)) return json({ error: "Buy this photo first." }, 402);
+  // A photo where nothing was erased still shows other people's cars and plates: the driver keeps it, but it gets no public link.
+  const p = (await photosFor(code)).find((x) => x.id === id);
+  if (p?.held && !p.ready) return json({ error: "This photo can't be shared with a link." }, 409);
   return null;
 }
 

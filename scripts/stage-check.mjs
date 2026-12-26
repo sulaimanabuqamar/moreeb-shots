@@ -125,7 +125,7 @@ await line("Driver sees the photos", async () => {
   await btn(D, "See my photos").click();
   await D.locator('img[alt="Your car on the dune"]:visible').first().waitFor({ timeout: 20000 });
   if (!g?.ready) throw new Error("no photo shown");
-  return `${g.ready} shown, ${g.held} held (car not found), ${g.waiting} waiting`;
+  return `${g.ready} shown, ${g.held} of them as taken (car not found), ${g.waiting} waiting`;
 });
 await line("Payment sheet, Stripe test mode", async () => {
   // The review is asked after buying or downloading, never over photos that haven't been bought yet.

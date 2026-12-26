@@ -56,7 +56,7 @@ export async function GET(req: Request) {
   const shown = new Set(groups.flatMap((g) => g.photos.map((p) => `${g.code}/${p.id}`)));
   for (const p of album.photos) {
     if (shown.has(`${p.code}/${p.id}`)) continue;
-    const photo = { id: String(p.id), code: String(p.code), sold: true, uploadedAt: "", deletesAt: null, inAlbum: true, by: "" };
+    const photo = { id: String(p.id), code: String(p.code), sold: true, uploadedAt: "", deletesAt: null, asShot: false, inAlbum: true, by: "" };
     const at = groups.find((g) => g.day === p.climbOn && g.spot === p.spot);
     if (at) at.photos.push(photo);
     else groups.push({ code: String(p.code), day: String(p.climbOn), part: "", spot: spotOf(p.spot).id, waiting: 0, held: 0, photos: [photo] });

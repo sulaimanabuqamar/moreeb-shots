@@ -133,7 +133,7 @@ export const bookingNow = (D, id) => D.evaluate(async (id) => (await (await fetc
 export async function processed(D, id, photos = 1, minutes = 6) {
   for (const until = Date.now() + minutes * 60e3; Date.now() < until; await sleep(2500)) {
     const b = await bookingNow(D, id);
-    if (b && b.ready + b.held >= photos) return b;
+    if (b && b.ready >= photos) return b; // held photos count as ready: they are shown as taken
   }
   throw new Error("the photo job did not finish in time");
 }
