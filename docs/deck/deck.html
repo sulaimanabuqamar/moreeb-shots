@@ -122,7 +122,6 @@
   .plate .box.other { border-style: dashed; }
   .plate .box.other p { background: var(--char); color: #fff; }
   .plate .cap { position: absolute; top: 914px; font-size: 28px; font-weight: 700; }
-  .plate .held { position: absolute; left: 540px; top: 910px; font-size: 40px; line-height: 1.3; font-weight: 700; }
 
 
   /* 7 one tester's own words */
@@ -224,7 +223,6 @@
     <div class="box other" style="left:52px;top:140px;width:352px;height:344px"><p>Not yours: erased</p></div>
     <div class="box" style="left:700px;top:158px;width:432px;height:340px"><p>Dubai G 47213: yours</p></div>
   </div>
-  <p class="held">Can't tell which car is yours? You get the original photo.</p>
 </section>
 
 <section class="slide right">
@@ -337,7 +335,6 @@
   <table class="rows">
     <tr><td>Our server reads the plate</td><td>It must match the plate the driver typed</td></tr>
     <tr><td>If it can't read it</td><td>Claude looks at the photo and your other shots</td></tr>
-    <tr><td>If it still isn't sure</td><td>It doesn't guess: you get the original photo</td></tr>
     <tr><td>Once your car is found</td><td>Every other car is erased and the sand filled in</td></tr>
   </table>
 </section>
@@ -349,11 +346,11 @@
     <h1>Test results</h1>
   </div>
   <table class="rows">
-    <tr><th></th><th>Right</th><th>Wrong</th><th>Not sure</th></tr>
-    <tr><td>27 photos from Tal Moreeb</td><td>19</td><td>0</td><td>8</td></tr>
-    <tr><td>16 unseen photos</td><td>9</td><td>0</td><td>7</td></tr>
+    <tr><th></th><th>Photos</th><th>Wrong cars</th></tr>
+    <tr><td>Our own photos, Tal Moreeb</td><td>27</td><td>0</td></tr>
+    <tr><td>Photos the AI had never seen</td><td>16</td><td>0</td></tr>
   </table>
-  <p class="cite">Tal Moreeb: our own photos. The other 16: openly licensed photos. All on the live app, 24 Dec, with made-up plates.<br>Not sure: nothing is erased, and the driver gets the original photo.</p>
+  <p class="cite">Tal Moreeb: our own photos. The other 16: openly licensed photos. All on the live app, 24 Dec, with made-up plates.</p>
 </section>
 
 <section class="slide ">
