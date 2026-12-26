@@ -183,11 +183,11 @@ await line("QR codes open the app", async () => {
     const d = x.getImageData(0, 0, c.width, c.height);
     return window.jsQR(d.data, c.width, c.height)?.data ?? null;
   }, alt);
-  // Slide 10 and the printed code: the home page.
+  // The QR slide and the printed code: the home page.
   await Q.goto(BASE + "/presentation/deck.html", { waitUntil: "load" });
   await Q.addScriptTag({ path: require.resolve("jsqr/dist/jsQR.js") });
   const slide = await read("QR code for moreeb-shots.abuqamar.dev");
-  if (slide !== "https://moreeb-shots.abuqamar.dev") throw new Error(`slide 10 reads ${slide}`);
+  if (slide !== "https://moreeb-shots.abuqamar.dev") throw new Error(`the QR slide reads ${slide}`);
   const home = await Q.goto(slide.replace("https://moreeb-shots.abuqamar.dev", BASE), { waitUntil: "networkidle" });
   if (home?.status() !== 200) throw new Error(`the home page answers ${home?.status()}`);
   await btn(Q, "I'm a driver").waitFor({ timeout: 8000 });
@@ -202,7 +202,7 @@ await line("QR codes open the app", async () => {
     const r = await Q.goto(BASE + path, { waitUntil: "domcontentloaded" });
     if (r?.status() !== 200 || new URL(Q.url()).pathname !== "/driver") throw new Error(`${path} opens ${Q.url()}, status ${r?.status()}`);
   }
-  return "slide 10 opens the home page; the sign and the older codes open the map";
+  return "the QR slide opens the home page; the sign and the older codes open the map";
 });
 await line("Deck video file", async () => {
   if (!existsSync(VIDEO)) throw new Error("docs/deck/video/moreeb-shots-demo.mp4 missing");
