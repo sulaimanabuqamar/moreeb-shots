@@ -40,7 +40,7 @@ Live: **https://moreeb-shots.abuqamar.dev** (open it on a phone) · Tatweer Hack
 | | |
 |---|---|
 | Pitch deck | [docs/deck/deck.html](docs/deck/deck.html) (10 slides for the pitch and 5 for questions, works offline; open `present.html` to present) and [docs/deck.pdf](docs/deck.pdf) |
-| Videos | [docs/deck/video/moreeb-shots-demo.mp4](docs/deck/video/moreeb-shots-demo.mp4) (44 s, plays on slide 4, shows the app as it is now), [docs/demo.mp4](docs/demo.mp4) and [docs/demo-final.mp4](docs/demo-final.mp4). How they were made: [docs/demo-video.md](docs/demo-video.md), credits: [docs/credits.md](docs/credits.md) |
+| Videos | [docs/deck/video/moreeb-shots-demo.mp4](docs/deck/video/moreeb-shots-demo.mp4) (44 s, plays on slide 5, shows the app as it is now), [docs/demo.mp4](docs/demo.mp4) and [docs/demo-final.mp4](docs/demo-final.mp4). How they were made: [docs/demo-video.md](docs/demo-video.md), credits: [docs/credits.md](docs/credits.md) |
 | Testing proof | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv): one row per tester outside the team, with no names, emails or plates. Rebuilt from the live database with `npm run proof` |
 | Tester guide (December, before the new design) | [docs/tester-guide-driver.png](docs/tester-guide-driver.png) |
 | What exists already | [docs/what-exists.md](docs/what-exists.md) |
@@ -89,6 +89,6 @@ Next.js 16 (App Router, TypeScript, Tailwind CSS 4) on Vercel · Vercel Blob (pr
 
 ## Credits
 
-The photos of Tal Moreeb in the app, the deck and the demo video are our own, taken in December 2026, with plates and other details covered. The slide 4 video was filmed by us in the desert on 24 December 2026, not at Tal Moreeb. Everything else is listed in [docs/credits.md](docs/credits.md).
+The photos of Tal Moreeb in the app, the deck and the demo video are our own, taken in December 2026, with plates and other details covered. The slide 5 video was filmed by us in the desert on 24 December 2026, not at Tal Moreeb. Everything else is listed in [docs/credits.md](docs/credits.md).
 
 All code in this repository was written during the hackathon, from 9 December 2026. Claude (Anthropic) wrote and ran the code with the team; see [docs/ai-tools.md](docs/ai-tools.md).

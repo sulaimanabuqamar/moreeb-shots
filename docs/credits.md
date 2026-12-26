@@ -18,28 +18,30 @@ Payments in the video are simulated. No money moves.
 
 | Part | Source | Licence / terms |
 |---|---|---|
-| The photos on slides 1, 2, 5 and 9 (docs/deck/img/moreeb-climb.jpg, patrol.jpg, own-before.jpg, own-after.jpg, moreeb-next.jpg) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
-| Slide 15 phone screen (docs/deck/img/screen-pay.png) | Screenshot of the live app, 25 Dec 2026, in Safari's engine at iPhone 15 size; Apple Pay in test mode. The photo behind the payment sheet is our own | Ours |
-| Slide 4 video, the footage | Acted and filmed by us in the desert, 24 December 2026 (not at Tal Moreeb). The car's plate is covered | Ours |
-| Slide 4 video, the photos in the app | Our own photos of the same car, the same night, with a made-up plate | Ours |
+| The photos on slides 1, 2, 3, 7 and 13 (docs/deck/img/moreeb-climb.jpg, moreeb-crowd.jpg, patrol.jpg, own-before.jpg, own-after.jpg, moreeb-next.jpg) | Our own photos, Tal Moreeb, December 2026. Plates and other details covered. | Ours |
+| Slide 11 phone screen (docs/deck/img/screen-pay.png) | Screenshot of the live app, 25 Dec 2026, in Safari's engine at iPhone 15 size; Apple Pay in test mode. The photo behind the payment sheet is our own | Ours |
+| Slide 5 video, the footage | Acted and filmed by us in the desert, 24 December 2026 (not at Tal Moreeb). The car's plate is covered | Ours |
+| Slide 5 video, the photos in the app | Our own photos of the same car, the same night, with a made-up plate | Ours |
 | README, the phone screen with a bought photo (docs/img/screen-photo.jpg) | The same photo of the car, in the live app | Ours |
-| Slide 4 video, the test card and the face check | Drawn for the video; Apple Pay is in test mode, so no money moves | Ours |
-| Slide 4 video, the music and sounds | Made for the video by a script (docs/deck/video/make/sound.py) | Ours |
+| Slide 5 video, the test card and the face check | Drawn for the video; Apple Pay is in test mode, so no money moves | Ours |
+| Slide 5 video, the music and sounds | Made for the video by a script (docs/deck/video/make/sound.py) | Ours |
 
 ### The facts on the slides (checked 24 Dec 2026)
 
 | Slide | What we say | Source |
 |---|---|---|
 | 1 | 300 m, about the height of a 100-storey building | [Visit Abu Dhabi, Tel Moreeb](https://visitabudhabi.ae/en/things-to-do/nature-and-wildlife/natural-wonders/tel-moreeb); [Emirates 24/7, 20 Sep 2026](https://www.emirates247.com/uae/why-you-should-visit-liwa-and-tal-moreeb-this-winter-even-if-youre-not-an-off-roader/5852) |
-| 1 | More than 700,000 visitors last season, over 23 days | [Abu Dhabi Media Office](https://www.mediaoffice.abudhabi/en/arts-culture/liwa-international-festival-2026-liwa-2026-highlights-al-dhafra-region-as-leading-winter-tourism-destination-in-abu-dhabi/) |
-| 3 | 9pic, Magic Eraser, and no service found at Tal Moreeb | [what-exists.md](what-exists.md) |
-| 6, 15 | 27 photos, 0 wrong cars | [own-photos-test.md](own-photos-test.md) |
-| 7 | 9 testers, 5 of 5 from everyone who rated it | [testing.md](testing.md) |
-| 8 | 4 full-size photos ready in 64 s, down from 123 s | Our own timed runs on the live site: 123 s on 22 Dec, 64 s on 24 Dec (middle of 3 runs) |
-| 7, 10 | 361 photos, 2.3 fils of AI a photo on average | The photo job's own records, 23 Dec 09:30 to 24 Dec 09:44, team tests included |
-| 7 | "Everything is clear and I understood everything" | Tester 2, 15 Dec, [testing.md](testing.md) |
-| 11 | 10 photos, AED 200 | 10 x AED 20, src/lib/codes.ts; "Most of the value of those visits leaves when the visitors do": the Track 2 brief, [tatweerhackathon.com](https://tatweerhackathon.com/hackathon) |
-| 12 | The festival runs from 11 Dec to 2 Jan | [Khaleej Times, 12 Dec 2026](https://www.khaleejtimes.com/uae/liwa-festival-2027-opens-with-over-10000-drones-fireworks-show-tal-moreeb) |
+| 2 | More than 700,000 visitors last season, over 23 days | [Abu Dhabi Media Office](https://www.mediaoffice.abudhabi/en/arts-culture/liwa-international-festival-2026-liwa-2026-highlights-al-dhafra-region-as-leading-winter-tourism-destination-in-abu-dhabi/) |
+| 2 | More than 180,000 vehicles served by ADNOC Distribution at the 2025 festival (13 Dec 2024 to 4 Jan 2025) | [WAM, ADNOC Distribution's chief executive](https://www.wam.ae/en/article/bn85i3z-adnoc-distribution-serve-over-8000-vehicles-daily) |
+| 2 | Most of the value leaves when the visitors do | The Track 2 brief, [tatweerhackathon.com](https://tatweerhackathon.com/hackathon) |
+| 4 | 9pic, Magic Eraser, and no service found at Tal Moreeb | [what-exists.md](what-exists.md) |
+| 7, 16 | 27 photos, 0 wrong cars | [own-photos-test.md](own-photos-test.md) |
+| 8 | 9 testers, 5 of 5 from everyone who rated it | [testing.md](testing.md) |
+| 9 | 4 full-size photos ready in 64 s, down from 123 s | Our own timed runs on the live site: 123 s on 22 Dec, 64 s on 24 Dec (middle of 3 runs) |
+| 8, 11 | 361 photos, 2.3 fils of AI a photo on average | The photo job's own records, 23 Dec 09:30 to 24 Dec 09:44, team tests included |
+| 8 | "Everything is clear and I understood everything" | Tester 2, 15 Dec, [testing.md](testing.md) |
+| 12 | 10 photos, AED 200 | 10 x AED 20, src/lib/codes.ts |
+| 13 | The festival runs from 11 Dec to 2 Jan | [Khaleej Times, 12 Dec 2026](https://www.khaleejtimes.com/uae/liwa-festival-2027-opens-with-over-10000-drones-fireworks-show-tal-moreeb) |
 
 ## The app's photos
 

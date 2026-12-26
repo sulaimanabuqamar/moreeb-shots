@@ -44,12 +44,20 @@
   .next h1 { font-size: 80px; }
   .next .mark { right: auto; left: 120px; }
 
-  /* 2 the solution */
+  /* 2 how big it is */
+  .size .photo { left: auto; right: 0; width: 900px; }
+  .size .hook { left: 120px; top: 205px; width: 860px; }
+  .size h1 { font-size: 80px; }
+  .size .mark { right: auto; left: 120px; }
+  .size .big { margin-top: 64px; font-size: 136px; white-space: nowrap; }
+  .size .line { margin-top: 18px; font-size: 38px; }
+
+  /* 3 the solution */
   .solution .photo { position: absolute; bottom: 0; left: 0; width: 1920px; height: 760px; object-fit: cover; }
   .solution .text { top: 124px; width: 1680px; }
   .solution h1 { white-space: nowrap; }
 
-  /* 3 why ours */
+  /* 4 why ours */
   .why .cols { position: absolute; left: 120px; right: 120px; top: 450px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 96px; }
   .why h2 { font-size: 34px; font-weight: 700; padding-bottom: 22px; border-bottom: 3px solid var(--char); }
   .why .cols div:first-child h2 { border-color: var(--line); color: var(--stone); }
@@ -57,7 +65,7 @@
   .why .them li { color: var(--stone); }
   .why .cite { position: absolute; left: 120px; top: 850px; font-size: 28px; }
 
-  /* 4 the demo video, full screen and nothing else. In present mode it starts on its own and moves on when it ends.
+  /* 5 the demo video, full screen and nothing else. In present mode it starts on its own and moves on when it ends.
      In the PNG/PDF the poster (a frame of the video) shows with a small "Video" mark. */
   .s4 { background: var(--white); }  /* the video starts and ends on white, like slides 3 and 5 */
   .s4 .demo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; background: var(--white); }
@@ -170,7 +178,19 @@
   <div class="mark">Moreeb Shots</div>
   <div class="hook">
     <h1>Nobody<br>photographs<br>your climb</h1>
-    <p class="line">300 m of sand, and more than<br>700,000 visitors last season</p>
+    <p class="line">Tal Moreeb: 300 m of sand<br>in Al&nbsp;Dhafra</p>
+  </div>
+</section>
+
+<section class="slide dune size">
+  <img class="photo" src="img/moreeb-crowd.jpg" alt="The Liwa Festival and its car parks, seen from the top of Tal Moreeb, December 2026">
+  <div class="mark">Moreeb Shots</div>
+  <div class="hook">
+    <h1>Visitors leave,<br>so does the value</h1>
+    <p class="big">700,000+</p>
+    <p class="line">visitors last season</p>
+    <p class="big">180,000+</p>
+    <p class="line">vehicles served by ADNOC the season before</p>
   </div>
 </section>
 
@@ -400,8 +420,8 @@
 <script>
   // Presenting: open present.html (or deck.html#present). One slide at a time, scaled to the screen.
   // Right arrow, space, Page Down or a clicker go forward; left arrow or Page Up go back; F for full screen.
-  // Slide 4 is the demo video: it starts by itself when you reach it, with sound, and moves to slide 5 when it ends.
-  // It is the only slide that moves on by itself. Slide 13 is the QR code; 14 to 18 are for questions.
+  // Slide 5 is the demo video: it starts by itself when you reach it, with sound, and moves to slide 6 when it ends.
+  // It is the only slide that moves on by itself. Slide 14 is the QR code; 15 to 19 are for questions.
   (function () {
     if (location.hash !== "#present") return;
     document.body.classList.add("presenting");
